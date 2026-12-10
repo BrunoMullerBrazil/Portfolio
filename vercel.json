@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/quadro/:path*",
+      "destination": "https://aue-quadro.web.app/quadro/:path*"
+    }
+  ]
+}
