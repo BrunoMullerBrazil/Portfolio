@@ -1,1 +1,1 @@
-{"rewrites": [{"source": "/quadro", "destination": "https://aue-quadro.web.app/quadro/"}, {"source": "/quadro/:path*", "destination": "https://aue-quadro.web.app/quadro/:path*"}]}
+{"rewrites": [{"source": "/quadro", "destination": "https://aue-quadro.web.app/quadro/index.html"}, {"source": "/quadro/", "destination": "https://aue-quadro.web.app/quadro/index.html"}, {"source": "/quadro/:path+", "destination": "https://aue-quadro.web.app/quadro/:path+"}]}
