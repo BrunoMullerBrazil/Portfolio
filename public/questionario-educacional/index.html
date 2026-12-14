@@ -48,6 +48,23 @@ button:disabled{opacity:.45;cursor:default}
 .ok{font:800 64px "Inter Tight";color:var(--red);line-height:1}
 .pill{display:inline-block;font:600 12px Inter;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);margin-left:8px;vertical-align:middle}
 .pill.sent{background:var(--red);border-color:var(--red);color:#fff}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-8px 0 24px}
+.tabs button{border:0;border-radius:0;min-height:44px;padding:0 16px;color:var(--mute);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
+.tabs .pill{margin-left:6px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 22px 18px;margin:0 0 12px}
+.ftop{border-top:10px solid var(--red)}
+.ftop h1{font-size:clamp(26px,5vw,36px)}
+.fsec{background:var(--red);color:#fff;font:700 15px "Inter Tight",sans-serif;padding:10px 16px;border-radius:12px 12px 0 0;margin:26px 0 -1px;display:inline-block}
+.fq{font-weight:600;margin:0 0 8px;font-size:17px}
+.fn{color:var(--mute)}
+.req{color:var(--red)}
+.fline{color:var(--mute);font-size:14px;border-bottom:1px dotted var(--line);padding:6px 0;max-width:60%}
+.fline.long{max-width:100%}
+.fopts{display:grid;gap:12px;margin:4px 0}
+.fopt{display:flex;gap:12px;align-items:center}
+.fopt i{width:18px;height:18px;border:2px solid var(--mute);border-radius:50%;flex:none}
+.fsub{font-weight:600;font-size:15px;margin:18px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -188,13 +205,35 @@ async function send(){
 function txt(a=A){return `Questionário educacional — ${a.nome||""}\n\n`+Q.map(q=>`${q.q}\n${ansText(q,a)||"—"}`).join("\n\n")}
 function done(){head("Enviado");prog.style.width="100%";app.innerHTML=`<div class="ok">Obrigado!</div><h2 style="margin-top:16px">Suas respostas chegaram ao Bruno.</h2><p class="help">Ele vai juntar o que o time respondeu e trazer as mudanças na mentoria e no conteúdo.</p><nav><span></span><button id="nw">Revisar e reenviar</button></nav><p class="note">Se reenviar, sua resposta anterior é substituída.</p>`;app.querySelector("#nw").onclick=()=>{sent=false;i=Q.length;render()}}
 
-function adminView(s){
- head("Respostas recebidas");prog.style.width="100%";
+// Visão do Bruno, no estilo do Google Forms: aba Perguntas (o questionário inteiro numa página) e aba Respostas.
+function adminView(s,tab){
+ tab=tab||"perguntas";
  const docs=s.docs.map(d=>d.data()).sort((a,b)=>(a.email||"").localeCompare(b.email||""));
+ const nEnv=docs.filter(d=>d.status==="enviado").length;
+ head(tab==="perguntas"?"Perguntas":"Respostas recebidas");prog.style.width="100%";
+ const tabs=`<div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==="perguntas"}" data-t="perguntas">Perguntas</button><button role="tab" aria-selected="${tab==="respostas"}" data-t="respostas">Respostas <span class="pill ${nEnv?"sent":""}">${nEnv}</span></button></div>`;
+ if(tab==="perguntas")app.innerHTML=tabs+formView();
+ else app.innerHTML=tabs+respView(docs,nEnv);
+ app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{adminView(s,b.dataset.t);scrollTo(0,0)});
+ if(tab==="respostas")app.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(txt(docs[+b.dataset.c].A||{}));b.textContent="Copiado"}catch(e){b.textContent="Não foi possível copiar"}});
+}
+function formView(){
+ let h=`<div class="fcard ftop"><h1>Como o educacional pode ajudar você a vender mais?</h1><p class="help">Questionário para o time comercial · ${Q.length} perguntas · cerca de 10 minutos. É assim que a Luciane e a Daniela veem, uma pergunta por tela. Aqui fica tudo numa página só, para leitura.</p><p class="count"><span class="req">*</span> Obrigatória</p></div>`,last="",n=0;
+ for(const q of Q){
+  if(q.b!==last){h+=`<div class="fsec">${esc(q.b)}</div>`;last=q.b}
+  n++;
+  let f="";
+  if(q.t==="text")f=`<div class="fline">Resposta curta</div>`;
+  else if(q.t==="area")f=`<div class="fline long">Resposta longa</div>`;
+  else f=`<div class="fopts">${q.o.map(o=>`<div class="fopt"><i></i>${esc(o)}</div>`).join("")}</div>${q.x?`<p class="fsub">${esc(q.x)}</p><div class="fline long">Resposta longa (opcional)</div>`:""}`;
+  h+=`<div class="fcard"><p class="fq"><span class="fn">${n}.</span> ${esc(q.q)}${q.opt?"":` <span class="req">*</span>`}</p>${q.h?`<p class="help" style="margin:0 0 14px">${esc(q.h)}</p>`:""}${f}</div>`;
+ }
+ return h;
+}
+function respView(docs,nEnv){
  const fmt=t=>t&&t.toDate?t.toDate().toLocaleString("pt-BR"):"—";
- app.innerHTML=`<h1>Respostas recebidas</h1><p class="help">${docs.filter(d=>d.status==="enviado").length} de ${LIBERADOS.length} enviadas. Liberados: ${LIBERADOS.map(esc).join(", ")}.</p>`+
+ return `<h1>Respostas recebidas</h1><p class="help">${nEnv} de ${LIBERADOS.length} enviadas. Liberados: ${LIBERADOS.map(esc).join(", ")}.</p>`+
  (docs.length?docs.map((d,k)=>`<h3>${esc(d.A&&d.A.nome||d.email)}<span class="pill ${d.status==="enviado"?"sent":""}">${d.status==="enviado"?"Enviado "+fmt(d.enviadoEm):"Rascunho · "+fmt(d.atualizadoEm)}</span></h3><p class="count">${esc(d.email)}</p>${Q.map(q=>`<div class="rev"><b>${esc(q.q)}</b><p>${esc(ansText(q,d.A||{})||"—")}</p></div>`).join("")}<nav><span></span><button data-c="${k}">Copiar respostas</button></nav>`).join(""):`<p class="help">Ninguém começou ainda.</p>`);
- app.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(txt(docs[+b.dataset.c].A||{}));b.textContent="Copiado"}catch(e){b.textContent="Não foi possível copiar"}});
 }
 
 (async()=>{
