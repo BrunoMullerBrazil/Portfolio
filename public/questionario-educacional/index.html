@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questionário educacional Gloss</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#BD2A1F;--bg:light-dark(#ffffff,#141010);--ink:light-dark(#1b1414,#f5eeee);--mute:light-dark(#6b5f5f,#b8a9a9);--line:light-dark(#e8dddd,#3a2c2c);--card:light-dark(#fbf6f6,#1e1717)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--red);color:#fff;padding:18px 20px 0}
+.hin{max-width:760px;margin:0 auto}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 14px Inter;opacity:.92}
+.who{display:flex;gap:10px;align-items:center;font-weight:500}
+.who button{min-height:30px;padding:0 12px;font-size:13px;border-color:rgba(255,255,255,.5);color:#fff}
+.bar{height:6px;background:rgba(255,255,255,.25);border-radius:3px;margin:16px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.block{font:700 13px Inter;padding:10px 0 14px;opacity:.9}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:32px 20px 24px}
+h1{font:800 clamp(30px,6vw,46px)/1.05 "Inter Tight",sans-serif;margin:0 0 14px}
+h2{font:700 clamp(24px,4.5vw,34px)/1.12 "Inter Tight",sans-serif;margin:0 0 10px}
+h3{font:700 20px "Inter Tight",sans-serif;margin:28px 0 4px}
+.help{color:var(--mute);margin:0 0 20px}
+label.f{display:block;font-weight:600;margin:18px 0 6px}
+input[type=text],textarea{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:170px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,.opt:focus-within{outline:3px solid color-mix(in srgb,var(--red) 45%,transparent);outline-offset:2px;border-color:var(--red)}
+.opts{display:grid;gap:10px;margin-bottom:14px}
+.opt{display:flex;gap:12px;align-items:center;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.opt:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.opt input{accent-color:var(--red);width:20px;height:20px}
+nav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:26px;flex-wrap:wrap}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.gbtn{display:inline-flex;gap:12px;align-items:center;background:#fff;color:#1f1f1f;border-color:#dadce0}
+.gbtn svg{width:20px;height:20px}
+.count{color:var(--mute);font-size:14px}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev b{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.rev p{margin:4px 0 0;white-space:pre-wrap}
+.rev button{min-height:36px;font-size:14px;padding:0 14px;margin-top:6px}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+.err{color:var(--red);font-weight:600}
+.ok{font:800 64px "Inter Tight";color:var(--red);line-height:1}
+.pill{display:inline-block;font:600 12px Inter;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);margin-left:8px;vertical-align:middle}
+.pill.sent{background:var(--red);border-color:var(--red);color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+<div class="brand"><span>Gloss Express · Educacional</span><span class="who" id="who"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="block" id="blk">Conversa com o time comercial</div>
+</div></header>
+<main id="app"><h1>Questionário educacional</h1><p class="help">Carregando…</p></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+{
+// Quem pode responder. A trava real está nas regras do Firestore (projeto aue-quadro);
+// esta lista só decide o que a tela mostra.
+const LIBERADOS=["luciane.souza@glossexpress.com","daniela.quadros@glossexpress.com"];
+const COL="questionario-educacional";
+
+const Q=[
+{b:"Antes de começar",id:"nome",t:"text",q:"Seu nome",h:"Para o Bruno saber de quem é cada resposta."},
+{b:"Antes de começar",id:"estados",t:"text",q:"Quais estados ou regiões você atende?",h:"Ex.: SP interior, MG, RJ capital."},
+{b:"1 · Convites para mentoria e lives",id:"como",t:"area",q:"Como você convida clientes para a mentoria hoje?",h:"Em que momento, por qual canal e para quem."},
+{b:"1 · Convites para mentoria e lives",id:"freq",t:"radio",q:"Com que frequência você convida clientes?",o:["Em toda venda","Algumas vezes por semana","Só quando lembro ou quando pedem","Quase nunca"]},
+{b:"1 · Convites para mentoria e lives",id:"impede",t:"area",q:"O que te impede de convidar mais?",h:"Tempo, esquecimento, achar que o cliente não vai, falta de um tema que te convença… seja sincero(a)."},
+{b:"1 · Convites para mentoria e lives",id:"auto",t:"radio",q:"Se toda compra gerasse um convite automático, isso…",o:["Ajudaria","Tanto faz","Atrapalharia minha relação com o cliente"],x:"Por quê?"},
+{b:"1 · Convites para mentoria e lives",id:"lives",t:"area",q:"Na sua visão, por que as lives de aplicação pararam em outubro?"},
+{b:"2 · O que a mentoria gera de venda",id:"compra",t:"radio",q:"Depois que um cliente seu assiste à mentoria, ele compra mais?",o:["Sim, percebo claramente","Às vezes","Não percebo diferença","Não sei dizer"],x:"Tem algum caso concreto? Conte qual."},
+{b:"2 · O que a mentoria gera de venda",id:"temas",t:"area",q:"Que tema de mentoria você venderia com facilidade? E qual não faz sentido para o seu cliente?"},
+{b:"2 · O que a mentoria gera de venda",id:"oferta",t:"radio",q:"Uma oferta válida por 24h no fim da mentoria…",o:["Me ajudaria a fechar","Não faria diferença","Atropelaria minha negociação"],x:"Comente, se quiser."},
+{b:"3 · Dúvida técnica e segunda compra",id:"duvidas",t:"area",q:"Quais são as 3 dúvidas de aplicação que você mais ouve?",h:"Diga também de qual produto é cada uma."},
+{b:"3 · Dúvida técnica e segunda compra",id:"segunda",t:"area",q:"Por que um salão novo não faz o segundo pedido?",h:"Quanto disso é falta de saber usar o produto?"},
+{b:"3 · Dúvida técnica e segunda compra",id:"reclama",t:"area",q:"Tem alguma reclamação recorrente que, na verdade, é erro de aplicação?"},
+{b:"4 · Educadoras e regiões",id:"educ",t:"area",q:"Com quais educadoras você trabalha, e o que elas fazem que ajuda a vender?",h:"Pedido que vem de educadora vira carteira 8 vezes mais que anúncio."},
+{b:"4 · Educadoras e regiões",id:"ref",t:"area",q:"Se você atende MS, DF, GO ou TO: o que você faz diferente lá?",h:"Esses estados compram de 2 a 4 vezes a média. Se não atende, pule.",opt:1},
+{b:"4 · Educadoras e regiões",id:"rjba",t:"area",q:"Se você atende RJ ou BA: por que é difícil vender lá? Tem educadora ou salão que poderia puxar a região?",h:"Se não atende, pule.",opt:1},
+{b:"Para fechar",id:"clientes",t:"area",q:"Indique 2 ou 3 clientes que topariam dar depoimento ou virar caso de salão",h:"Nome do salão, cidade e por que você lembrou dele."},
+{b:"Para fechar",id:"extra",t:"area",q:"Algo mais que o educacional deveria saber?",opt:1}
+];
+
+let A={},i=-1,sent=false,user=null,db=null,auth=null,timer=null;
+const app=document.getElementById("app"),prog=document.getElementById("prog"),blk=document.getElementById("blk"),who=document.getElementById("who");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const filled=q=>q.t==="radio"?!!A[q.id]:!!(A[q.id]||"").trim();
+const ansText=(q,a=A)=>q.t==="radio"?[a[q.id],a[q.id+"_x"]].filter(Boolean).join(" — "):a[q.id];
+const key=()=>"gloss-edu-quest-v2:"+(user?user.uid:"");
+const saveLocal=()=>{try{localStorage.setItem(key(),JSON.stringify({A,i}))}catch(e){}};
+function head(b,n){blk.textContent=b;prog.style.width=Math.max(0,Math.min(100,(i+1)/(Q.length+1)*100))+"%"}
+function msg(h,p,extra=""){head("Conversa com o time comercial");prog.style.width="0";app.innerHTML=`<h1>${h}</h1><p class="help">${p}</p>${extra}`}
+
+// Rascunho no servidor: as respostas acompanham a pessoa em qualquer aparelho.
+function syncDraft(){clearTimeout(timer);timer=setTimeout(()=>{if(!user||!db||sent)return;db.collection(COL).doc(user.uid).set({email:user.email,status:"rascunho",A,i,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>{})},800)}
+
+const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+function loginScreen(err){
+ who.innerHTML="";
+ msg("Como o educacional pode ajudar você a vender mais?",`Questionário para o time comercial: ${Q.length} perguntas curtas sobre mentoria, lives, dúvidas técnicas e educadoras. Leva uns 10 minutos.`,
+ `<p class="help">Entre com o seu e-mail da Gloss (conta Google) para começar. As respostas vão direto para o Bruno.</p><nav><span></span><button class="gbtn" id="g">${G}Entrar com Google</button></nav>${err?`<p class="note err">${esc(err)}</p>`:""}`);
+ app.querySelector("#g").onclick=login;
+}
+async function login(){
+ const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+ try{await auth.signInWithPopup(p)}
+ catch(e){
+  if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(e.code)){try{await auth.signInWithRedirect(p)}catch(e2){loginScreen("Não consegui abrir o login: "+(e2.message||e2.code))}}
+  else if(e.code!=="auth/popup-closed-by-user")loginScreen("Não consegui entrar: "+(e.message||e.code));
+ }
+}
+function topBar(){who.innerHTML=`<span>${esc(user.email)}</span><button id="out">Sair</button>`;who.querySelector("#out").onclick=()=>auth.signOut()}
+
+async function onUser(u){
+ user=u;
+ if(!u)return loginScreen();
+ topBar();
+ const email=(u.email||"").toLowerCase();
+ if(LIBERADOS.includes(email))return startQuest();
+ // Não é respondente: se for admin do projeto, mostra as respostas recebidas.
+ try{const s=await db.collection(COL).get();return adminView(s)}
+ catch(e){msg("Acesso não liberado",`O e-mail ${esc(u.email)} não está na lista deste questionário. Se você faz parte do time comercial da Gloss, entre com o seu e-mail @glossexpress.com.`,`<nav><span></span><button id="sw">Usar outra conta</button></nav>`);app.querySelector("#sw").onclick=()=>auth.signOut()}
+}
+
+async function startQuest(){
+ msg("Carregando suas respostas…","");
+ A={};i=-1;sent=false;
+ try{const s=JSON.parse(localStorage.getItem(key())||"null");if(s){A=s.A||{};i=s.i??-1}}catch(e){}
+ try{
+  const d=await db.collection(COL).doc(user.uid).get();
+  if(d.exists){const v=d.data();if(v.A&&Object.keys(v.A).length>=Object.keys(A).length){A=v.A;i=v.status==="enviado"?Q.length:(v.i??i)}if(v.status==="enviado")sent=true}
+ }catch(e){}
+ if(!A.nome&&user.displayName)A.nome=user.displayName;
+ render();
+}
+
+function render(){
+ if(sent)return done();
+ if(i<0){head("Conversa com o time comercial");app.innerHTML=`<h1>Como o educacional pode ajudar você a vender mais?</h1><p class="help">São ${Q.length} perguntas curtas, uma por tela, sobre mentoria, lives, dúvidas técnicas e educadoras. Leva uns 10 minutos. Não existe resposta certa: o objetivo é entender o que acontece na ponta para melhorar a mentoria e o conteúdo.</p><p class="help">Suas respostas ficam salvas enquanto você responde, mesmo se trocar de aparelho, e você pode voltar e mudar qualquer uma antes de enviar.</p><nav><span></span><button class="go" id="nx">Começar</button></nav>`;return bind()}
+ if(i>=Q.length)return review();
+ const q=Q[i];head(q.b);
+ let f="";
+ if(q.t==="text")f=`<input type="text" id="in" value="${esc(A[q.id])}" autocomplete="off">`;
+ else if(q.t==="area")f=`<textarea id="in">${esc(A[q.id])}</textarea>`;
+ else f=`<div class="opts" role="radiogroup">${q.o.map(o=>`<label class="opt"><input type="radio" name="r" value="${esc(o)}" ${A[q.id]===o?"checked":""}><span>${esc(o)}</span></label>`).join("")}</div>${q.x?`<label class="f" for="ix">${esc(q.x)}</label><textarea id="ix" style="min-height:110px">${esc(A[q.id+"_x"])}</textarea>`:""}`;
+ app.innerHTML=`<p class="count">${i+1} de ${Q.length}</p><h2>${esc(q.q)}</h2>${q.h?`<p class="help">${esc(q.h)}</p>`:'<p class="help"></p>'}${f}<nav><button id="bk">Voltar</button><span class="count">${q.opt?"Opcional":""}</span><button class="go" id="nx">${i===Q.length-1?"Revisar respostas":"Próxima"}</button></nav>`;
+ bind();
+ const el=app.querySelector("#in");if(el)el.focus();
+}
+function bind(){
+ const q=Q[i],nx=app.querySelector("#nx"),bk=app.querySelector("#bk");
+ const upd=()=>{if(nx&&q)nx.disabled=!q.opt&&!filled(q)};
+ const ch=()=>{saveLocal();syncDraft();upd()};
+ app.querySelectorAll("#in").forEach(e=>e.addEventListener("input",()=>{A[q.id]=e.value;ch()}));
+ app.querySelectorAll("#ix").forEach(e=>e.addEventListener("input",()=>{A[q.id+"_x"]=e.value;ch()}));
+ app.querySelectorAll("input[type=radio]").forEach(e=>e.addEventListener("change",()=>{A[q.id]=e.value;ch()}));
+ if(nx)nx.onclick=()=>{i++;saveLocal();syncDraft();render();scrollTo(0,0)};
+ if(bk)bk.onclick=()=>{i--;saveLocal();render();scrollTo(0,0)};
+ upd();
+}
+function review(){
+ head("Revisão");prog.style.width="100%";
+ app.innerHTML=`<h2>Confira antes de enviar</h2><p class="help">Toque em “Editar” para mudar uma resposta.</p>${Q.map((q,k)=>`<div class="rev"><b>${esc(q.q)}</b><p>${esc(ansText(q)||"—")}</p><button data-k="${k}">Editar</button></div>`).join("")}<nav><button id="bk">Voltar</button><button class="go" id="send">Enviar respostas</button></nav><p class="note" id="msg"></p>`;
+ app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{i=+b.dataset.k;saveLocal();render();scrollTo(0,0)});
+ app.querySelector("#bk").onclick=()=>{i=Q.length-1;saveLocal();render()};
+ app.querySelector("#send").onclick=send;
+}
+async function send(){
+ const b=app.querySelector("#send"),m=app.querySelector("#msg");
+ b.disabled=true;m.textContent="Enviando…";clearTimeout(timer);
+ const rec={email:user.email,uid:user.uid,status:"enviado",A,i:Q.length,nome:A.nome||"",estados:A.estados||"",
+  enviadoEm:firebase.firestore.FieldValue.serverTimestamp(),atualizadoEm:firebase.firestore.FieldValue.serverTimestamp(),
+  respostas:Object.fromEntries(Q.map(q=>[q.id,{pergunta:q.q,resposta:ansText(q)||""}]))};
+ try{await db.collection(COL).doc(user.uid).set(rec);sent=true;try{localStorage.removeItem(key())}catch(e){}done()}
+ catch(e){b.disabled=false;m.innerHTML=`<span class="err">Não consegui enviar (${esc(e.code||e.message)}).</span> Tente de novo. Se continuar, copie as respostas e mande para o Bruno no WhatsApp. <button id="cp" style="margin-top:10px">Copiar respostas</button>`;
+  m.querySelector("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(txt());m.querySelector("#cp").textContent="Copiado"}catch(er){m.querySelector("#cp").textContent="Não foi possível copiar"}}}
+}
+function txt(a=A){return `Questionário educacional — ${a.nome||""}\n\n`+Q.map(q=>`${q.q}\n${ansText(q,a)||"—"}`).join("\n\n")}
+function done(){head("Enviado");prog.style.width="100%";app.innerHTML=`<div class="ok">Obrigado!</div><h2 style="margin-top:16px">Suas respostas chegaram ao Bruno.</h2><p class="help">Ele vai juntar o que o time respondeu e trazer as mudanças na mentoria e no conteúdo.</p><nav><span></span><button id="nw">Revisar e reenviar</button></nav><p class="note">Se reenviar, sua resposta anterior é substituída.</p>`;app.querySelector("#nw").onclick=()=>{sent=false;i=Q.length;render()}}
+
+function adminView(s){
+ head("Respostas recebidas");prog.style.width="100%";
+ const docs=s.docs.map(d=>d.data()).sort((a,b)=>(a.email||"").localeCompare(b.email||""));
+ const fmt=t=>t&&t.toDate?t.toDate().toLocaleString("pt-BR"):"—";
+ app.innerHTML=`<h1>Respostas recebidas</h1><p class="help">${docs.filter(d=>d.status==="enviado").length} de ${LIBERADOS.length} enviadas. Liberados: ${LIBERADOS.map(esc).join(", ")}.</p>`+
+ (docs.length?docs.map((d,k)=>`<h3>${esc(d.A&&d.A.nome||d.email)}<span class="pill ${d.status==="enviado"?"sent":""}">${d.status==="enviado"?"Enviado "+fmt(d.enviadoEm):"Rascunho · "+fmt(d.atualizadoEm)}</span></h3><p class="count">${esc(d.email)}</p>${Q.map(q=>`<div class="rev"><b>${esc(q.q)}</b><p>${esc(ansText(q,d.A||{})||"—")}</p></div>`).join("")}<nav><span></span><button data-c="${k}">Copiar respostas</button></nav>`).join(""):`<p class="help">Ninguém começou ainda.</p>`);
+ app.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(txt(docs[+b.dataset.c].A||{}));b.textContent="Copiado"}catch(e){b.textContent="Não foi possível copiar"}});
+}
+
+(async()=>{
+ try{
+  const cfg=await (await fetch("/__/firebase/init.json")).json();
+  if(location.hostname==="aue.productions"||location.hostname==="www.aue.productions")cfg.authDomain=location.hostname;
+  firebase.initializeApp(cfg);
+  auth=firebase.auth();db=firebase.firestore();
+  try{await auth.getRedirectResult()}catch(e){if(e.code)loginScreen("Não consegui entrar: "+(e.message||e.code))}
+  auth.onAuthStateChanged(onUser);
+ }catch(e){msg("Não consegui carregar a página","Recarregue em instantes. Se o problema continuar, avise o Bruno.")}
+})();
+}
+</script>
+</body>
+</html>
