@@ -65,6 +65,9 @@ button:disabled{opacity:.45;cursor:default}
 .fopt{display:flex;gap:12px;align-items:center}
 .fopt i{width:18px;height:18px;border:2px solid var(--mute);border-radius:50%;flex:none}
 .fsub{font-weight:600;font-size:15px;margin:18px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chips button{min-height:36px;font-size:14px;padding:0 14px}
+.chips button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -81,12 +84,42 @@ button:disabled{opacity:.45;cursor:default}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 {
-// Quem pode responder. A trava real está nas regras do Firestore (projeto aue-quadro);
-// esta lista só decide o que a tela mostra.
-const LIBERADOS=["luciane.souza@glossexpress.com","daniela.quadros@glossexpress.com"];
+// Quem responde o quê. A trava real está nas regras do Firestore (projeto aue-quadro);
+// este mapa só decide o que a tela mostra para cada e-mail.
+// O questionário "vendas" (time comercial) fica guardado sem ninguém atribuído.
+const QUEM={"luciane.souza@glossexpress.com":"educadores","daniela.quadros@glossexpress.com":"educadores"};
+const LIBERADOS=Object.keys(QUEM);
 const COL="questionario-educacional";
 
-const Q=[
+const FORMS={
+educadores:{nome:"Educadores e mentoria",topo:"Educadores e mentoria",
+ titulo:"Educadores e mentoria: o que funciona hoje e o que falta",
+ intro:n=>`São ${n} perguntas curtas, uma por tela, sobre o seu trabalho com educadores e sobre como estruturar a mentoria. Leva uns 10 minutos. Não existe resposta certa: o objetivo é entender o que já funciona e do que você precisa.`,
+ fim:"Ele vai usar suas respostas para montar com você o plano de educadores e da mentoria.",
+ Q:[
+{b:"Antes de começar",id:"nome",t:"text",q:"Seu nome",h:"Para o Bruno saber de quem é cada resposta."},
+{b:"1 · Seu trabalho com educadores hoje",id:"contato",t:"area",q:"Como é hoje o seu contato com um possível educador?",h:"Como você encontra a pessoa, por qual canal fala com ela e o que costuma dizer."},
+{b:"1 · Seu trabalho com educadores hoje",id:"beneficios",t:"area",q:"Quais benefícios de ser educador você apresenta?",h:"E qual deles mais chama a atenção de quem topa."},
+{b:"1 · Seu trabalho com educadores hoje",id:"ativos",t:"area",q:"Quantos educadores estão ativos hoje, e em quais estados?",h:"Um número aproximado já ajuda."},
+{b:"1 · Seu trabalho com educadores hoje",id:"topa",t:"area",q:"O que faz alguém topar ser educador? E o que faz desistir ou parar?"},
+{b:"2 · O que faz um educador vender",id:"porque",t:"area",q:"Pedido que vem de educador vira carteira 8 vezes mais que pedido de anúncio. Na sua visão, por quê?"},
+{b:"2 · O que faz um educador vender",id:"melhores",t:"area",q:"O que os educadores que mais vendem fazem diferente dos outros?"},
+{b:"2 · O que faz um educador vender",id:"apoio",t:"area",q:"Que apoio os educadores mais pedem?",h:"Material, treinamento técnico, amostra, comissão, conteúdo para postar…"},
+{b:"3 · Regiões",id:"rjba",t:"area",q:"Temos educadores no RJ ou na BA? Se não, o que falta para recrutar lá?",h:"O plano quer crescer nesses dois estados por meio de educadores."},
+{b:"3 · Regiões",id:"ref",t:"area",q:"Em MS, DF, GO e TO a Gloss vende de 2 a 4 vezes a média. Tem educador por trás disso? Quem e o que faz?",opt:1},
+{b:"4 · Estruturar a mentoria",id:"publico",t:"radio",q:"Para quem deveria ser a mentoria?",o:["Para os educadores","Para os salões clientes","Para os dois, com objetivos diferentes","Ainda não sei"],x:"Por quê?"},
+{b:"4 · Estruturar a mentoria",id:"temas",t:"area",q:"Que temas a mentoria deveria cobrir?",h:"Pense no que os salões e os educadores mais perguntam."},
+{b:"4 · Estruturar a mentoria",id:"formato",t:"radio",q:"Qual formato e frequência você imagina?",o:["Online, toda semana","Online, a cada 15 dias","Online mensal, com encontro presencial de vez em quando","Outro"],x:"Detalhe, se quiser (dia, horário, duração)."},
+{b:"4 · Estruturar a mentoria",id:"convite",t:"area",q:"Quem deveria convidar os participantes, e como?",h:"Hoje os convites dependem de cada vendedor e caíram para 14 a 31 por sessão. A meta é 60 ou mais."},
+{b:"4 · Estruturar a mentoria",id:"precisa",t:"area",q:"Do que você precisa para estruturar a mentoria?",h:"Tempo, pessoas, material, ferramenta, apoio de alguém…"},
+{b:"Para fechar",id:"clientes",t:"area",q:"Indique 2 ou 3 educadores ou salões que topariam dar depoimento ou virar caso",h:"Nome, cidade e por que você lembrou deles."},
+{b:"Para fechar",id:"extra",t:"area",q:"Algo mais que o Bruno deveria saber?",opt:1}
+]},
+vendas:{nome:"Time comercial",topo:"Conversa com o time comercial",
+ titulo:"Como o educacional pode ajudar você a vender mais?",
+ intro:n=>`São ${n} perguntas curtas, uma por tela, sobre mentoria, lives, dúvidas técnicas e educadoras. Leva uns 10 minutos. Não existe resposta certa: o objetivo é entender o que acontece na ponta para melhorar a mentoria e o conteúdo.`,
+ fim:"Ele vai juntar o que o time respondeu e trazer as mudanças na mentoria e no conteúdo.",
+ Q:[
 {b:"Antes de começar",id:"nome",t:"text",q:"Seu nome",h:"Para o Bruno saber de quem é cada resposta."},
 {b:"Antes de começar",id:"estados",t:"text",q:"Quais estados ou regiões você atende?",h:"Ex.: SP interior, MG, RJ capital."},
 {b:"1 · Convites para mentoria e lives",id:"como",t:"area",q:"Como você convida clientes para a mentoria hoje?",h:"Em que momento, por qual canal e para quem."},
@@ -105,26 +138,29 @@ const Q=[
 {b:"4 · Educadoras e regiões",id:"rjba",t:"area",q:"Se você atende RJ ou BA: por que é difícil vender lá? Tem educadora ou salão que poderia puxar a região?",h:"Se não atende, pule.",opt:1},
 {b:"Para fechar",id:"clientes",t:"area",q:"Indique 2 ou 3 clientes que topariam dar depoimento ou virar caso de salão",h:"Nome do salão, cidade e por que você lembrou dele."},
 {b:"Para fechar",id:"extra",t:"area",q:"Algo mais que o educacional deveria saber?",opt:1}
-];
+]}
+};
+const ATIVOS=Object.keys(FORMS).filter(k=>LIBERADOS.some(e=>QUEM[e]===k));
+const quemResponde=fk=>LIBERADOS.filter(e=>QUEM[e]===fk).map(e=>e.split("@")[0].split(".")[0]).map(s=>s[0].toUpperCase()+s.slice(1)).join(", ");
 
-let A={},i=-1,sent=false,user=null,db=null,auth=null,timer=null;
+let FK=null,F=null,Q=[],A={},i=-1,sent=false,user=null,db=null,auth=null,timer=null;
 const app=document.getElementById("app"),prog=document.getElementById("prog"),blk=document.getElementById("blk"),who=document.getElementById("who");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const filled=q=>q.t==="radio"?!!A[q.id]:!!(A[q.id]||"").trim();
 const ansText=(q,a=A)=>q.t==="radio"?[a[q.id],a[q.id+"_x"]].filter(Boolean).join(" — "):a[q.id];
-const key=()=>"gloss-edu-quest-v2:"+(user?user.uid:"");
+const key=()=>"gloss-edu-quest-v3:"+FK+":"+(user?user.uid:"");
 const saveLocal=()=>{try{localStorage.setItem(key(),JSON.stringify({A,i}))}catch(e){}};
-function head(b,n){blk.textContent=b;prog.style.width=Math.max(0,Math.min(100,(i+1)/(Q.length+1)*100))+"%"}
-function msg(h,p,extra=""){head("Conversa com o time comercial");prog.style.width="0";app.innerHTML=`<h1>${h}</h1><p class="help">${p}</p>${extra}`}
+function head(b){blk.textContent=b;prog.style.width=Math.max(0,Math.min(100,(i+1)/(Q.length+1)*100))+"%"}
+function msg(h,p,extra=""){head("Questionário educacional");prog.style.width="0";app.innerHTML=`<h1>${h}</h1><p class="help">${p}</p>${extra}`}
 
 // Rascunho no servidor: as respostas acompanham a pessoa em qualquer aparelho.
-function syncDraft(){clearTimeout(timer);timer=setTimeout(()=>{if(!user||!db||sent)return;db.collection(COL).doc(user.uid).set({email:user.email,status:"rascunho",A,i,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>{})},800)}
+function syncDraft(){clearTimeout(timer);timer=setTimeout(()=>{if(!user||!db||sent)return;db.collection(COL).doc(user.uid).set({email:user.email,form:FK,status:"rascunho",A,i,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>{})},800)}
 
 const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
 function loginScreen(err){
  who.innerHTML="";
- msg("Como o educacional pode ajudar você a vender mais?",`Questionário para o time comercial: ${Q.length} perguntas curtas sobre mentoria, lives, dúvidas técnicas e educadoras. Leva uns 10 minutos.`,
+ msg("Questionário educacional","Algumas perguntas curtas para entender o que funciona hoje e o que falta na mentoria e no conteúdo da Gloss. Leva uns 10 minutos.",
  `<p class="help">Entre com o seu e-mail da Gloss (conta Google) para começar. As respostas vão direto para o Bruno.</p><nav><span></span><button class="gbtn" id="g">${G}Entrar com Google</button></nav>${err?`<p class="note err">${esc(err)}</p>`:""}`);
  app.querySelector("#g").onclick=login;
 }
@@ -143,10 +179,10 @@ async function onUser(u){
  if(!u)return loginScreen();
  topBar();
  const email=(u.email||"").toLowerCase();
- if(LIBERADOS.includes(email))return startQuest();
- // Não é respondente: se for admin do projeto, mostra as respostas recebidas.
+ if(QUEM[email]){FK=QUEM[email];F=FORMS[FK];Q=F.Q;return startQuest()}
+ // Não é respondente: se for admin do projeto, mostra perguntas e respostas.
  try{const s=await db.collection(COL).get();return adminView(s)}
- catch(e){msg("Acesso não liberado",`O e-mail ${esc(u.email)} não está na lista deste questionário. Se você faz parte do time comercial da Gloss, entre com o seu e-mail @glossexpress.com.`,`<nav><span></span><button id="sw">Usar outra conta</button></nav>`);app.querySelector("#sw").onclick=()=>auth.signOut()}
+ catch(e){msg("Acesso não liberado",`O e-mail ${esc(u.email)} não está na lista deste questionário. Se você recebeu o link do Bruno, entre com o seu e-mail @glossexpress.com.`,`<nav><span></span><button id="sw">Usar outra conta</button></nav>`);app.querySelector("#sw").onclick=()=>auth.signOut()}
 }
 
 async function startQuest(){
@@ -155,7 +191,7 @@ async function startQuest(){
  try{const s=JSON.parse(localStorage.getItem(key())||"null");if(s){A=s.A||{};i=s.i??-1}}catch(e){}
  try{
   const d=await db.collection(COL).doc(user.uid).get();
-  if(d.exists){const v=d.data();if(v.A&&Object.keys(v.A).length>=Object.keys(A).length){A=v.A;i=v.status==="enviado"?Q.length:(v.i??i)}if(v.status==="enviado")sent=true}
+  if(d.exists){const v=d.data();if((v.form||FK)===FK){if(v.A&&Object.keys(v.A).length>=Object.keys(A).length){A=v.A;i=v.status==="enviado"?Q.length:(v.i??i)}if(v.status==="enviado")sent=true}}
  }catch(e){}
  if(!A.nome&&user.displayName)A.nome=user.displayName;
  render();
@@ -163,7 +199,7 @@ async function startQuest(){
 
 function render(){
  if(sent)return done();
- if(i<0){head("Conversa com o time comercial");app.innerHTML=`<h1>Como o educacional pode ajudar você a vender mais?</h1><p class="help">São ${Q.length} perguntas curtas, uma por tela, sobre mentoria, lives, dúvidas técnicas e educadoras. Leva uns 10 minutos. Não existe resposta certa: o objetivo é entender o que acontece na ponta para melhorar a mentoria e o conteúdo.</p><p class="help">Suas respostas ficam salvas enquanto você responde, mesmo se trocar de aparelho, e você pode voltar e mudar qualquer uma antes de enviar.</p><nav><span></span><button class="go" id="nx">Começar</button></nav>`;return bind()}
+ if(i<0){head(F.topo);app.innerHTML=`<h1>${esc(F.titulo)}</h1><p class="help">${esc(F.intro(Q.length))}</p><p class="help">Suas respostas ficam salvas enquanto você responde, mesmo se trocar de aparelho, e você pode voltar e mudar qualquer uma antes de enviar.</p><nav><span></span><button class="go" id="nx">Começar</button></nav>`;return bind()}
  if(i>=Q.length)return review();
  const q=Q[i];head(q.b);
  let f="";
@@ -195,45 +231,51 @@ function review(){
 async function send(){
  const b=app.querySelector("#send"),m=app.querySelector("#msg");
  b.disabled=true;m.textContent="Enviando…";clearTimeout(timer);
- const rec={email:user.email,uid:user.uid,status:"enviado",A,i:Q.length,nome:A.nome||"",estados:A.estados||"",
+ const rec={email:user.email,uid:user.uid,form:FK,status:"enviado",A,i:Q.length,nome:A.nome||"",
   enviadoEm:firebase.firestore.FieldValue.serverTimestamp(),atualizadoEm:firebase.firestore.FieldValue.serverTimestamp(),
   respostas:Object.fromEntries(Q.map(q=>[q.id,{pergunta:q.q,resposta:ansText(q)||""}]))};
  try{await db.collection(COL).doc(user.uid).set(rec);sent=true;try{localStorage.removeItem(key())}catch(e){}done()}
  catch(e){b.disabled=false;m.innerHTML=`<span class="err">Não consegui enviar (${esc(e.code||e.message)}).</span> Tente de novo. Se continuar, copie as respostas e mande para o Bruno no WhatsApp. <button id="cp" style="margin-top:10px">Copiar respostas</button>`;
-  m.querySelector("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(txt());m.querySelector("#cp").textContent="Copiado"}catch(er){m.querySelector("#cp").textContent="Não foi possível copiar"}}}
+  m.querySelector("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(txt(Q,A));m.querySelector("#cp").textContent="Copiado"}catch(er){m.querySelector("#cp").textContent="Não foi possível copiar"}}}
 }
-function txt(a=A){return `Questionário educacional — ${a.nome||""}\n\n`+Q.map(q=>`${q.q}\n${ansText(q,a)||"—"}`).join("\n\n")}
-function done(){head("Enviado");prog.style.width="100%";app.innerHTML=`<div class="ok">Obrigado!</div><h2 style="margin-top:16px">Suas respostas chegaram ao Bruno.</h2><p class="help">Ele vai juntar o que o time respondeu e trazer as mudanças na mentoria e no conteúdo.</p><nav><span></span><button id="nw">Revisar e reenviar</button></nav><p class="note">Se reenviar, sua resposta anterior é substituída.</p>`;app.querySelector("#nw").onclick=()=>{sent=false;i=Q.length;render()}}
+function txt(qs,a){return `Questionário educacional — ${a.nome||""}\n\n`+qs.map(q=>`${q.q}\n${ansText(q,a)||"—"}`).join("\n\n")}
+function done(){head("Enviado");prog.style.width="100%";app.innerHTML=`<div class="ok">Obrigado!</div><h2 style="margin-top:16px">Suas respostas chegaram ao Bruno.</h2><p class="help">${esc(F.fim)}</p><nav><span></span><button id="nw">Revisar e reenviar</button></nav><p class="note">Se reenviar, sua resposta anterior é substituída.</p>`;app.querySelector("#nw").onclick=()=>{sent=false;i=Q.length;render()}}
 
-// Visão do Bruno, no estilo do Google Forms: aba Perguntas (o questionário inteiro numa página) e aba Respostas.
-function adminView(s,tab){
- tab=tab||"perguntas";
+// Visão do Bruno, no estilo do Google Forms: aba Perguntas (cada questionário inteiro numa página) e aba Respostas.
+function adminView(s,tab,fk){
+ tab=tab||"perguntas";fk=fk||ATIVOS[0]||"educadores";
  const docs=s.docs.map(d=>d.data()).sort((a,b)=>(a.email||"").localeCompare(b.email||""));
  const nEnv=docs.filter(d=>d.status==="enviado").length;
+ Q=FORMS[fk].Q;i=Q.length;
  head(tab==="perguntas"?"Perguntas":"Respostas recebidas");prog.style.width="100%";
  const tabs=`<div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==="perguntas"}" data-t="perguntas">Perguntas</button><button role="tab" aria-selected="${tab==="respostas"}" data-t="respostas">Respostas <span class="pill ${nEnv?"sent":""}">${nEnv}</span></button></div>`;
- if(tab==="perguntas")app.innerHTML=tabs+formView();
- else app.innerHTML=tabs+respView(docs,nEnv);
- app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{adminView(s,b.dataset.t);scrollTo(0,0)});
- if(tab==="respostas")app.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(txt(docs[+b.dataset.c].A||{}));b.textContent="Copiado"}catch(e){b.textContent="Não foi possível copiar"}});
+ if(tab==="perguntas"){
+  const chips=ATIVOS.length<2?"":`<div class="chips">${ATIVOS.map(k=>`<button data-f="${k}" aria-pressed="${k===fk}">${esc(FORMS[k].nome)} · ${esc(quemResponde(k))}</button>`).join("")}</div>`;
+  app.innerHTML=tabs+chips+formView(fk);
+ } else app.innerHTML=tabs+respView(docs,nEnv);
+ app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{adminView(s,b.dataset.t,fk);scrollTo(0,0)});
+ app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{adminView(s,"perguntas",b.dataset.f)});
+ if(tab==="respostas")app.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const d=docs[+b.dataset.c];try{await navigator.clipboard.writeText(txt(formOf(d).Q,d.A||{}));b.textContent="Copiado"}catch(e){b.textContent="Não foi possível copiar"}});
 }
-function formView(){
- let h=`<div class="fcard ftop"><h1>Como o educacional pode ajudar você a vender mais?</h1><p class="help">Questionário para o time comercial · ${Q.length} perguntas · cerca de 10 minutos. É assim que a Luciane e a Daniela veem, uma pergunta por tela. Aqui fica tudo numa página só, para leitura.</p><p class="count"><span class="req">*</span> Obrigatória</p></div>`,last="",n=0;
- for(const q of Q){
+const formOf=d=>FORMS[d.form]||FORMS[QUEM[(d.email||"").toLowerCase()]]||FORMS.vendas;
+function formView(fk){
+ const f=FORMS[fk];
+ let h=`<div class="fcard ftop"><h1>${esc(f.titulo)}</h1><p class="help">${esc(f.intro(f.Q.length))}</p><p class="help">Quem responde: ${esc(quemResponde(fk))}. Cada uma vê uma pergunta por tela; aqui fica tudo numa página só, para leitura.</p><p class="count"><span class="req">*</span> Obrigatória</p></div>`,last="",n=0;
+ for(const q of f.Q){
   if(q.b!==last){h+=`<div class="fsec">${esc(q.b)}</div>`;last=q.b}
   n++;
-  let f="";
-  if(q.t==="text")f=`<div class="fline">Resposta curta</div>`;
-  else if(q.t==="area")f=`<div class="fline long">Resposta longa</div>`;
-  else f=`<div class="fopts">${q.o.map(o=>`<div class="fopt"><i></i>${esc(o)}</div>`).join("")}</div>${q.x?`<p class="fsub">${esc(q.x)}</p><div class="fline long">Resposta longa (opcional)</div>`:""}`;
-  h+=`<div class="fcard"><p class="fq"><span class="fn">${n}.</span> ${esc(q.q)}${q.opt?"":` <span class="req">*</span>`}</p>${q.h?`<p class="help" style="margin:0 0 14px">${esc(q.h)}</p>`:""}${f}</div>`;
+  let x="";
+  if(q.t==="text")x=`<div class="fline">Resposta curta</div>`;
+  else if(q.t==="area")x=`<div class="fline long">Resposta longa</div>`;
+  else x=`<div class="fopts">${q.o.map(o=>`<div class="fopt"><i></i>${esc(o)}</div>`).join("")}</div>${q.x?`<p class="fsub">${esc(q.x)}</p><div class="fline long">Resposta longa (opcional)</div>`:""}`;
+  h+=`<div class="fcard"><p class="fq"><span class="fn">${n}.</span> ${esc(q.q)}${q.opt?"":` <span class="req">*</span>`}</p>${q.h?`<p class="help" style="margin:0 0 14px">${esc(q.h)}</p>`:""}${x}</div>`;
  }
  return h;
 }
 function respView(docs,nEnv){
  const fmt=t=>t&&t.toDate?t.toDate().toLocaleString("pt-BR"):"—";
- return `<h1>Respostas recebidas</h1><p class="help">${nEnv} de ${LIBERADOS.length} enviadas. Liberados: ${LIBERADOS.map(esc).join(", ")}.</p>`+
- (docs.length?docs.map((d,k)=>`<h3>${esc(d.A&&d.A.nome||d.email)}<span class="pill ${d.status==="enviado"?"sent":""}">${d.status==="enviado"?"Enviado "+fmt(d.enviadoEm):"Rascunho · "+fmt(d.atualizadoEm)}</span></h3><p class="count">${esc(d.email)}</p>${Q.map(q=>`<div class="rev"><b>${esc(q.q)}</b><p>${esc(ansText(q,d.A||{})||"—")}</p></div>`).join("")}<nav><span></span><button data-c="${k}">Copiar respostas</button></nav>`).join(""):`<p class="help">Ninguém começou ainda.</p>`);
+ return `<h1>Respostas recebidas</h1><p class="help">${nEnv} de ${LIBERADOS.length} enviadas. Liberados: ${LIBERADOS.map(e=>`${esc(e)} (${esc(FORMS[QUEM[e]].nome)})`).join(", ")}.</p>`+
+ (docs.length?docs.map((d,k)=>{const f=formOf(d);return `<h3>${esc(d.A&&d.A.nome||d.email)}<span class="pill ${d.status==="enviado"?"sent":""}">${d.status==="enviado"?"Enviado "+fmt(d.enviadoEm):"Rascunho · "+fmt(d.atualizadoEm)}</span></h3><p class="count">${esc(d.email)} · ${esc(f.nome)}</p>${f.Q.map(q=>`<div class="rev"><b>${esc(q.q)}</b><p>${esc(ansText(q,d.A||{})||"—")}</p></div>`).join("")}<nav><span></span><button data-c="${k}">Copiar respostas</button></nav>`}).join(""):`<p class="help">Ninguém começou ainda.</p>`);
 }
 
 (async()=>{
