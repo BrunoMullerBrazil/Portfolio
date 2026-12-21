@@ -78,7 +78,8 @@ export default function CookieConsent() {
       {open && (
         <div className="cookie-banner" role="dialog" aria-label={t(dict.cookieLabel, lang)}>
           <p>
-            {t(dict.cookieText, lang)}{" "}
+            <span className="cookie-long">{t(dict.cookieText, lang)}</span>
+            <span className="cookie-short">{t(dict.cookieShort, lang)}</span>{" "}
             <Link href="/privacidade" data-cursor="click">
               {t(dict.privacyPolicy, lang)}
             </Link>
