@@ -67,6 +67,11 @@ export const dict = {
     pt: "Uso cookies do Google Analytics e do Microsoft Clarity pra entender como o site é usado: quais páginas são vistas e onde as pessoas clicam. Nada é vendido nem usado pra anúncios.",
     en: "I use Google Analytics and Microsoft Clarity cookies to understand how the site is used: which pages are viewed and where people click. Nothing is sold or used for ads.",
   },
+  // versão curta, para o banner compacto do celular
+  cookieShort: {
+    pt: "Cookies de análise (Google e Clarity). Nada vai pra anúncios.",
+    en: "Analytics cookies (Google, Clarity). Never used for ads.",
+  },
   cookieAccept: { pt: "Aceitar", en: "Accept" },
   cookieDecline: { pt: "Recusar", en: "Decline" },
   cookieSettings: { pt: "Cookies", en: "Cookies" },
