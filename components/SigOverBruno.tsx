@@ -5,7 +5,8 @@ import { withBasePath } from "@/lib/basePath";
 
 /*
  * Teste (/teste): a assinatura sai do lado direito e vai em vermelho vivo
- * por cima do "Bruno." do hero, como um visto sobre o nome. A imagem da
+ * para dentro do "Bruno." do hero, por trás das letras: a palavra vira a
+ * moldura da assinatura, que aparece nos vãos entre as letras. A imagem da
  * assinatura vira máscara (a cor vem do CSS), entra num traço da esquerda
  * para a direita depois que o "Oi, eu sou Bruno." assenta.
  */
@@ -45,8 +46,10 @@ export default function SigOverBruno() {
       // "Bruno" fica pequeno, então a assinatura tem um tamanho mínimo
       const width = Math.max(r.width * 0.5, 110);
       el.style.width = width + "px";
-      el.style.left = r.left - g.left + r.width * 0.53 - width / 2 + "px";
-      el.style.top = r.top - g.top + r.height * 0.5 + "px";
+      // centrada na palavra (a tinta da imagem já é centrada no quadro);
+      // o topo é o meio das maiúsculas, a altura sai no translate do CSS
+      el.style.left = r.left - g.left + r.width * 0.5 - width / 2 + "px";
+      el.style.top = r.top - g.top + r.height * 0.47 + "px";
     };
     mount();
     // a sombra da janela (que agora fica por cima do texto) some enquanto o
