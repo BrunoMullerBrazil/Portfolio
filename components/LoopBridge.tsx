@@ -242,8 +242,9 @@ export default function LoopBridge() {
         return;
       }
       if (!reduced) paint(p <= 0 ? 0 : clamp(Math.pow(p, 1.6) + jolt * 0.25 * p, 0, 1), now);
-      // continua enquanto o scroll ainda corre (o Lenis desliza depois do gesto)
-      if (vel > 0.01) raf = requestAnimationFrame(frame);
+      // continua enquanto o scroll corre e, parado dentro da passagem, o glitch
+      // segue fervendo no mesmo ponto (como um vídeo pausado num quadro vivo)
+      if (vel > 0.01 || (p > 0 && !reduced)) raf = requestAnimationFrame(frame);
     }
 
     const onScroll = () => {
