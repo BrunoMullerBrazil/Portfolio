@@ -3,11 +3,14 @@
 import { useEffect, useId, useRef } from "react";
 
 /*
- * Película — põe os SVGs do elemento-pai (o logo dos créditos) com cara de projeção
- * analógica: a cada quadro (24 fps) o foco muda (às vezes nítido, às vezes
- * borrado, às vezes só na horizontal), a borda se corrói um pouco, o logo
- * treme um ou dois pixels e cintila; por cima, poeira que muda a cada quadro
- * e riscos verticais que aparecem em rajadas curtas, como película arranhada.
+ * Película — põe os SVGs do elemento-pai (o logo dos créditos) com cara de cópia
+ * analógica. O centro é a textura: a forma é desfocada, misturada com ruído e
+ * recortada num limiar duro, então a borda esfarela em pontinhos e o miolo
+ * ganha furos e manchas de densidade, como fotocópia ou película queimada.
+ * A cada quadro (24 fps) o ruído muda, então a textura ferve; o foco varia
+ * (às vezes nítido, às vezes borrado, às vezes só na horizontal), o logo treme
+ * um ou dois pixels e cintila. Por cima, poeira que muda a cada quadro e
+ * riscos verticais em rajadas curtas, como película arranhada.
  * Só roda enquanto está na tela. Em movimento reduzido, nada disso acontece.
  */
 
@@ -18,9 +21,10 @@ export default function FilmGrit() {
   const fid = `film-grit-${uid}`;
   const rootRef = useRef<HTMLSpanElement>(null);
   const dustRef = useRef<HTMLCanvasElement>(null);
-  const turbRef = useRef<SVGFETurbulenceElement>(null);
-  const dispRef = useRef<SVGFEDisplacementMapElement>(null);
+  const grainRef = useRef<SVGFETurbulenceElement>(null); // ruído fino: grão e borda esfarelada
+  const mottleRef = useRef<SVGFETurbulenceElement>(null); // ruído largo: manchas de densidade
   const blurRef = useRef<SVGFEGaussianBlurElement>(null);
+  const cutRef = useRef<SVGFEFuncAElement>(null); // o limiar que recorta a forma
 
   useEffect(() => {
     const root = rootRef.current;
@@ -40,6 +44,7 @@ export default function FilmGrit() {
     let burst = 0;
     let gap = 8;
     let lines: number[] = [];
+    let tick = 0;
 
     function size() {
       const r = dust!.getBoundingClientRect();
@@ -59,8 +64,11 @@ export default function FilmGrit() {
       const bx = k < 0.15 ? 0.25 + R() * 0.3 : k > 0.86 ? 3 + R() * 2.5 : 1.1 + R() * 1.6;
       const by = R() < 0.25 ? bx * (0.3 + R() * 0.3) : bx * (0.75 + R() * 0.3); // às vezes só na horizontal
       blurRef.current?.setAttribute("stdDeviation", `${bx.toFixed(2)} ${by.toFixed(2)}`);
-      turbRef.current?.setAttribute("seed", String(Math.floor(R() * 999)));
-      dispRef.current?.setAttribute("scale", (2 + R() * 4).toFixed(1));
+      // a textura ferve: grão novo todo quadro, manchas novas a cada 3
+      grainRef.current?.setAttribute("seed", String(Math.floor(R() * 999)));
+      if (tick++ % 3 === 0) mottleRef.current?.setAttribute("seed", String(Math.floor(R() * 999)));
+      // limiar oscila um pouco: o logo ora "engorda", ora falha mais
+      cutRef.current?.setAttribute("intercept", (-2.8 - R() * 0.45).toFixed(2));
       host!.style.translate = `${((R() - 0.5) * 2.4).toFixed(2)}px ${((R() - 0.5) * 1.6).toFixed(2)}px`;
       host!.style.opacity = (0.86 + R() * 0.14).toFixed(3);
 
@@ -130,14 +138,25 @@ export default function FilmGrit() {
   return (
     <span ref={rootRef} className="film-grit" aria-hidden="true">
       <svg width="0" height="0" style={{ position: "absolute" }}>
-        <filter id={fid} x="-15%" y="-30%" width="130%" height="160%" colorInterpolationFilters="sRGB">
-          <feTurbulence ref={turbRef} type="fractalNoise" baseFrequency="0.8" numOctaves={2} seed={1} result="n" />
-          <feDisplacementMap ref={dispRef} in="SourceGraphic" in2="n" scale={3} xChannelSelector="R" yChannelSelector="G" result="d" />
-          <feGaussianBlur ref={blurRef} in="d" stdDeviation="1.2 1.2" result="b" />
-          {/* contraste no alfa: a borda borrada vira uma borda que "vaza", como cópia */}
-          <feComponentTransfer in="b">
-            <feFuncA type="linear" slope={1.5} intercept={-0.08} />
+        <filter id={fid} x="-15%" y="-35%" width="130%" height="170%" colorInterpolationFilters="sRGB">
+          {/* 1. a forma, desfocada (o foco muda a cada quadro) */}
+          <feGaussianBlur ref={blurRef} in="SourceAlpha" stdDeviation="1.4 1.4" result="soft" />
+          {/* 2. grão fino, só no alfa */}
+          <feTurbulence ref={grainRef} type="fractalNoise" baseFrequency="0.85" numOctaves={3} seed={1} result="g" />
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 0 0 0 -0.6" result="ga" />
+          {/* 3. forma + grão, recortados num limiar duro: borda esfarelada, furos no miolo */}
+          <feComposite in="soft" in2="ga" operator="arithmetic" k1={0} k2={1} k3={0.9} k4={-0.7} result="mix" />
+          <feComponentTransfer in="mix" result="cut">
+            <feFuncA ref={cutRef} type="linear" slope={7} intercept={-3} />
           </feComponentTransfer>
+          {/* 4. cor de papel e manchas de densidade, como cópia gasta */}
+          <feFlood floodColor="#e8e4da" result="ink" />
+          <feComposite in="ink" in2="cut" operator="in" result="inked" />
+          <feTurbulence ref={mottleRef} type="fractalNoise" baseFrequency="0.035" numOctaves={2} seed={7} result="m" />
+          <feColorMatrix in="m" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.6 0 0 0 0.5" result="mg" />
+          <feComposite in="inked" in2="mg" operator="arithmetic" k1={1} k2={0} k3={0} k4={0} result="mottled" />
+          {/* 5. um fio de desfoque no fim: grão fotográfico, não digital */}
+          <feGaussianBlur in="mottled" stdDeviation="0.45" />
         </filter>
       </svg>
       <canvas ref={dustRef} className="film-grit-dust" />
