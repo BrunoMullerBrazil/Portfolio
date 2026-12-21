@@ -137,6 +137,13 @@ body.cursor-play #cursor-label svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.75))
   transition:opacity calc(var(--f) * 24) var(--ease), transform var(--dur-3) var(--settle), filter calc(var(--f) * 24) var(--ease);
 }
 .reveal.visible{opacity:1;transform:none;filter:none;}
+/* saída presa ao scroll: depois da entrada, o JS escreve --xo (0→1) perto da borda de cima */
+.reveal.visible.settled{
+  transition-property:border-color,gap;
+  opacity:calc(1 - var(--xo,0) * .7);
+  filter:blur(calc(var(--xo,0) * 4px));
+  translate:0 calc(var(--xo,0) * -12px);
+}
 .reveal-d1{transition-delay:calc(var(--f) * 3);}.reveal-d2{transition-delay:calc(var(--f) * 6);}.reveal-d3{transition-delay:calc(var(--f) * 9);}
 
 /* ═══════════════════════════════════════
