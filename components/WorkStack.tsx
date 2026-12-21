@@ -94,12 +94,13 @@ export default function WorkStack() {
         const r = el.getBoundingClientRect();
         const next = cards[i + 1];
         // quanto do rodapé deste case já foi tomado pelo próximo
+        const gap = parseFloat(getComputedStyle(el).marginBottom) || GAP;
         const cut = next
           ? Math.max(
               0,
               Math.min(
                 r.height,
-                r.bottom - (next.getBoundingClientRect().top - GAP),
+                r.bottom - (next.getBoundingClientRect().top - gap),
               ),
             )
           : 0;
@@ -123,6 +124,73 @@ export default function WorkStack() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", mark);
       window.removeEventListener("resize", mark);
+    };
+  }, []);
+
+  // ímã: quando o scroll para no meio de uma troca, o mostruário puxa
+  // para o case mais perto, com leve tendência para o lado em que se ia
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last = window.scrollY;
+    let dir = 0;
+    let timer = 0;
+    let busy = false;
+    const points = () => {
+      const cards = cardRefs.current.filter(Boolean) as HTMLElement[];
+      if (!cards.length) return null;
+      const stack = cards[0].parentElement as HTMLElement;
+      const cs = getComputedStyle(cards[0]);
+      const top = parseFloat(cs.top) || 0;
+      const step = cards[0].offsetHeight + (parseFloat(cs.marginBottom) || 0);
+      const s0 = stack.getBoundingClientRect().top + window.scrollY - top;
+      return { s0, step, n: cards.length };
+    };
+    const settle = () => {
+      if (busy) return;
+      const pt = points();
+      if (!pt) return;
+      const { s0, step, n } = pt;
+      const y = window.scrollY;
+      const sLast = s0 + (n - 1) * step;
+      // fora do mostruário (ou saindo dele) o scroll é livre
+      if (y > sLast + 1 || y < s0 - step * 0.6) return;
+      if (y < s0 && dir <= 0) return;
+      const pos = (y - s0) / step;
+      const base = Math.floor(pos);
+      const frac = pos - base;
+      let idx = dir > 0 ? (frac > 0.12 ? base + 1 : base) : frac < 0.88 ? base : base + 1;
+      idx = Math.max(0, Math.min(n - 1, idx));
+      const target = s0 + idx * step;
+      if (Math.abs(target - y) < 2) return;
+      busy = true;
+      const done = () => {
+        busy = false;
+        last = window.scrollY;
+      };
+      const lenis = window._lenis;
+      if (lenis) {
+        lenis.scrollTo(target, {
+          duration: 0.9,
+          easing: (t: number) => 1 - Math.pow(1 - t, 4),
+          onComplete: done,
+        });
+        setTimeout(done, 1200);
+      } else {
+        window.scrollTo({ top: target, behavior: "smooth" });
+        setTimeout(done, 900);
+      }
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!busy && Math.abs(y - last) > 0.5) dir = y > last ? 1 : -1;
+      last = y;
+      clearTimeout(timer);
+      timer = window.setTimeout(settle, 140);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
