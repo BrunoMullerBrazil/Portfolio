@@ -41,13 +41,23 @@ export default function SigOverBruno() {
       const lr = line.getBoundingClientRect();
       const wr = w.getBoundingClientRect();
       const r = { left: wr.left, width: wr.width, top: lr.top, height: lr.height };
-      // na hierarquia B o "Bruno" fica pequeno: a assinatura não encolhe junto
-      const width = Math.max(r.width * 1.15, 150);
+      // menor, no miolo da palavra (de "R" até "N"); na hierarquia B o
+      // "Bruno" fica pequeno, então a assinatura tem um tamanho mínimo
+      const width = Math.max(r.width * 0.5, 110);
       el.style.width = width + "px";
-      el.style.left = r.left - g.left + (r.width - width) / 2 + "px";
+      el.style.left = r.left - g.left + r.width * 0.53 - width / 2 + "px";
       el.style.top = r.top - g.top + r.height * 0.5 + "px";
     };
     mount();
+    // a sombra da janela (que agora fica por cima do texto) some enquanto o
+    // card do showreel cresce para a tela cheia
+    const hero = document.getElementById("hero-sticky");
+    const fade = () => {
+      const k = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.7)));
+      hero?.style.setProperty("--winop", (1 - k).toFixed(3));
+    };
+    fade();
+    window.addEventListener("scroll", fade, { passive: true });
     const ro = new ResizeObserver(place);
     const greet = document.querySelector(".hero-greeting");
     if (greet) ro.observe(greet);
@@ -56,6 +66,7 @@ export default function SigOverBruno() {
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", fade);
       el?.remove();
       document.documentElement.classList.remove("sig-over");
     };
