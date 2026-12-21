@@ -106,9 +106,11 @@ html.pal-b.hier-b .hero-subtitle{text-transform:none;color:rgb(242,240,234);}
    sombra some (--winop, escrito por components/SigOverBruno.tsx). */
 #hero-sticky::before{z-index:21;opacity:calc(.9 * var(--winop,1));}
 .hero-greeting{--hot:#fffaf0;}
-html.pal-b .hero-greeting{--hot:#ffe3a0;}
+/* paleta B: âmbar saturado e mais claro que o original, para a luz "estourar" em
+   amarelo (e não em bege) e a sombra afundar em âmbar escuro */
+html.pal-b .hero-greeting{--hot:#ffc23d;--glow:rgba(255,170,30,.38);}
 .hero-greeting .hg-line:not(.hg-line-subtitle) .hg-w,
 .hero-greeting .hg-line:not(.hg-line-subtitle) .hg-w em{
   color:var(--hot);
-  text-shadow:0 0 34px rgba(255,226,170,.22);
+  text-shadow:0 0 34px var(--glow,rgba(255,226,170,.22));
 }
