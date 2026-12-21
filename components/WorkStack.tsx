@@ -25,27 +25,29 @@ const pad = (n: number) => (n < 10 ? "0" : "") + n;
 const GAP = 12; // respiro entre um case e o próximo (px)
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/\\_-";
 
-function scramble(el: HTMLElement, text: string) {
-  const prev = (el as HTMLElement & { _scr?: number })._scr;
-  if (prev) cancelAnimationFrame(prev);
+// Embaralha letra por letra dentro dos .ch do SplitText, sem trocar os
+// spans: assim o peso que segue o cursor (Franie cinética) continua valendo.
+function scramble(host: HTMLElement) {
+  const chars = Array.from(host.querySelectorAll<HTMLElement>(".ch"));
+  if (!chars.length) return;
+  chars.forEach((c) => {
+    if (c.dataset.o === undefined) c.dataset.o = c.textContent || "";
+  });
+  const h = host as HTMLElement & { _scr?: number };
+  if (h._scr) cancelAnimationFrame(h._scr);
   const start = performance.now();
-  const dur = 520 + text.length * 14;
+  const dur = 520 + chars.length * 14;
   const step = (now: number) => {
     const p = Math.min(1, (now - start) / dur);
-    const fixed = Math.floor(p * text.length);
-    let out = "";
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (i < fixed || ch === " " || ch === "—") out += ch;
-      else out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
-    }
-    el.textContent = out;
-    if (p < 1)
-      (el as HTMLElement & { _scr?: number })._scr =
-        requestAnimationFrame(step);
-    else el.textContent = text;
+    const fixed = Math.floor(p * chars.length);
+    chars.forEach((c, i) => {
+      const o = c.dataset.o || "";
+      const next = i < fixed || /[\s\u2014]/.test(o) ? o : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      if (c.textContent !== next) c.textContent = next;
+    });
+    if (p < 1) h._scr = requestAnimationFrame(step);
   };
-  (el as HTMLElement & { _scr?: number })._scr = requestAnimationFrame(step);
+  h._scr = requestAnimationFrame(step);
 }
 
 export default function WorkStack() {
@@ -54,8 +56,6 @@ export default function WorkStack() {
   const titleRefs = useRef<(HTMLElement | null)[]>([]);
   const [near, setNear] = useState<boolean[]>(() => CASES.map(() => false));
   const [playing, setPlaying] = useState<number | null>(null);
-  const langRef = useRef(lang);
-  langRef.current = lang;
 
   // vídeo de fundo só carrega quando o case está perto
   useEffect(() => {
@@ -111,7 +111,7 @@ export default function WorkStack() {
         const on = r.top < vh * 0.35 && r.bottom > vh * 0.5 && k < 0.4;
         if (on && !active[i]) {
           const tt = titleRefs.current[i];
-          if (tt && !reduced) scramble(tt, t(CASES[i].name, langRef.current));
+          if (tt && !reduced) scramble(tt);
         }
         active[i] = on;
         el.classList.toggle(s.on, on || reduced);
@@ -289,22 +289,12 @@ export default function WorkStack() {
                       <div>
                         <h3
                           className={s.title}
-                          aria-label={name}
-                          onMouseEnter={(e) =>
-                            scramble(
-                              e.currentTarget.firstElementChild as HTMLElement,
-                              name,
-                            )
-                          }
+                          ref={(el) => {
+                            titleRefs.current[i] = el;
+                          }}
+                          onMouseEnter={(e) => scramble(e.currentTarget)}
                         >
-                          <span
-                            aria-hidden="true"
-                            ref={(el) => {
-                              titleRefs.current[i] = el;
-                            }}
-                          >
-                            {name}
-                          </span>
+                          <SplitText key={name} text={name} w={24} />
                         </h3>
                         <dl className={s.credits}>
                           <div>
