@@ -35,6 +35,7 @@ export default function LoopBridge() {
     const curTop = st.querySelector<HTMLElement>(".ls-top")!;
     const curBot = st.querySelector<HTMLElement>(".ls-bot")!;
     const line = st.querySelector<HTMLElement>(".ls-line")!;
+    const spark = st.querySelector<HTMLElement>(".ls-spark")!;
     const slices = Array.from(st.querySelectorAll<HTMLElement>(".ls-g"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -47,6 +48,8 @@ export default function LoopBridge() {
     let lastT = performance.now();
     let vel = 0; // px por ms, suavizado
     let lastJit = 0;
+    let twk = 1; // cintilação do ponto de luz
+    let rot = 0;
 
     function jumpToTop() {
       const lenis = window._lenis;
@@ -67,12 +70,20 @@ export default function LoopBridge() {
       const off = ((1 - c) * 100).toFixed(2);
       curTop.style.transform = `translateY(-${off}%)`;
       curBot.style.transform = `translateY(${off}%)`;
-      const lo = clamp((c - 0.55) / 0.45, 0, 1);
-      line.style.opacity = lo.toFixed(3);
-      line.style.transform = `scaleX(${(0.15 + 0.85 * smooth(lo)).toFixed(3)}) scaleY(${(1 + g * 1.5).toFixed(2)})`;
+      // TV antiga: a imagem vira uma linha, a linha encolhe até um ponto e o
+      // ponto brilha (o sparkle). Na volta, o caminho inverso.
+      const lo = clamp((c - 0.5) / 0.25, 0, 1); // a linha acende
+      const shrink = smooth(clamp((c - 0.74) / 0.2, 0, 1)); // e encolhe até virar ponto
+      line.style.opacity = (lo * (1 - shrink * 0.7)).toFixed(3);
+      line.style.transform = `scaleX(${(1 - shrink * 0.995).toFixed(4)}) scaleY(${(1 + g).toFixed(2)})`;
+      const sp = smooth(clamp((c - 0.84) / 0.16, 0, 1));
+      spark.style.opacity = clamp(sp * twk, 0, 1).toFixed(3);
+      spark.style.transform = `scale(${(0.2 + 0.8 * sp * twk).toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
       // glitch em quadros, como vídeo: muda 24 vezes por segundo, não a cada frame
       if (now - lastJit < 1000 / GLITCH_FPS) return;
       lastJit = now;
+      twk = 0.82 + Math.random() * 0.3;
+      rot = (Math.random() - 0.5) * 8;
       slices.forEach((s) => {
         if (Math.random() > g * 1.2) {
           s.style.opacity = "0";
@@ -160,6 +171,7 @@ export default function LoopBridge() {
           <div className="ls-g" key={i} />
         ))}
         <div className="ls-line" />
+        <div className="ls-spark" />
       </div>
     </>
   );
