@@ -7,6 +7,7 @@ import { SplitText } from "./SplitText";
 import { CASES } from "@/lib/destaques";
 import { vimeoPlayerUrl } from "@/lib/projects";
 import { trackEvent } from "@/lib/analytics";
+import WorksArchive from "./WorksArchive";
 import s from "./WorkStack.module.css";
 
 /*
@@ -156,6 +157,9 @@ export default function WorkStack() {
               }}
               className={s.card}
             >
+              {c.poster && (
+                <img className={s.ambient} src={c.poster} alt="" aria-hidden="true" />
+              )}
               <div className={s.frame}>
                 <div className={s.media}>
                   {near[i] && !isPlaying && c.loop && (
@@ -275,6 +279,10 @@ export default function WorkStack() {
             </article>
           );
         })}
+      </div>
+
+      <div className={s.all}>
+        <WorksArchive />
       </div>
     </section>
   );
