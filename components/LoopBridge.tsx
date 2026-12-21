@@ -232,8 +232,9 @@ export default function LoopBridge() {
 
       const vh = window.innerHeight;
       const top = bridge!.getBoundingClientRect().top;
-      // 0 quando a última tela entra por baixo; 1 com o topo dela a 15% da tela
-      const p = (vh - top) / (vh * 0.85);
+      // 0 com o topo da última tela a 60% da tela (antes disso o rodapé, com
+      // Privacidade e Cookies, fica limpo e clicável); 1 com ele a 15%
+      const p = (vh * 0.6 - top) / (vh * 0.45);
       if (armed && p >= 1) {
         armed = false;
         jumpToTop(now);
