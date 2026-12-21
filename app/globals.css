@@ -1355,7 +1355,7 @@ body:not(.site-ready) .cookie-banner{animation-play-state:paused !important;opac
 @media (max-width:768px){.hero-sound{left:8px;bottom:8px;width:32px;height:32px;padding:0;justify-content:center;}.hero-sound-lbl{display:none;}}
 
 /* ── Loop: a última tela é a abertura de novo (components/LoopBridge.tsx) ── */
-.loop-bridge{position:relative;height:220vh;overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(150,168,110,.045) 27px 28px),repeating-linear-gradient(90deg,transparent 0 27px,rgba(150,168,110,.045) 27px 28px),repeating-linear-gradient(0deg,transparent 0 139px,rgba(150,168,110,.075) 139px 140px),repeating-linear-gradient(90deg,transparent 0 139px,rgba(150,168,110,.075) 139px 140px),radial-gradient(42% 32% at 72% 16%,rgba(190,205,150,.06),transparent 70%),radial-gradient(135% 108% at 26% 8%,#2b331e 0%,#1e2416 32%,#151a0f 62%,#0c0c0b 100%);}
+.loop-bridge{position:relative;height:130vh;overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(150,168,110,.045) 27px 28px),repeating-linear-gradient(90deg,transparent 0 27px,rgba(150,168,110,.045) 27px 28px),repeating-linear-gradient(0deg,transparent 0 139px,rgba(150,168,110,.075) 139px 140px),repeating-linear-gradient(90deg,transparent 0 139px,rgba(150,168,110,.075) 139px 140px),radial-gradient(42% 32% at 72% 16%,rgba(190,205,150,.06),transparent 70%),radial-gradient(135% 108% at 26% 8%,#2b331e 0%,#1e2416 32%,#151a0f 62%,#0c0c0b 100%);}
 .loop-bridge::before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--winshadow) center right/cover no-repeat;opacity:.9;}
 .loop-bridge::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");background-size:240px 240px;opacity:.10;mix-blend-mode:overlay;}
 @keyframes loopIn{from{opacity:0;filter:blur(10px);}to{opacity:1;filter:none;}}
@@ -1363,6 +1363,6 @@ body:not(.site-ready) .cookie-banner{animation-play-state:paused !important;opac
 #hero-sticky.loop-in .hero-signature{animation-delay:.45s;}
 #hero-sticky.loop-in .hero-role{animation-delay:.3s;}
 @media (prefers-reduced-motion: reduce){#hero-sticky.loop-in *{animation:none !important;}}
-/* loop: o stinger, um canvas por cima de tudo, desenhado quadro a quadro pelo scroll */
-.loop-stinger{position:fixed;inset:0;width:100vw;height:100vh;z-index:9800;pointer-events:none;visibility:hidden;display:block;}
-@media (prefers-reduced-motion: reduce){.loop-stinger{display:none;}}
+/* loop: lascas de cor da paleta durante o glitch (components/LoopBridge.tsx) */
+.loop-bars{position:fixed;inset:0;width:100vw;height:100vh;z-index:9800;pointer-events:none;visibility:hidden;display:block;mix-blend-mode:screen;image-rendering:pixelated;}
+@media (prefers-reduced-motion: reduce){.loop-bars{display:none;}}
