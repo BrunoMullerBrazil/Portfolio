@@ -22,29 +22,29 @@ html.pal-b body{
 }
 
 /* ── Estilo B (referência Coppola) ─────────────────────────────────────
-   Junto com a paleta B vem a linguagem: títulos grandes em condensada
-   pesada (Anton) e âmbar, chamadas em caixa alta, citações em âmbar,
-   botões retos com contorno. Só aqui, no /teste. */
-html.pal-b .hero-greeting{
-  font-family:var(--font-anton),sans-serif;font-weight:400;text-transform:uppercase;
-  letter-spacing:.005em;line-height:.88;color:rgb(232,169,58);
-}
+   Junto com a paleta B vem a linguagem: chamadas em caixa alta, títulos
+   grandes em âmbar, citações em âmbar, botões retos com contorno.
+   A fonte continua a Franie: o peso que vai de regular a extrabold
+   seguindo o cursor fica valendo. Só aqui, no /teste. */
+html.pal-b .hero-greeting{text-transform:uppercase;letter-spacing:-.01em;line-height:.9;color:rgb(232,169,58);}
 html.pal-b .section-title,
-html.pal-b #work-intro .wi-line{
-  font-family:var(--font-inter),sans-serif;font-weight:600;text-transform:uppercase;
-  letter-spacing:-.01em;line-height:1;
-}
-html.pal-b .about-lead{
-  font-family:var(--font-inter),sans-serif;font-weight:600;text-transform:uppercase;
-  letter-spacing:-.01em;line-height:1.02;
-}
+html.pal-b #work-intro .wi-line,
+html.pal-b .about-lead{text-transform:uppercase;letter-spacing:-.01em;}
 html.pal-b [class*="WorkStack_title"]{
-  font-family:var(--font-anton),sans-serif;font-weight:400;text-transform:uppercase;
-  letter-spacing:.005em;line-height:.86;color:rgb(232,169,58);
-  font-size:clamp(48px,8.4vw,150px);
+  text-transform:uppercase;letter-spacing:-.015em;line-height:.88;color:rgb(232,169,58);
+  font-size:clamp(44px,7.6vw,132px);
 }
 html.pal-b [class*="WorkStack_proof"]{color:rgb(232,169,58);font-weight:600;font-size:14px;}
 html.pal-b [class*="WorkStack_watch"]{border-radius:4px;background:transparent;border-color:rgba(242,240,234,.7);}
 html.pal-b [class*="WorkStack_watch"]:hover{background:rgb(232,169,58);border-color:rgb(232,169,58);color:rgb(7,10,9);}
 html.pal-b .wi-eyebrow,
 html.pal-b .about-eyebrow{letter-spacing:.2em;font-weight:600;}
+
+/* Subtítulo do hero sem serifa: Franie reta, maior e mais clara, para a
+   frase de posicionamento não ficar como nota de rodapé do "Oi". */
+.hero-subtitle{
+  font-family:var(--font-franie),var(--font-inter),sans-serif;font-style:normal;font-weight:44;
+  font-size:clamp(17px,1.9vw,24px);line-height:1.3;letter-spacing:-.005em;
+  color:#d8d2c7;max-width:30ch;text-transform:none;
+}
+@media (max-width:768px){ .hero-subtitle{font-size:14px;max-width:24ch;} }
