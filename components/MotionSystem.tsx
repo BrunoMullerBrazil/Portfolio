@@ -47,6 +47,8 @@ const MAG_FORCE = 0.32;
 const DEPTH_CLAMP = 90;
 const DOLLY_FROM = 0.9;
 // lente: uma só, a da tela. Do centro para cima, nenhuma distorção.
+// lente desligada: entortava blocos e textos na metade de baixo da tela
+const LENS_ON = false;
 const LENS_TOP = 0.5;
 const LENS_PX = 0.2; // força do deslocamento, em fração da largura da tela
 const CA_MAX = 5; // px de separação vermelho/ciano no movimento mais rápido
@@ -266,7 +268,7 @@ export default function MotionSystem() {
       }
       const dolly = el.hasAttribute("data-dolly");
       const belt = el.hasAttribute("data-belt");
-      const lensSlot = belt && !isTouch ? makeLens() : null;
+      const lensSlot = belt && LENS_ON && !isTouch ? makeLens() : null;
       const fromAttr = parseFloat(el.dataset.dolly || "");
       // no celular a distância é menor: a tela é pequena e o gesto é curto
       const from0 = Number.isFinite(fromAttr) && fromAttr > 0 ? fromAttr : DOLLY_FROM;
