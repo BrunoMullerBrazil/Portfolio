@@ -57,11 +57,10 @@ html.pal-b .about-eyebrow{letter-spacing:.2em;font-weight:600;}
 /* Assinatura em vermelho vivo por cima do "Bruno." (components/SigOverBruno.tsx).
    A original, à direita, sai: o card do showreel ganha o espaço. */
 html.sig-over .hero-signature{display:none;}
-/* a assinatura fica atrás das letras: "Bruno" emoldura, ela aparece nos vãos */
+/* a assinatura por cima, centrada no "Bruno" em bold, que fica atrás como moldura */
 .hero-greeting{position:relative;isolation:isolate;}
-.hero-greeting .hg-line{position:relative;z-index:1;}
 .sig-red{
-  position:absolute;z-index:0;pointer-events:none;aspect-ratio:700 / 382;
+  position:absolute;z-index:2;pointer-events:none;aspect-ratio:700 / 382;
   background:#ff2a1a;
   -webkit-mask:var(--sig) center / contain no-repeat;mask:var(--sig) center / contain no-repeat;
   transform:translateY(-50%) rotate(-4deg);
