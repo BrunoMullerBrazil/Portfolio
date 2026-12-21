@@ -20,3 +20,31 @@ html.pal-b body{
 @media (max-width:768px){
   .pal-toggle{top:auto;bottom:16px;left:12px;height:34px;}
 }
+
+/* ── Estilo B (referência Coppola) ─────────────────────────────────────
+   Junto com a paleta B vem a linguagem: títulos grandes em condensada
+   pesada (Anton) e âmbar, chamadas em caixa alta, citações em âmbar,
+   botões retos com contorno. Só aqui, no /teste. */
+html.pal-b .hero-greeting{
+  font-family:var(--font-anton),sans-serif;font-weight:400;text-transform:uppercase;
+  letter-spacing:.005em;line-height:.88;color:rgb(232,169,58);
+}
+html.pal-b .section-title,
+html.pal-b #work-intro .wi-line{
+  font-family:var(--font-inter),sans-serif;font-weight:600;text-transform:uppercase;
+  letter-spacing:-.01em;line-height:1;
+}
+html.pal-b .about-lead{
+  font-family:var(--font-inter),sans-serif;font-weight:600;text-transform:uppercase;
+  letter-spacing:-.01em;line-height:1.02;
+}
+html.pal-b [class*="WorkStack_title"]{
+  font-family:var(--font-anton),sans-serif;font-weight:400;text-transform:uppercase;
+  letter-spacing:.005em;line-height:.86;color:rgb(232,169,58);
+  font-size:clamp(48px,8.4vw,150px);
+}
+html.pal-b [class*="WorkStack_proof"]{color:rgb(232,169,58);font-weight:600;font-size:14px;}
+html.pal-b [class*="WorkStack_watch"]{border-radius:4px;background:transparent;border-color:rgba(242,240,234,.7);}
+html.pal-b [class*="WorkStack_watch"]:hover{background:rgb(232,169,58);border-color:rgb(232,169,58);color:rgb(7,10,9);}
+html.pal-b .wi-eyebrow,
+html.pal-b .about-eyebrow{letter-spacing:.2em;font-weight:600;}
