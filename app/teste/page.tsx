@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import NavDark from "@/components/NavDark";
+import Hero from "@/components/Hero";
+import WorkStack from "@/components/WorkStack";
+import About from "@/components/About";
+import Services from "@/components/Services";
+import Contact from "@/components/Contact";
+import Footer from "@/components/Footer";
+import LoopBridge from "@/components/LoopBridge";
+import PaletteToggle from "@/components/PaletteToggle";
+import "./teste.css";
+
+// Página de teste: clone da home com os trabalhos em telas empilhadas e o
+// botão de paleta. Fora do Google e do sitemap.
+export const metadata: Metadata = {
+  title: "Teste",
+  robots: { index: false, follow: false },
+};
+
+export default function Teste() {
+  return (
+    <>
+      <NavDark />
+      <Hero />
+      <WorkStack />
+      <About />
+      <Services />
+      <Contact />
+      <Footer />
+      <LoopBridge />
+      <PaletteToggle />
+    </>
+  );
+}
