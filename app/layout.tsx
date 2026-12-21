@@ -6,7 +6,6 @@ import Cursor from "@/components/Cursor";
 import Loader from "@/components/Loader";
 import MotionSystem from "@/components/MotionSystem";
 import Timecode from "@/components/Timecode";
-import FilmGrain from "@/components/FilmGrain";
 import Guide from "@/components/Guide";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import CookieConsent from "@/components/CookieConsent";
@@ -72,7 +71,7 @@ export default function RootLayout({
           <SmoothScroll />
           <MotionSystem />
           <Timecode />
-          <FilmGrain />
+          {/* <FilmGrain /> — grão desligado; o componente continua em components/FilmGrain.tsx */}
           <Guide />
           <WhatsAppButton />
           {children}
