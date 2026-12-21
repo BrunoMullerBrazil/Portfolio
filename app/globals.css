@@ -1359,3 +1359,11 @@ body:not(.site-ready) .cookie-banner{animation-play-state:paused !important;opac
 #hero-sticky.loop-in .hero-signature{animation-delay:.45s;}
 #hero-sticky.loop-in .hero-role{animation-delay:.3s;}
 @media (prefers-reduced-motion: reduce){#hero-sticky.loop-in *{animation:none !important;}}
+/* loop: cortina presa ao scroll que fecha numa linha de luz, com glitch */
+.loop-stinger{position:fixed;inset:0;z-index:9800;pointer-events:none;visibility:hidden;overflow:hidden;}
+.loop-stinger .ls-cur{position:absolute;left:0;right:0;height:50.5%;background:#0b0c09;will-change:transform;}
+.loop-stinger .ls-top{top:0;transform:translateY(-100%);}
+.loop-stinger .ls-bot{bottom:0;transform:translateY(100%);}
+.loop-stinger .ls-g{position:absolute;left:-6%;right:-6%;top:0;height:3%;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,40,70,.18) 18%,rgba(40,220,255,.16) 64%,transparent);-webkit-backdrop-filter:hue-rotate(150deg) saturate(2.2) contrast(1.5);backdrop-filter:hue-rotate(150deg) saturate(2.2) contrast(1.5);will-change:transform,opacity;}
+.loop-stinger .ls-line{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#eef3dc;opacity:0;transform:scaleX(.15);box-shadow:0 -2px 0 rgba(255,40,70,.55),0 2px 0 rgba(40,220,255,.5),0 0 18px 2px rgba(214,228,176,.65),0 0 70px 8px rgba(150,168,110,.35);will-change:transform,opacity;}
+@media (prefers-reduced-motion: reduce){.loop-stinger{display:none;}}
