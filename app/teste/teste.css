@@ -62,10 +62,10 @@ html.sig-over .hero-signature{display:none;}
   position:absolute;z-index:2;pointer-events:none;aspect-ratio:700 / 382;
   background:#ff2a1a;
   -webkit-mask:var(--sig) center / contain no-repeat;mask:var(--sig) center / contain no-repeat;
-  transform:translateY(-60%) rotate(-7deg);
+  transform:translateY(-78%) rotate(-4deg);
   clip-path:inset(0 100% 0 0);
   animation:sigDraw 1.1s cubic-bezier(.65,0,.35,1) 1.5s forwards;
-  filter:drop-shadow(0 0 18px rgba(255,42,26,.28));
+  filter:drop-shadow(0 0 10px rgba(255,42,26,.3));
 }
 @keyframes sigDraw{to{clip-path:inset(0 0 0 0);}}
 @media (prefers-reduced-motion: reduce){ .sig-red{animation:none;clip-path:none;} }
@@ -99,23 +99,16 @@ html.pal-b.hier-b .hero-subtitle{text-transform:uppercase;color:rgb(242,240,234)
 .hero-greeting .hg-line:not(.hg-line-subtitle){font-weight:80;}
 .hero-greeting em{font-variation-settings:'wght' 80,'ital' 100;}
 
-/* "Oi, eu sou Bruno." por trás da sombra da janela, com exposição alta:
-   o preenchimento das letras é a própria luz da cena. Onde bate sol a
-   letra estoura quase em branco quente; onde cai a sombra da janela ela
-   afunda. background-attachment:fixed alinha com a sombra do fundo
-   (#hero-sticky::before usa a mesma imagem, center right / cover). */
-.hero-greeting{--hot:#fffaf0;--hot2:#f4ead8;}
-html.pal-b .hero-greeting{--hot:#ffe7a8;--hot2:#ffb43a;}
+/* "Oi, eu sou Bruno." por trás da sombra da janela: a mesma sombra do
+   fundo (#hero-sticky::before) sobe para cima do texto, então ela cai nas
+   letras do mesmo jeito que cai na parede. Exposição alta: as letras ficam
+   quase brancas onde bate a luz. Quando o card do showreel cresce, a
+   sombra some (--winop, escrito por components/SigOverBruno.tsx). */
+#hero-sticky::before{z-index:21;opacity:calc(.9 * var(--winop,1));}
+.hero-greeting{--hot:#fffaf0;}
+html.pal-b .hero-greeting{--hot:#ffe3a0;}
 .hero-greeting .hg-line:not(.hg-line-subtitle) .hg-w,
 .hero-greeting .hg-line:not(.hg-line-subtitle) .hg-w em{
-  color:transparent;
-  background-image:
-    var(--winshadow),
-    radial-gradient(120% 90% at 30% 35%,var(--hot) 0%,var(--hot2) 70%);
-  background-size:cover,100vw 100vh;
-  background-position:center right,0 0;
-  background-repeat:no-repeat;
-  background-attachment:fixed;
-  -webkit-background-clip:text;background-clip:text;
-  filter:drop-shadow(0 0 28px rgba(255,214,150,.14));
+  color:var(--hot);
+  text-shadow:0 0 34px rgba(255,226,170,.22);
 }
