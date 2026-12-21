@@ -14,8 +14,9 @@ import { LoopStinger, STINGER_FRAMES } from "./loopStinger";
  * abertura toca de novo (evento "site:loop", ouvido pelo Hero).
  */
 
-// o stinger começa quando o topo da ponte passa de 90% da tela
-const START = 0.9;
+// o stinger começa quando o topo da ponte chega a 55% da tela: antes disso,
+// o logo dos créditos fica inteiro e visível
+const START = 0.55;
 
 export default function LoopBridge() {
   const ref = useRef<HTMLDivElement>(null);
