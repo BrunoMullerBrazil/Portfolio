@@ -45,7 +45,7 @@ export default function Contact() {
       data-scene="05"
       data-scene-label={t({ pt: "Contato", en: "Contact" }, lang)}
     >
-      <div className="reveal" data-belt>
+      <div className="reveal">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           data-depth="0.06"
