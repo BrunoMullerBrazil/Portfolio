@@ -1,0 +1,64 @@
+"use client";
+
+import { useEffect } from "react";
+import { withBasePath } from "@/lib/basePath";
+
+/*
+ * Teste (/teste): a assinatura sai do lado direito e vai em vermelho vivo
+ * por cima do "Bruno." do hero, como um visto sobre o nome. A imagem da
+ * assinatura vira máscara (a cor vem do CSS), entra num traço da esquerda
+ * para a direita depois que o "Oi, eu sou Bruno." assenta.
+ */
+export default function SigOverBruno() {
+  useEffect(() => {
+    let tries = 0;
+    let el: HTMLSpanElement | null = null;
+    const mount = () => {
+      const greet = document.querySelector<HTMLElement>(".hero-greeting");
+      const lines = greet?.querySelectorAll<HTMLElement>(".hg-line");
+      const line = lines && lines[2];
+      if (!greet || !line) {
+        if (tries++ < 40) setTimeout(mount, 100);
+        return;
+      }
+      document.documentElement.classList.add("sig-over");
+      el = document.createElement("span");
+      el.className = "sig-red";
+      el.setAttribute("aria-hidden", "true");
+      el.style.setProperty("--sig", `url("${withBasePath("/assets/signature-bruno.webp")}")`);
+      greet.appendChild(el);
+      place();
+    };
+    // centra a assinatura sobre a palavra "Bruno" (a 3ª linha)
+    const place = () => {
+      const greet = document.querySelector<HTMLElement>(".hero-greeting");
+      const line = greet?.querySelectorAll<HTMLElement>(".hg-line")[2];
+      const w = line?.querySelector<HTMLElement>(".hg-w");
+      if (!greet || !line || !w || !el) return;
+      // a linha não anima (a palavra sobe por dentro dela na entrada):
+      // altura e topo vêm da linha, a largura vem da palavra
+      const g = greet.getBoundingClientRect();
+      const lr = line.getBoundingClientRect();
+      const wr = w.getBoundingClientRect();
+      const r = { left: wr.left, width: wr.width, top: lr.top, height: lr.height };
+      // na hierarquia B o "Bruno" fica pequeno: a assinatura não encolhe junto
+      const width = Math.max(r.width * 1.15, 150);
+      el.style.width = width + "px";
+      el.style.left = r.left - g.left + (r.width - width) / 2 + "px";
+      el.style.top = r.top - g.top + r.height * 0.5 + "px";
+    };
+    mount();
+    const ro = new ResizeObserver(place);
+    const greet = document.querySelector(".hero-greeting");
+    if (greet) ro.observe(greet);
+    window.addEventListener("resize", place);
+    document.fonts?.ready.then(place);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", place);
+      el?.remove();
+      document.documentElement.classList.remove("sig-over");
+    };
+  }, []);
+  return null;
+}
