@@ -98,3 +98,24 @@ html.pal-b.hier-b .hero-subtitle{text-transform:uppercase;color:rgb(242,240,234)
 /* "Oi, eu sou Bruno." em bold (Franie no peso 80; na paleta B já é a Anton) */
 .hero-greeting .hg-line:not(.hg-line-subtitle){font-weight:80;}
 .hero-greeting em{font-variation-settings:'wght' 80,'ital' 100;}
+
+/* "Oi, eu sou Bruno." por trás da sombra da janela, com exposição alta:
+   o preenchimento das letras é a própria luz da cena. Onde bate sol a
+   letra estoura quase em branco quente; onde cai a sombra da janela ela
+   afunda. background-attachment:fixed alinha com a sombra do fundo
+   (#hero-sticky::before usa a mesma imagem, center right / cover). */
+.hero-greeting{--hot:#fffaf0;--hot2:#f4ead8;}
+html.pal-b .hero-greeting{--hot:#ffe7a8;--hot2:#ffb43a;}
+.hero-greeting .hg-line:not(.hg-line-subtitle) .hg-w,
+.hero-greeting .hg-line:not(.hg-line-subtitle) .hg-w em{
+  color:transparent;
+  background-image:
+    var(--winshadow),
+    radial-gradient(120% 90% at 30% 35%,var(--hot) 0%,var(--hot2) 70%);
+  background-size:cover,100vw 100vh;
+  background-position:center right,0 0;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 28px rgba(255,214,150,.14));
+}
