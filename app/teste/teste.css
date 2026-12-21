@@ -1,0 +1,22 @@
+/* /teste — só esta página carrega isto */
+.pal-toggle{
+  position:fixed;left:24px;bottom:24px;z-index:650;cursor:none;
+  display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px 0 12px;
+  font:inherit;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#e0dbd1;
+  background:rgba(12,12,11,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.14);border-radius:999px;
+}
+.pal-dots{display:inline-flex;}
+.pal-dots i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.25);}
+.pal-dots i + i{margin-left:-4px;}
+/* paleta B: um sopro de verde-petróleo no fundo, como a luz da referência */
+html.pal-b body{
+  background:
+    radial-gradient(90% 60% at 20% 0%,rgba(18,70,60,.35),transparent 70%),
+    radial-gradient(70% 50% at 90% 100%,rgba(18,60,52,.28),transparent 70%),
+    rgb(7,10,9);
+  background-attachment:fixed;
+}
+@media (max-width:768px){
+  .pal-toggle{top:76px;bottom:auto;left:12px;height:34px;}
+}
