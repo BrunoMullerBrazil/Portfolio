@@ -83,13 +83,13 @@ html.sig-over .hero-signature{display:none;}
 html.hier-b .hero-greeting{font-size:clamp(26px,2.8vw,40px);line-height:1;max-width:calc(100vw - 560px);}
 html.hier-b .hero-greeting .hg-line:not(.hg-line-subtitle){display:inline-block;margin-right:.26em;vertical-align:bottom;}
 html.hier-b .hg-line-subtitle{display:block;margin-top:clamp(18px,3vh,32px);}
+/* tese em tom de estúdio: caixa baixa, peso leve, tamanho contido */
 html.hier-b .hero-subtitle{
-  font-size:clamp(40px,5.4vw,88px);line-height:.95;letter-spacing:-.02em;font-weight:24;
-  color:#ece7dd;max-width:12ch;
+  font-size:clamp(28px,3.2vw,50px);line-height:1.08;letter-spacing:-.018em;font-weight:24;
+  color:#ece7dd;max-width:18ch;
 }
-@media (min-width:769px){ html.hier-b .hero-subtitle{font-size:clamp(40px,4.8vw,80px);} }
 html.pal-b.hier-b .hero-greeting{letter-spacing:-.01em;}
-html.pal-b.hier-b .hero-subtitle{text-transform:uppercase;color:rgb(242,240,234);max-width:none;}
+html.pal-b.hier-b .hero-subtitle{text-transform:none;color:rgb(242,240,234);}
 @media (max-width:768px){
   html.hier-b .hero-greeting{font-size:20px;max-width:none;}
   html.hier-b .hero-subtitle{font-size:clamp(24px,7vw,32px);max-width:11ch;}
