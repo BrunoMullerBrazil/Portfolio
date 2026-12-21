@@ -127,14 +127,20 @@ export default function WorkStack() {
     };
   }, []);
 
-  // ímã: quando o scroll para no meio de uma troca, o mostruário puxa
-  // para o case mais perto, com leve tendência para o lado em que se ia
+  // Troca de case como passada de slide: parado num case, um gesto de
+  // roda/trackpad já leva ao próximo (ou ao anterior) numa animação só;
+  // o resto do gesto (a inércia do trackpad) é engolido até a troca
+  // acabar. Fora do mostruário, e para sair dele pelas pontas, o scroll é
+  // livre. No toque (sem Lenis) e na barra de rolagem, vale o ímã: parou
+  // no meio, ele completa a troca.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let last = window.scrollY;
     let dir = 0;
     let timer = 0;
     let busy = false;
+    let quietUntil = 0; // engole a inércia até aqui
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const points = () => {
       const cards = cardRefs.current.filter(Boolean) as HTMLElement[];
       if (!cards.length) return null;
@@ -145,6 +151,54 @@ export default function WorkStack() {
       const s0 = stack.getBoundingClientRect().top + window.scrollY - top;
       return { s0, step, n: cards.length };
     };
+    const go = (target: number, duration: number) => {
+      busy = true;
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        busy = false;
+        last = window.scrollY;
+        // a inércia que ainda vier do mesmo gesto não dispara outra troca
+        quietUntil = Math.max(quietUntil, performance.now() + 260);
+      };
+      const lenis = window._lenis;
+      if (lenis) {
+        lenis.scrollTo(target, { duration, easing: ease, lock: true, force: true, onComplete: done });
+        setTimeout(done, duration * 1000 + 900);
+      } else {
+        window.scrollTo({ top: target, behavior: "smooth" });
+        setTimeout(done, duration * 1000);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const now = performance.now();
+      if (busy || now < quietUntil) {
+        // ainda trocando, ou é a cauda do mesmo gesto: engole e espera
+        // o gesto acabar (260ms sem roda)
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        quietUntil = now + 260;
+        return;
+      }
+      const pt = points();
+      if (!pt || Math.abs(e.deltaY) < 2) return;
+      const { s0, step, n } = pt;
+      const y = window.scrollY;
+      const pos = (y - s0) / step;
+      const idx = Math.round(pos);
+      // só quando está assentado num case
+      if (idx < 0 || idx > n - 1 || Math.abs(pos - idx) > 0.02) return;
+      const to = idx + (e.deltaY > 0 ? 1 : -1);
+      if (to < 0 || to > n - 1) return; // pontas: sai do mostruário livre
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      quietUntil = now + 260;
+      go(s0 + to * step, 1.05);
+    };
+
     const settle = () => {
       if (busy) return;
       const pt = points();
@@ -152,7 +206,6 @@ export default function WorkStack() {
       const { s0, step, n } = pt;
       const y = window.scrollY;
       const sLast = s0 + (n - 1) * step;
-      // fora do mostruário (ou saindo dele) o scroll é livre
       if (y > sLast + 1 || y < s0 - step * 0.6) return;
       if (y < s0 && dir <= 0) return;
       const pos = (y - s0) / step;
@@ -162,23 +215,7 @@ export default function WorkStack() {
       idx = Math.max(0, Math.min(n - 1, idx));
       const target = s0 + idx * step;
       if (Math.abs(target - y) < 2) return;
-      busy = true;
-      const done = () => {
-        busy = false;
-        last = window.scrollY;
-      };
-      const lenis = window._lenis;
-      if (lenis) {
-        lenis.scrollTo(target, {
-          duration: 0.9,
-          easing: (t: number) => 1 - Math.pow(1 - t, 4),
-          onComplete: done,
-        });
-        setTimeout(done, 1200);
-      } else {
-        window.scrollTo({ top: target, behavior: "smooth" });
-        setTimeout(done, 900);
-      }
+      go(target, 0.8);
     };
     const onScroll = () => {
       const y = window.scrollY;
@@ -187,9 +224,11 @@ export default function WorkStack() {
       clearTimeout(timer);
       timer = window.setTimeout(settle, 140);
     };
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       clearTimeout(timer);
+      window.removeEventListener("wheel", onWheel, { capture: true });
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
