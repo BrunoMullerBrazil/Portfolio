@@ -6,6 +6,7 @@ import { useLanguage, t } from "@/lib/LanguageContext";
 import Link from "next/link";
 import { dict } from "@/lib/translations";
 import { openCookieSettings } from "./CookieConsent";
+import FilmGrit from "./FilmGrit";
 
 /*
  * Créditos finais. The page opens on the loader filling the Müller mark
@@ -68,6 +69,8 @@ export default function Footer() {
             <path key={i} d={d} style={{ "--k": i } as React.CSSProperties} />
           ))}
         </svg>
+        {/* película: foco que respira, tremor, poeira e riscos (components/FilmGrit.tsx) */}
+        <FilmGrit />
       </div>
 
       <div className="credits-row">
