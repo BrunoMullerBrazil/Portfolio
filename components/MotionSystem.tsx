@@ -142,6 +142,8 @@ export default function MotionSystem() {
     root.classList.toggle("motion-reduced", reduced);
 
     // ── Reveals ───────────────────────────────────────────────────────
+    // Saída: perto da borda de cima o bloco evapora (--xo 0→1), preso ao scroll
+    const settled = new Set<HTMLElement>();
     const revealIO = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -150,10 +152,13 @@ export default function MotionSystem() {
             // [data-guided] headings wait for the guide dot to land on their
             // marker (components/Guide.tsx adds .visible); the timeout is a
             // safety net so a heading can never stay hidden.
-            if (e.target.hasAttribute("data-guided")) {
-              const el = e.target;
-              setTimeout(() => el.classList.add("visible"), 1800);
-            } else e.target.classList.add("visible");
+            const el = e.target as HTMLElement;
+            const wait = el.hasAttribute("data-guided") ? 1800 : 0;
+            setTimeout(() => {
+              el.classList.add("visible");
+              // depois da entrada a saída assume (presa ao scroll)
+              setTimeout(() => { el.classList.add("settled"); settled.add(el); }, 1700);
+            }, wait);
           }
         });
       },
@@ -518,6 +523,23 @@ export default function MotionSystem() {
       const small = vw <= 768;
       const fs = document.fullscreenElement;
       const scrolled = dy !== 0;
+
+      // Saída dos reveals: começa com o topo a 15% da tela
+      if ((scrolled || frameNo % 30 === 0) && !reduced && settled.size) {
+        const zone = vh * 0.15;
+        settled.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          let xo = 0;
+          if (r.bottom > 0 && r.top < zone) {
+            xo = clamp((zone - r.top) / (zone + r.height * 0.6), 0, 1);
+          } else if (r.bottom <= 0) xo = 1;
+          const v = xo.toFixed(3);
+          if (el.dataset.xo !== v) {
+            el.dataset.xo = v;
+            el.style.setProperty("--xo", v);
+          }
+        });
+      }
 
       // Progress → nav hairline + timecode
       const max = root.scrollHeight - vh;
