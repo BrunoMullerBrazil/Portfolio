@@ -11,6 +11,8 @@ import PaletteToggle from "@/components/PaletteToggle";
 import SigOverBruno from "@/components/SigOverBruno";
 import HierToggle from "@/components/HierToggle";
 import MaskHover from "@/components/MaskHover";
+import FontToggle from "@/components/FontToggle";
+import { testFontVars } from "./fonts";
 import "./teste.css";
 
 // Página de teste: clone da home com os trabalhos em telas empilhadas e o
@@ -35,6 +37,7 @@ export default function Teste() {
       <SigOverBruno />
       <HierToggle />
       <MaskHover />
+      <FontToggle vars={testFontVars} />
     </>
   );
 }
