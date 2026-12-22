@@ -579,7 +579,8 @@
     "posterLoop": [
       4.24,
       6.6
-    ]
+    ],
+    "hidden": true
   },
   "gloss-express-pelotas-b_9x16.mp4": {
     "name": {
@@ -755,7 +756,8 @@
         "pt": "2 versões",
         "en": "2 versions"
       }
-    }
+    },
+    "hidden": true
   },
   "bundle-whatsapp_9x16.mp4": {
     "name": {
@@ -1791,7 +1793,8 @@
         "en": "AI posts and stories"
       }
     },
-    "ratio": 0.5625
+    "ratio": 0.5625,
+    "variantOf": "artes/post-namorados-brilho.webp"
   },
   "artes/post-namorados-loiro.webp": {
     "name": {
@@ -1833,7 +1836,8 @@
         "en": "AI posts and stories"
       }
     },
-    "ratio": 0.5625
+    "ratio": 0.5625,
+    "variantOf": "artes/post-namorados-loiro.webp"
   },
   "artes/post-namorados-primeira-vista.webp": {
     "name": {
@@ -1875,7 +1879,8 @@
         "en": "AI posts and stories"
       }
     },
-    "ratio": 0.8
+    "ratio": 0.8,
+    "hidden": true
   },
   "artes/story-namorados-primeira-vista.webp": {
     "name": {
@@ -1896,7 +1901,8 @@
         "en": "AI posts and stories"
       }
     },
-    "ratio": 0.5625
+    "ratio": 0.5625,
+    "variantOf": "artes/post-namorados-primeira-vista.webp"
   },
   "artes/story-namorados-visual.webp": {
     "name": {
