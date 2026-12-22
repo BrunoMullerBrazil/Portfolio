@@ -45,7 +45,13 @@
   position:absolute;inset:6% 4%;width:92%;height:88%;object-fit:cover;pointer-events:none;
   filter:blur(60px) saturate(1.3);opacity:calc(.45 * (1 - var(--k)));transform:scale(1.05);
 }
-.all{display:flex;justify-content:center;padding:clamp(40px,8vh,80px) 20px 0;}
+.all{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72vh;padding:clamp(40px,8vh,80px) 20px;text-align:center;}
+.allLead{margin:0;font-family:var(--font-franie),var(--font-inter),sans-serif;font-weight:60;font-size:clamp(26px,3vw,44px);line-height:1.05;letter-spacing:-.02em;color:#f2ede4;}
+.allLead span{display:block;margin-top:10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-family:var(--font-inter),sans-serif;font-weight:400;color:rgba(236,229,216,.5);}
+.allLine{display:block;width:1px;height:clamp(40px,8vh,80px);margin:22px 0 0;background:linear-gradient(rgba(236,229,216,0),rgba(236,229,216,.5));position:relative;overflow:hidden;}
+.allLine::after{content:'';position:absolute;left:0;top:-30%;width:1px;height:30%;background:#ffc23d;animation:allDrop 1.8s cubic-bezier(.65,0,.35,1) infinite;}
+@keyframes allDrop{to{top:100%}}
+.all :global(.arc-open-wrap){margin-top:18px;}
 .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;}
 .player{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;background:#000;}
 .shade{
