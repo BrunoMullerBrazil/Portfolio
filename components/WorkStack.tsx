@@ -17,43 +17,16 @@ import s from "./WorkStack.module.css";
  * atual não escala nem escurece: ele vai sendo recortado de baixo para
  * cima até virar uma faixa fina e sumir, sempre com um respiro escuro
  * entre os dois. A imagem acompanha o recorte pela metade, então a faixa
- * mostra o meio do quadro. O título embaralha as letras quando o case
- * assenta e no hover.
+ * mostra o meio do quadro. O texto segue cartela de filme: cliente em
+ * cima, título grande no centro, créditos miúdos e o botão Assista.
  */
 
 const pad = (n: number) => (n < 10 ? "0" : "") + n;
 const GAP = 12; // respiro entre um case e o próximo (px)
-const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/\\_-";
-
-// Embaralha letra por letra dentro dos .ch do SplitText, sem trocar os
-// spans: assim o peso que segue o cursor (Franie cinética) continua valendo.
-function scramble(host: HTMLElement) {
-  const chars = Array.from(host.querySelectorAll<HTMLElement>(".ch"));
-  if (!chars.length) return;
-  chars.forEach((c) => {
-    if (c.dataset.o === undefined) c.dataset.o = c.textContent || "";
-  });
-  const h = host as HTMLElement & { _scr?: number };
-  if (h._scr) cancelAnimationFrame(h._scr);
-  const start = performance.now();
-  const dur = 520 + chars.length * 14;
-  const step = (now: number) => {
-    const p = Math.min(1, (now - start) / dur);
-    const fixed = Math.floor(p * chars.length);
-    chars.forEach((c, i) => {
-      const o = c.dataset.o || "";
-      const next = i < fixed || /[\s\u2014]/.test(o) ? o : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      if (c.textContent !== next) c.textContent = next;
-    });
-    if (p < 1) h._scr = requestAnimationFrame(step);
-  };
-  h._scr = requestAnimationFrame(step);
-}
 
 export default function WorkStack() {
   const { lang } = useLanguage();
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const titleRefs = useRef<(HTMLElement | null)[]>([]);
   const [near, setNear] = useState<boolean[]>(() => CASES.map(() => false));
   const [playing, setPlaying] = useState<number | null>(null);
 
@@ -77,7 +50,6 @@ export default function WorkStack() {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const active = CASES.map(() => false);
     let raf = 0;
     let dirty = true;
     const mark = () => {
@@ -109,11 +81,6 @@ export default function WorkStack() {
         el.style.setProperty("--k", k.toFixed(4));
         // assentou: topo perto do topo da tela e quase inteiro à mostra
         const on = r.top < vh * 0.35 && r.bottom > vh * 0.5 && k < 0.4;
-        if (on && !active[i]) {
-          const tt = titleRefs.current[i];
-          if (tt && !reduced) scramble(tt);
-        }
-        active[i] = on;
         el.classList.toggle(s.on, on || reduced);
       });
     };
@@ -336,39 +303,26 @@ export default function WorkStack() {
                 {!isPlaying && (
                   <div className={s.meta}>
                     <div className={s.top}>
-                      <div className={s.year}>
-                        {c.year && <span>{c.year}</span>}
-                        <small>
-                          {pad(i + 1)} / {pad(CASES.length)}
-                        </small>
-                      </div>
+                      <span className={s.num}>
+                        {pad(i + 1)} / {pad(CASES.length)}
+                      </span>
+                      {c.year && <span className={s.num}>{c.year}</span>}
+                    </div>
+
+                    {/* cartela: cliente, título, créditos, botão */}
+                    <div className={s.card_}>
+                      <p className={s.kicker}>{c.client}</p>
+                      <h3 className={s.title}>{name}</h3>
                       {t(c.proof, lang) && (
                         <p className={s.proof}>“{t(c.proof, lang)}”</p>
                       )}
-                    </div>
-
-                    <div className={s.bottom}>
-                      <div>
-                        <h3
-                          className={s.title}
-                          ref={(el) => {
-                            titleRefs.current[i] = el;
-                          }}
-                          onMouseEnter={(e) => scramble(e.currentTarget)}
-                        >
-                          <SplitText key={name} text={name} w={24} />
-                        </h3>
-                        <dl className={s.credits}>
-                          <div>
-                            <dt>{t({ pt: "Cliente", en: "Client" }, lang)}</dt>
-                            <dd>{c.client}</dd>
-                          </div>
-                          <div>
-                            <dt>{t({ pt: "Frente", en: "Scope" }, lang)}</dt>
-                            <dd>{t(c.tags, lang)}</dd>
-                          </div>
-                        </dl>
-                      </div>
+                      <p className={s.credits}>
+                        {c.credits.map((cr, k) => (
+                          <span key={k}>
+                            {t(cr.role, lang)} <b>{cr.name}</b>
+                          </span>
+                        ))}
+                      </p>
                       {c.vimeoId && (
                         <button
                           className={s.watch}
@@ -378,8 +332,8 @@ export default function WorkStack() {
                             trackEvent?.("work_stack_play", { slot: c.slot });
                           }}
                         >
-                          {t({ pt: "Assistir", en: "Watch" }, lang)}
-                          <span aria-hidden="true">→</span>
+                          <span className={s.play} aria-hidden="true" />
+                          {t({ pt: "Assista", en: "Watch" }, lang)}
                         </button>
                       )}
                     </div>
