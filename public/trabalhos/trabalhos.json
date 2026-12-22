@@ -1,16 +1,20 @@
 {
   "cienp-institucional_16x9.mp4": {
     "name": {
-      "pt": "CIEnP — Institucional",
-      "en": "CIEnP — Institutional"
+      "pt": "CIEnP — Reedição do institucional",
+      "en": "CIEnP — Institutional film re-edit"
     },
     "client": "CIEnP",
     "year": "2026",
     "filter": "institucional",
     "orientation": "horizontal",
     "tags": {
-      "pt": "Filme institucional, entrevistas, edição",
-      "en": "Institutional film, interviews, editing"
+      "pt": "Roteiro, montagem, identidade de GCs, narração",
+      "en": "Script, editing, graphics identity, voiceover"
+    },
+    "desc": {
+      "pt": "Reedição estrutural do filme do Centro de Inovação e Ensaios Pré-Clínicos: roteiro novo em 14 blocos, imagem própria no lugar de slides e stock, e uma identidade de GCs nascida da geometria do logo.",
+      "en": "A structural re-edit of the Centre for Innovation and Preclinical Trials film: a new 14-part script, original footage in place of slides and stock, and a graphics identity drawn from the logo's geometry."
     }
   },
   "minha-trajetoria_9x16.mp4": {
