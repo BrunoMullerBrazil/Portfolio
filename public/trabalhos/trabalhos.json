@@ -1381,7 +1381,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-backdrop.webp": {
     "name": {
@@ -1425,6 +1426,27 @@
     },
     "ratio": 1.4995
   },
+  "artes/eu-amo-salao-crachas.webp": {
+    "name": {
+      "pt": "Crachás — a série",
+      "en": "Badges — the set"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "ratio": 1.4995,
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    }
+  },
   "artes/eu-amo-salao-cracha-01.webp": {
     "name": {
       "pt": "Crachá 01",
@@ -1444,7 +1466,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-01-b.webp": {
     "name": {
@@ -1465,7 +1488,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-02.webp": {
     "name": {
@@ -1486,7 +1510,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-02-b.webp": {
     "name": {
@@ -1507,7 +1532,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-03.webp": {
     "name": {
@@ -1528,7 +1554,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-03-b.webp": {
     "name": {
@@ -1549,7 +1576,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-04.webp": {
     "name": {
@@ -1570,7 +1598,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-04-b.webp": {
     "name": {
@@ -1591,7 +1620,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-05.webp": {
     "name": {
@@ -1612,7 +1642,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/eu-amo-salao-cracha-05-b.webp": {
     "name": {
@@ -1633,7 +1664,8 @@
         "en": "Activation · kit and badges"
       }
     },
-    "ratio": 1.4995
+    "ratio": 1.4995,
+    "hidden": true
   },
   "artes/post-gloss-week-rodeio.webp": {
     "name": {
