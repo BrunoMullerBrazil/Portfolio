@@ -26,3 +26,4 @@ next-env.d.ts
 
 # capas geradas no build (scripts/trabalhos.mjs)
 /public/trabalhos/*-capa.webp
+/public/trabalhos/*-loop.mp4
