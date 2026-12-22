@@ -315,7 +315,8 @@ html.pal-b .arc-grid::after{background:rgb(22,52,46);}
 }
 
 /* ── Mosaico 8: casas de tamanhos diferentes (grande 2×2, alta 1×2, larga 2×1
-   e pequenas), encaixadas sem buraco pelo "dense". A altura da linha sai da
+   e pequenas), escolhidas pela proporção de cada peça (vertical = alta,
+   horizontal = larga) e encaixadas sem buraco pelo "dense". A altura da linha sai da
    largura da grade (cqw), então cada casa continua quase quadrada. ── */
 html:is(.pal-b,:has(.pal-toggle)) .arc-grid{
   container-type:inline-size;
@@ -324,14 +325,12 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-grid{
 html:is(.pal-b,:has(.pal-toggle)) .arc-cell,html:is(.pal-b,:has(.pal-toggle)) .arc-cell > .arc-tile{height:100%;}
 html:is(.pal-b,:has(.pal-toggle)) .arc-thumb,html:is(.pal-b,:has(.pal-toggle)) .arc-grid::after{aspect-ratio:auto;height:100%;}
 html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{grid-row:span 1;}
-html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+1),
-html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+8){grid-column:span 2;grid-row:span 2;}
-html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+4),
-html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+11){grid-row:span 2;}
-html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+6){grid-column:span 2;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-big{grid-column:span 2;grid-row:span 2;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-tall{grid-row:span 2;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-wide{grid-column:span 2;}
 /* nas casas grandes, título maior */
-html:is(.pal-b,:has(.pal-toggle)) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-name{font-size:clamp(18px,1.9vw,28px);}
-html:is(.pal-b,:has(.pal-toggle)) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-deck-title{font-size:clamp(34px,3.6vw,60px);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-big .arc-name{font-size:clamp(18px,1.9vw,28px);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:is(.s-big,.s-wide) .arc-deck-title{font-size:clamp(34px,3.6vw,60px);}
 @media (max-width:1000px){
   html:is(.pal-b,:has(.pal-toggle)) .arc-grid{grid-auto-rows:calc((100cqw - 20px) / 3 * 0.95);}
 }
@@ -339,7 +338,6 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+
   html:is(.pal-b,:has(.pal-toggle)) .arc-grid{grid-auto-rows:calc((100cqw - 8px) / 2 * 1.05);}
   html:is(.pal-b,:has(.pal-toggle)) .arc-thumb,html:is(.pal-b,:has(.pal-toggle)) .arc-grid::after{aspect-ratio:auto;}
   html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{min-height:0;}
-  html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+6){grid-column:span 2;}
 }
 
 /* ── Entrada da cor: em vez de trocar de uma vez, o preview colorido abre em
