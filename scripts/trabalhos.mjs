@@ -59,7 +59,7 @@ const title = (base) =>
     .replace(/^\w/, (c) => c.toUpperCase());
 
 const meta = existsSync(join(DIR, "trabalhos.json")) ? JSON.parse(readFileSync(join(DIR, "trabalhos.json"), "utf8")) : {};
-const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => VIDEO.test(f)) : [];
+const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => VIDEO.test(f) && !/-loop\.mp4$/i.test(f)) : [];
 // ordem: a do trabalhos.json primeiro, o resto em ordem alfabética
 const order = Object.keys(meta);
 files.sort((a, b) => {
@@ -74,7 +74,10 @@ const works = files.map((f, n) => {
   const s = size(join(DIR, f));
   const orientation = m.orientation || hint || (s ? (s.h > s.w ? "vertical" : "horizontal") : "horizontal");
   const cover = (typeof m.posterAt === "number" || Array.isArray(m.posterClip)) && capa(join(DIR, f), m.posterClip || m.posterAt, join(DIR, base + "-capa.webp"), m.posterBW === true) ? base + "-capa.webp" : null;
-  const poster = cover || IMAGE.map((e) => base + e).find((p) => existsSync(join(DIR, p)));
+  const own = IMAGE.map((e) => base + e).find((p) => existsSync(join(DIR, p)));
+  // sem capa escolhida nem imagem ao lado: um quadro do início vira capa provisória
+  const auto = !cover && !own && capa(join(DIR, f), 0.8, join(DIR, base + "-capa.webp"), false) ? base + "-capa.webp" : null;
+  const poster = cover || own || auto;
   // "posterLoop": [início, fim] → trecho curto (mp4 mudo, 360px) que roda em loop no lugar da capa
   const loopFile = base + "-loop.mp4";
   const loop = Array.isArray(m.posterLoop) && m.posterLoop.length === 2 && FFMPEG && (() => {
@@ -104,6 +107,52 @@ const works = files.map((f, n) => {
     ...(m.group && m.group.id ? { group: { id: m.group.id, name: tr(m.group.name), sub: tr(m.group.sub) } } : {}),
   };
 });
+
+// artes (imagens) em public/trabalhos/artes: viram itens que abrem num visualizador.
+// No trabalhos.json a chave é "artes/<arquivo>"; "ratio" (largura/altura) vem de lá.
+const ADIR = join(DIR, "artes");
+const arts = existsSync(ADIR)
+  ? readdirSync(ADIR).filter((f) => /\.(jpe?g|png|webp)$/i.test(f) && !/-thumb\.webp$/i.test(f)).map((f) => "artes/" + f)
+  : [];
+arts.forEach((key) => {
+  const m = meta[key] || {};
+  const base = parse(key).name;
+  const tr = (v) => (typeof v === "string" ? { pt: v, en: v } : v ? { pt: v.pt || "", en: v.en || v.pt || "" } : { pt: "", en: "" });
+  // miniatura leve para a grade (a imagem cheia só abre no visualizador)
+  const thumb = "artes/" + base + "-thumb.webp";
+  let hasThumb = false;
+  if (FFMPEG) {
+    try {
+      execFileSync(FFMPEG, ["-v", "error", "-y", "-i", join(DIR, key), "-vf", "scale=540:-2:flags=lanczos", "-c:v", "libwebp", "-quality", "80", join(DIR, thumb)], { stdio: "ignore" });
+      hasThumb = existsSync(join(DIR, thumb));
+    } catch {}
+  }
+  const ratio = typeof m.ratio === "number" ? m.ratio : 4 / 5;
+  works.push({
+    id: 100000 + works.length,
+    name: tr(m.name || title(base)),
+    client: m.client || "",
+    year: String(m.year || ""),
+    desc: tr(m.desc),
+    tags: tr(m.tags),
+    filter: FILTERS.includes(m.filter) ? m.filter : "motion",
+    vimeoId: "",
+    kind: "image",
+    src: `/trabalhos/${key}`,
+    poster: `/trabalhos/${hasThumb ? thumb : key}`,
+    ratio,
+    orientation: m.orientation || (ratio < 1 ? "vertical" : "horizontal"),
+    featured: false,
+    ...(m.group && m.group.id ? { group: { id: m.group.id, name: tr(m.group.name), sub: tr(m.group.sub) } } : {}),
+  });
+});
+// ordem final: a do trabalhos.json (vídeos e artes juntos)
+works.sort((a, b) => {
+  const ka = a.src.replace("/trabalhos/", ""), kb = b.src.replace("/trabalhos/", "");
+  const ia = order.indexOf(ka), ib = order.indexOf(kb);
+  return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);
+});
+works.forEach((w, i) => (w.id = 100000 + i));
 
 writeFileSync(OUT, JSON.stringify(works, null, 2) + "\n");
 console.log(`trabalhos: ${works.length} vídeo(s) de ${DIR} → ${OUT}`);
