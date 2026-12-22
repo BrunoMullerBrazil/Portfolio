@@ -12,7 +12,7 @@
       "pt": "Motion 3D, chroma, sequência",
       "en": "3D motion, keyed, sequence"
     },
-    "posterAt": 28.82
+    "posterAt": 11.83
   },
   "depoimento-aline_9x16.mp4": {
     "name": {
@@ -26,7 +26,7 @@
       "pt": "Depoimento, edição",
       "en": "Testimonial, editing"
     },
-    "posterAt": 2.57,
+    "posterAt": 18.53,
     "posterBW": true,
     "group": {
       "id": "depoimento-aline",
@@ -52,7 +52,7 @@
       "pt": "Formato autoral, som",
       "en": "Original format, sound"
     },
-    "posterAt": 5.21
+    "posterAt": 11.2
   },
   "campanha-eco_9x16.mp4": {
     "name": {
@@ -66,7 +66,7 @@
       "pt": "Campanha, edição",
       "en": "Campaign, editing"
     },
-    "posterAt": 38.24
+    "posterAt": 18.42
   },
   "previa-the-news_9x16.mp4": {
     "name": {
@@ -144,7 +144,7 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 22.65,
+    "posterAt": 6.26,
     "group": {
       "id": "criativos-semana",
       "name": {
@@ -169,7 +169,7 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 22.49,
+    "posterAt": 4.4,
     "group": {
       "id": "criativos-semana",
       "name": {
@@ -194,7 +194,7 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 29.53,
+    "posterAt": 12.79,
     "group": {
       "id": "ah-para-ne",
       "name": {
@@ -219,7 +219,7 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 22.01,
+    "posterAt": 3.5,
     "group": {
       "id": "ah-para-ne",
       "name": {
@@ -244,7 +244,7 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 17.63,
+    "posterAt": 3.65,
     "group": {
       "id": "ah-para-ne",
       "name": {
@@ -269,7 +269,7 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 23.12,
+    "posterAt": 1.5,
     "group": {
       "id": "ah-para-ne",
       "name": {
@@ -294,7 +294,7 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 1.31,
+    "posterAt": 27.32,
     "group": {
       "id": "ah-para-ne",
       "name": {
@@ -319,7 +319,7 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 7.94,
+    "posterAt": 1.47,
     "group": {
       "id": "ah-para-ne",
       "name": {
@@ -344,7 +344,7 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 6.41,
+    "posterAt": 1.4,
     "group": {
       "id": "ah-para-ne",
       "name": {
@@ -374,7 +374,11 @@
       "pt": "Reedição estrutural do filme do Centro de Inovação e Ensaios Pré-Clínicos: roteiro novo em 14 blocos, imagem própria no lugar de slides e stock, e uma identidade de GCs nascida da geometria do logo.",
       "en": "A structural re-edit of the Centre for Innovation and Preclinical Trials film: a new 14-part script, original footage in place of slides and stock, and a graphics identity drawn from the logo's geometry."
     },
-    "posterAt": 79.94
+    "posterAt": 340.2,
+    "posterClip": [
+      334.4,
+      340.6
+    ]
   },
   "minha-trajetoria_9x16.mp4": {
     "name": {
@@ -605,7 +609,7 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 60.32
+    "posterAt": 3.81
   },
   "valor-gloss_9x16.mp4": {
     "name": {
@@ -667,7 +671,7 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 18.38
+    "posterAt": 18.83
   },
   "matchcut-gloss_9x16.mp4": {
     "name": {
@@ -697,6 +701,6 @@
     "client": "",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 3.2
+    "posterAt": 3.29
   }
 }
