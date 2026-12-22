@@ -12,7 +12,7 @@
       "pt": "Motion 3D, chroma, sequência",
       "en": "3D motion, keyed, sequence"
     },
-    "posterAt": 11.83
+    "posterAt": 23.72
   },
   "depoimento-aline_9x16.mp4": {
     "name": {
@@ -26,8 +26,7 @@
       "pt": "Depoimento, edição",
       "en": "Testimonial, editing"
     },
-    "posterAt": 18.53,
-    "posterBW": true,
+    "posterAt": 1.97,
     "group": {
       "id": "depoimento-aline",
       "name": {
@@ -52,7 +51,7 @@
       "pt": "Formato autoral, som",
       "en": "Original format, sound"
     },
-    "posterAt": 11.2
+    "posterAt": 11.63
   },
   "campanha-eco_9x16.mp4": {
     "name": {
@@ -66,7 +65,11 @@
       "pt": "Campanha, edição",
       "en": "Campaign, editing"
     },
-    "posterAt": 18.42
+    "posterAt": 18.42,
+    "posterLoop": [
+      15.85,
+      19.18
+    ]
   },
   "previa-the-news_9x16.mp4": {
     "name": {
@@ -80,7 +83,7 @@
       "pt": "Motion",
       "en": "Motion"
     },
-    "posterAt": 5.23
+    "posterAt": 5.17
   },
   "uma-bisnaga-so_9x16.mp4": {
     "name": {
@@ -94,7 +97,7 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 22.65,
+    "posterAt": 8.2,
     "group": {
       "id": "criativos-semana",
       "name": {
@@ -105,7 +108,11 @@
         "pt": "Campanha · 4 peças",
         "en": "Campaign · 4 pieces"
       }
-    }
+    },
+    "posterLoop": [
+      6.47,
+      15.96
+    ]
   },
   "a-cor-dela-continua-dela_9x16.mp4": {
     "name": {
@@ -119,7 +126,7 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 18.74,
+    "posterAt": 22.79,
     "group": {
       "id": "criativos-semana",
       "name": {
@@ -130,7 +137,11 @@
         "pt": "Campanha · 4 peças",
         "en": "Campaign · 4 pieces"
       }
-    }
+    },
+    "posterLoop": [
+      16.62,
+      20.64
+    ]
   },
   "criativo-topo-1_9x16.mp4": {
     "name": {
@@ -144,7 +155,7 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 6.26,
+    "posterAt": 10.96,
     "group": {
       "id": "criativos-semana",
       "name": {
@@ -155,7 +166,11 @@
         "pt": "Campanha · 4 peças",
         "en": "Campaign · 4 pieces"
       }
-    }
+    },
+    "posterLoop": [
+      2.48,
+      12.18
+    ]
   },
   "criativo-topo-2_9x16.mp4": {
     "name": {
@@ -180,7 +195,11 @@
         "pt": "Campanha · 4 peças",
         "en": "Campaign · 4 pieces"
       }
-    }
+    },
+    "posterLoop": [
+      2.3,
+      5.63
+    ]
   },
   "ah-para-ne-curitiba_9x16.mp4": {
     "name": {
@@ -205,7 +224,11 @@
         "pt": "Série · 7 cidades",
         "en": "Series · 7 cities"
       }
-    }
+    },
+    "posterLoop": [
+      28.69,
+      30.64
+    ]
   },
   "ah-para-ne-copacabana_9x16.mp4": {
     "name": {
@@ -230,7 +253,11 @@
         "pt": "Série · 7 cidades",
         "en": "Series · 7 cities"
       }
-    }
+    },
+    "posterLoop": [
+      0,
+      6.75
+    ]
   },
   "ah-para-ne-ipanema_9x16.mp4": {
     "name": {
@@ -255,7 +282,11 @@
         "pt": "Série · 7 cidades",
         "en": "Series · 7 cities"
       }
-    }
+    },
+    "posterLoop": [
+      0,
+      3.67
+    ]
   },
   "ah-para-ne-asa-norte_9x16.mp4": {
     "name": {
@@ -280,7 +311,11 @@
         "pt": "Série · 7 cidades",
         "en": "Series · 7 cities"
       }
-    }
+    },
+    "posterLoop": [
+      4.09,
+      7.85
+    ]
   },
   "ah-para-ne-balneario-camboriu_9x16.mp4": {
     "name": {
@@ -305,7 +340,11 @@
         "pt": "Série · 7 cidades",
         "en": "Series · 7 cities"
       }
-    }
+    },
+    "posterLoop": [
+      16.93,
+      21.73
+    ]
   },
   "ah-para-ne-divinopolis_9x16.mp4": {
     "name": {
@@ -330,7 +369,11 @@
         "pt": "Série · 7 cidades",
         "en": "Series · 7 cities"
       }
-    }
+    },
+    "posterLoop": [
+      5.46,
+      9.44
+    ]
   },
   "ah-para-ne-pelotas_9x16.mp4": {
     "name": {
@@ -355,7 +398,11 @@
         "pt": "Série · 7 cidades",
         "en": "Series · 7 cities"
       }
-    }
+    },
+    "posterLoop": [
+      4,
+      7.66
+    ]
   },
   "cienp-institucional_16x9.mp4": {
     "name": {
@@ -375,7 +422,7 @@
       "en": "A structural re-edit of the Centre for Innovation and Preclinical Trials film: a new 14-part script, original footage in place of slides and stock, and a graphics identity drawn from the logo's geometry."
     },
     "posterAt": 340.2,
-    "posterClip": [
+    "posterLoop": [
       334.4,
       340.6
     ]
@@ -396,7 +443,11 @@
       "pt": "Treze anos de ofício contados como dossiê: blueprint, recibo, nota de celular. Cada objeto entra como prova, não como enfeite.",
       "en": "Thirteen years of craft told as a dossier: blueprint, receipt, phone note. Every object is evidence, not decoration."
     },
-    "posterAt": 37.82
+    "posterAt": 37.82,
+    "posterLoop": [
+      0,
+      7.77
+    ]
   },
   "muller-ia-com-direcao_9x16.mp4": {
     "name": {
@@ -425,7 +476,11 @@
         "pt": "Série autoral · 3 episódios",
         "en": "Original series · 3 episodes"
       }
-    }
+    },
+    "posterLoop": [
+      2.14,
+      5.88
+    ]
   },
   "desk-motion-com-ia_9x16.mp4": {
     "name": {
@@ -454,7 +509,11 @@
         "pt": "Série autoral · 3 episódios",
         "en": "Original series · 3 episodes"
       }
-    }
+    },
+    "posterLoop": [
+      2.84,
+      7.22
+    ]
   },
   "desk-curvas-de-velocidade_9x16.mp4": {
     "name": {
@@ -483,7 +542,11 @@
         "pt": "Série autoral · 3 episódios",
         "en": "Original series · 3 episodes"
       }
-    }
+    },
+    "posterLoop": [
+      35.4,
+      40.48
+    ]
   },
   "gloss-express-pelotas-a_9x16.mp4": {
     "name": {
@@ -512,7 +575,11 @@
         "pt": "2 versões",
         "en": "2 versions"
       }
-    }
+    },
+    "posterLoop": [
+      4.24,
+      6.6
+    ]
   },
   "gloss-express-pelotas-b_9x16.mp4": {
     "name": {
@@ -541,7 +608,11 @@
         "pt": "2 versões",
         "en": "2 versions"
       }
-    }
+    },
+    "posterLoop": [
+      0.21,
+      3.76
+    ]
   },
   "vendramini-bom-dia-desktop_16x9.mp4": {
     "name": {
@@ -570,7 +641,11 @@
         "pt": "Celular e desktop",
         "en": "Mobile and desktop"
       }
-    }
+    },
+    "posterLoop": [
+      0.16,
+      1.74
+    ]
   },
   "vendramini-bom-dia-celular_9x16.mp4": {
     "name": {
@@ -599,7 +674,11 @@
         "pt": "Celular e desktop",
         "en": "Mobile and desktop"
       }
-    }
+    },
+    "posterLoop": [
+      0.2,
+      1.79
+    ]
   },
   "aline-ecossistema-gloss_9x16.mp4": {
     "name": {
@@ -609,7 +688,11 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 3.81
+    "posterAt": 3.81,
+    "posterLoop": [
+      16.2,
+      24.65
+    ]
   },
   "valor-gloss_9x16.mp4": {
     "name": {
@@ -619,7 +702,11 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 27.69
+    "posterAt": 27.69,
+    "posterLoop": [
+      21.25,
+      26.35
+    ]
   },
   "ox-ideal_9x16.mp4": {
     "name": {
@@ -629,7 +716,11 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 42.31
+    "posterAt": 42.31,
+    "posterLoop": [
+      0,
+      4.63
+    ]
   },
   "3-erros-jessica_9x16.mp4": {
     "name": {
@@ -639,7 +730,11 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 28.1
+    "posterAt": 28.1,
+    "posterLoop": [
+      66.38,
+      74
+    ]
   },
   "depoimento-cliente-gloss_9x16.mp4": {
     "name": {
@@ -649,8 +744,7 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 2.57,
-    "posterBW": true,
+    "posterAt": 1.93,
     "group": {
       "id": "depoimento-aline",
       "name": {
@@ -671,7 +765,11 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 18.83
+    "posterAt": 18.83,
+    "posterLoop": [
+      38.77,
+      47.43
+    ]
   },
   "matchcut-gloss_9x16.mp4": {
     "name": {
@@ -681,7 +779,7 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 5.03
+    "posterAt": 0.87
   },
   "vini-mkt-de-dados_9x16.mp4": {
     "name": {
@@ -691,7 +789,11 @@
     "client": "",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 2.13
+    "posterAt": 2.13,
+    "posterLoop": [
+      0,
+      1.54
+    ]
   },
   "barretos-intro_4x5.mp4": {
     "name": {
@@ -701,6 +803,10 @@
     "client": "",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 3.29
+    "posterAt": 3.29,
+    "posterLoop": [
+      1.68,
+      3.42
+    ]
   }
 }
