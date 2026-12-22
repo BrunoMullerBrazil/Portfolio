@@ -75,6 +75,16 @@ const works = files.map((f, n) => {
   const orientation = m.orientation || hint || (s ? (s.h > s.w ? "vertical" : "horizontal") : "horizontal");
   const cover = (typeof m.posterAt === "number" || Array.isArray(m.posterClip)) && capa(join(DIR, f), m.posterClip || m.posterAt, join(DIR, base + "-capa.webp"), m.posterBW === true) ? base + "-capa.webp" : null;
   const poster = cover || IMAGE.map((e) => base + e).find((p) => existsSync(join(DIR, p)));
+  // "posterLoop": [início, fim] → trecho curto (mp4 mudo, 360px) que roda em loop no lugar da capa
+  const loopFile = base + "-loop.mp4";
+  const loop = Array.isArray(m.posterLoop) && m.posterLoop.length === 2 && FFMPEG && (() => {
+    try {
+      execFileSync(FFMPEG, ["-v", "error", "-y", "-ss", String(m.posterLoop[0]), "-t", String(m.posterLoop[1] - m.posterLoop[0]), "-i", join(DIR, f),
+        "-an", "-vf", "fps=24,scale=360:-2" + (m.posterBW === true ? ",hue=s=0" : ""), "-c:v", "libx264", "-preset", "veryfast", "-crf", "30",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(DIR, loopFile)], { stdio: "ignore" });
+      return existsSync(join(DIR, loopFile));
+    } catch { return false; }
+  })();
   const tr = (v) => (typeof v === "string" ? { pt: v, en: v } : v ? { pt: v.pt || "", en: v.en || v.pt || "" } : { pt: "", en: "" });
   const name = tr(m.name || title(base));
   return {
@@ -88,6 +98,7 @@ const works = files.map((f, n) => {
     vimeoId: "",
     src: `/trabalhos/${f}`,
     ...(poster ? { poster: `/trabalhos/${poster}` } : {}),
+    ...(loop ? { loop: `/trabalhos/${loopFile}` } : {}),
     orientation,
     featured: false,
     ...(m.group && m.group.id ? { group: { id: m.group.id, name: tr(m.group.name), sub: tr(m.group.sub) } } : {}),
