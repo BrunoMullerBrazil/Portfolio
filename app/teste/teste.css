@@ -33,15 +33,11 @@ html.pal-b .hero-greeting{
   letter-spacing:-.025em;line-height:.88;color:rgb(232,169,58);
 }
 html.pal-b .section-title,
-html.pal-b #work-intro .wi-line,
-html.pal-b .about-lead{text-transform:uppercase;letter-spacing:-.01em;}
-html.pal-b [class*="WorkStack_title"]{
-  text-transform:uppercase;letter-spacing:-.015em;line-height:.88;color:rgb(232,169,58);
-  font-size:clamp(44px,7.6vw,132px);
-}
+html.pal-b #work-intro .wi-line{text-transform:uppercase;letter-spacing:-.01em;}
+html.pal-b [class*="WorkStack_title"]{color:rgb(255,194,61);}
 html.pal-b [class*="WorkStack_proof"]{color:rgb(232,169,58);font-weight:600;font-size:14px;}
-html.pal-b [class*="WorkStack_watch"]{border-radius:4px;background:transparent;border-color:rgba(242,240,234,.7);}
-html.pal-b [class*="WorkStack_watch"]:hover{background:rgb(232,169,58);border-color:rgb(232,169,58);color:rgb(7,10,9);}
+html.pal-b [class*="WorkStack_watch"]{background:rgb(255,194,61);color:rgb(7,10,9);}
+html.pal-b [class*="WorkStack_watch"]:hover{background:rgb(255,214,110);}
 html.pal-b .wi-eyebrow,
 html.pal-b .about-eyebrow{letter-spacing:.2em;font-weight:600;}
 
@@ -114,4 +110,14 @@ html.pal-b .hero-greeting{--hot:#ffc23d;--glow:rgba(255,170,30,.38);}
 .hero-greeting .hg-line:not(.hg-line-subtitle) .hg-w em{
   color:var(--hot);
   text-shadow:0 0 34px var(--glow,rgba(255,226,170,.22));
+}
+
+/* Sobre em tom de estúdio: a abertura fica em caixa baixa (sem gritar,
+   nas duas paletas) e o texto de apoio sai da Inter cinza para a Franie
+   leve, mais clara e com mais respiro, conversando com a abertura. */
+#about .about-lead{text-transform:none;}
+#about .about-text{
+  font-family:var(--font-franie),var(--font-inter),sans-serif;font-weight:34;
+  font-size:clamp(15px,1.45vw,19px);line-height:1.6;letter-spacing:-.003em;
+  color:#c9c2b6;max-width:46ch;
 }
