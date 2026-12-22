@@ -155,12 +155,16 @@ function packGrid(list: { key: string; shape: Shape; moving?: boolean }[], cols:
         }
       return false;
     };
+    // animadas restantes x paradas restantes: guarda paradas para separar as
+    // animadas até o fim, em vez de gastá-las todas no começo
+    const movLeft = queue.filter((q) => q.moving).length;
+    const share = movLeft / queue.length;
     let pick = 0, best = -1e9;
-    for (let k = 0; k < Math.min(6, queue.length); k++) {
+    for (let k = 0; k < Math.min(10, queue.length); k++) {
       const q = queue[k];
       const sh0 = FALL[q.shape].find((x) => fits(r, c, SPAN[x][0], SPAN[x][1])) || "sq";
       const x = { c, r, w: SPAN[sh0][0], h: SPAN[sh0][1] };
-      const sc = (sh0 === q.shape ? 2 : 0) + (q.moving ? (touchesMover(x) ? -6 : 1) : 0) - k * 0.6;
+      const sc = (sh0 === q.shape ? 2 : 0) + (q.moving ? (touchesMover(x) ? -8 : 3 * share) : touchesMover(x) ? 1 : -3 * share) - k * 0.35;
       if (sc > best) { best = sc; pick = k; }
     }
     const it = queue.splice(pick, 1)[0];
@@ -171,16 +175,70 @@ function packGrid(list: { key: string; shape: Shape; moving?: boolean }[], cols:
     out[it.key] = rect;
     placed++;
   }
+  // conserto: animada encostada em animada troca de lugar com uma parada do
+  // mesmo tamanho cuja vizinhança não tenha nenhuma animada
+  {
+    const at = (y: number, x: number) => Object.keys(out).find((k) => { const q = out[k]; return y >= q.r && y < q.r + q.h && x >= q.c && x < q.c + q.w; });
+    const ring = (x: Rect) => {
+      const ks = new Set<string>();
+      for (let y = x.r - 1; y <= x.r + x.h; y++)
+        for (let z = x.c - 1; z <= x.c + x.w; z++) {
+          const edge = (y === x.r - 1 || y === x.r + x.h) !== (z === x.c - 1 || z === x.c + x.w);
+          if (!edge) continue;
+          const k = at(y, z);
+          if (k) ks.add(k);
+        }
+      return ks;
+    };
+    const bad = (k: string, x: Rect, skip: string[]) => [...ring(x)].some((n) => !skip.includes(n) && movingKey.has(n));
+    for (let pass = 0; pass < 6; pass++) {
+      let moved = false;
+      for (const a of Object.keys(out)) {
+        if (!movingKey.has(a) || !bad(a, out[a], [a])) continue;
+        const A = out[a];
+        const s = Object.keys(out).find((k) => {
+          if (movingKey.has(k)) return false;
+          const S = out[k];
+          if (S.w !== A.w || S.h !== A.h) return false;
+          return !bad(a, S, [a, k]);
+        });
+        if (!s) continue;
+        const S = out[s];
+        out[s] = { ...A };
+        out[a] = { ...S };
+        moved = true;
+      }
+      if (!moved) break;
+    }
+  }
+  // o que ainda encostar fica parado na capa (o loop toca só no hover)
+  const still = new Set<string>();
+  {
+    const cellOf: Record<string, string> = {};
+    for (const [k, q] of Object.entries(out)) for (let y = q.r; y < q.r + q.h; y++) for (let x = q.c; x < q.c + q.w; x++) cellOf[y + "," + x] = k;
+    for (const k of list.map((x) => x.key)) {
+      if (!movingKey.has(k) || !out[k]) continue;
+      const q = out[k];
+      let hit = false;
+      for (let y = q.r - 1; y <= q.r + q.h && !hit; y++)
+        for (let x = q.c - 1; x <= q.c + q.w; x++) {
+          const edge = (y === q.r - 1 || y === q.r + q.h) !== (x === q.c - 1 || x === q.c + q.w);
+          const n = edge ? cellOf[y + "," + x] : undefined;
+          if (n && n !== k && movingKey.has(n) && !still.has(n) && (out[n].r < q.r || (out[n].r === q.r && out[n].c < q.c))) { hit = true; break; }
+        }
+      if (hit) still.add(k);
+    }
+  }
   // casas que sobraram viram blocos de cor cheia
   const rows = Math.max(0, ...Object.values(out).map((x) => x.r + x.h), head.h);
   const fill: Rect[] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (isFree(r, c)) { const x = { c, r, w: 1, h: 1 }; fill.push(x); take(x); }
-  return { cells: out, accent, fill };
+  return { cells: out, accent, fill, still };
 }
 const CUT = 1600;
 const shortName = (s: string) => (s.includes("—") ? s.split("—").pop()!.trim() : s);
-function DeckPreview({ members, name, cover, video, lang }: {
-  members: Project[]; name: string; cover: (p: Project) => string | null; video: boolean; lang: "pt" | "en";
+function DeckPreview({ members, name, cover, video, lang, still }: {
+  members: Project[]; name: string; cover: (p: Project) => string | null; video: boolean; lang: "pt" | "en"; still?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const stage = useRef<HTMLSpanElement>(null);
@@ -226,7 +284,7 @@ function DeckPreview({ members, name, cover, video, lang }: {
       <i className="dk-edge e1" aria-hidden="true" />
       <span className="dk-clip">
         <span className="dk-cover">
-          {first.loop && !act ? <LoopThumb src={withBasePath(first.loop)} poster={firstCover || undefined} />
+          {first.loop && !act && !still ? <LoopThumb src={withBasePath(first.loop)} poster={firstCover || undefined} />
             : firstCover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={firstCover} alt="" loading="lazy" />}
         </span>
         {act && !video && (
@@ -707,6 +765,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                       >
                         <DeckPreview
                           members={c.members}
+                          still={!!pack?.still.has(keyOf(c))}
                           name={t(c.g.name, lang)}
                           cover={coverOf}
                           lang={lang}
@@ -767,7 +826,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                       {p.kind === "image" ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={withBasePath(p.poster || p.src || "")} alt="" loading="lazy" />
-                      ) : p.src && p.loop ? (
+                      ) : p.src && p.loop && !pack?.still.has(keyOf(c)) ? (
                         <LoopThumb src={withBasePath(p.loop)} poster={p.poster ? withBasePath(p.poster) : undefined} />
                       ) : p.src ? (
                         p.poster ? (
