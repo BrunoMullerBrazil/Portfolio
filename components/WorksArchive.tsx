@@ -120,6 +120,37 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   const items = filter === "all" || editing ? ALL : ALL.filter((p) => p.filter === filter);
   const usedFilters = FILTERS.filter((f) => f.value === "all" || ALL.some((p) => p.filter === f.value));
 
+  // séries (mais de um episódio/versão) viram um baralho; abrir espalha os vídeos na grade
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  type Cell =
+    | { kind: "item"; p: Project; g?: NonNullable<Project["group"]>; first?: boolean; e?: number }
+    | { kind: "deck"; g: NonNullable<Project["group"]>; members: Project[] };
+  const cells: Cell[] = [];
+  {
+    const seen = new Set<string>();
+    for (const p of items) {
+      const g = p.group;
+      if (!g || editing) { cells.push({ kind: "item", p }); continue; }
+      const members = items.filter((x) => x.group?.id === g.id);
+      if (members.length < 2) { cells.push({ kind: "item", p }); continue; }
+      const first = !seen.has(g.id);
+      seen.add(g.id);
+      if (openGroups[g.id]) cells.push({ kind: "item", p, g, first, e: members.indexOf(p) });
+      else if (first) cells.push({ kind: "deck", g, members });
+    }
+  }
+  const coverOf = (p: Project) => (p.src ? (p.poster ? withBasePath(p.poster) : null) : thumbs[p.vimeoId] || null);
+
+  // celular: sem hover, a janela com a galeria rolando abre sozinha quando o botão chega ao meio da tela
+  const [rolled, setRolled] = useState(false);
+  useEffect(() => {
+    const b = btnRef.current;
+    if (!hoverPreview || !b || !window.matchMedia("(hover: none)").matches) return;
+    const io = new IntersectionObserver(([e]) => setRolled(e.isIntersecting), { rootMargin: "-22% 0px -22% 0px" });
+    io.observe(b);
+    return () => io.disconnect();
+  }, [hoverPreview]);
+
   // thumbnails, when the archive opens (and for videos added in the editor)
   const idsKey = ALL.map((p) => p.vimeoId + (p.vimeoHash || "")).join(",");
   useEffect(() => {
@@ -316,7 +347,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
         <button
           ref={btnRef}
           type="button"
-          className={hoverPreview && rollA.length ? "arc-open has-roll" : "arc-open"}
+          className={hoverPreview && rollA.length ? "arc-open has-roll" + (rolled ? " rolled" : "") : "arc-open"}
           onClick={doOpen}
           data-cursor="click"
         >
@@ -386,8 +417,53 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                     </span>
                   </button>
                 )}
-                {items.map((p, i) => (
-                  <div key={p.id + filter} className="arc-cell" style={{ "--i": i + (editing ? 1 : 0) } as React.CSSProperties}>
+                {cells.map((c, i) =>
+                  c.kind === "deck" ? (
+                    <div key={"g-" + c.g.id + filter} className="arc-cell arc-deck-cell" style={{ "--i": i } as React.CSSProperties}>
+                      <button
+                        type="button"
+                        className="arc-tile arc-deck"
+                        data-cursor="click"
+                        aria-expanded={false}
+                        onClick={() => setOpenGroups((s) => ({ ...s, [c.g.id]: true }))}
+                      >
+                        <span className="arc-thumb arc-deck-stack" style={{ "--n": Math.min(c.members.length, 4) } as React.CSSProperties}>
+                          {c.members
+                            .slice(0, 4)
+                            .map((m, d) => ({ m, d }))
+                            .reverse()
+                            .map(({ m, d }) => {
+                              const src = coverOf(m);
+                              return (
+                                <span key={m.id} className="arc-deck-card" style={{ "--d": d } as React.CSSProperties}>
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  {src && <img src={src} alt="" loading="lazy" />}
+                                  {d === 0 && <span className="arc-deck-title">{t(c.g.name, lang)}</span>}
+                                </span>
+                              );
+                            })}
+                          <span className="arc-deck-count">{pad(c.members.length)}</span>
+                        </span>
+                        <span className="arc-meta">
+                          <span className="arc-name arc-deck-sub">{t(c.g.sub, lang)}</span>
+                          <span className="arc-client">{[c.members[0].client, c.members[0].year].filter(Boolean).join(" • ")}</span>
+                        </span>
+                      </button>
+                    </div>
+                  ) : (() => {
+                  const p = c.p;
+                  return (
+                  <div
+                    key={p.id + filter}
+                    className={"arc-cell" + (c.g ? " is-ep" : "")}
+                    style={{ "--i": i + (editing ? 1 : 0), "--e": c.e || 0 } as React.CSSProperties}
+                  >
+                  {c.g && c.first && (
+                    <button type="button" className="arc-deck-fold" onClick={() => setOpenGroups((s) => ({ ...s, [c.g!.id]: false }))}>
+                      {t(c.g.name, lang)} · {lang === "en" ? "collapse" : "recolher"}
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  )}
                   {editing && !p.src && (
                     <div className="arc-tools">
                       <button type="button" title="Destaque na home" className={p.featured === false ? "" : "on"} onClick={() => toggleFeatured(p.id)}>★</button>
@@ -457,7 +533,9 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                     </span>
                   </button>
                   </div>
-                ))}
+                  );
+                  })()
+                )}
               </div>
             </div>
 
