@@ -1205,6 +1205,7 @@ html.arc-lock{overflow:hidden;}
 .arc-frame-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .arc-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
 .arc-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;}
+.arc-frame-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0b0d;}
 .arc-player-meta{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 16px;white-space:nowrap;max-width:min(760px,92vw);animation:arcFade calc(var(--f) * 14) var(--ease) calc(var(--f) * 8) both;}
 .arc-close-player{position:fixed;top:24px;right:24px;}
 
@@ -1423,3 +1424,5 @@ body:not(.site-ready) .cookie-banner{animation-play-state:paused !important;opac
 @media (hover:none){ .arc-deck:hover .arc-deck-card{transform:translate(calc(var(--d) * 6px),calc(var(--d) * -6px)) rotate(calc(var(--d) * 1.6deg));} }
 .arc-deck .arc-meta{position:relative;z-index:12;}
 html:has(.pal-toggle) .arc-deck .arc-meta{position:absolute;z-index:12;}
+/* faixa escura sob o título do baralho, para ler sobre capas claras */
+.arc-deck-card:has(.arc-deck-title)::before{content:"";position:absolute;inset:0 0 auto 0;height:58%;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(7,10,9,.82),rgba(7,10,9,0));}
