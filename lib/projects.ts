@@ -23,6 +23,7 @@ export type ProjectData = {
   featured?: boolean; // false = archive only
   src?: string; // vídeo da pasta public/trabalhos (em vez do Vimeo)
   poster?: string; // imagem de capa opcional ao lado do vídeo na pasta
+  group?: { id: string; name: Translated; sub: Translated }; // série: vira um baralho no arquivo
 };
 
 export type Project = ProjectData & { num: string };
