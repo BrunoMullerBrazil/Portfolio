@@ -84,6 +84,7 @@ const works = files.map((f, n) => {
     ...(poster ? { poster: `/trabalhos/${poster}` } : {}),
     orientation,
     featured: false,
+    ...(m.group && m.group.id ? { group: { id: m.group.id, name: tr(m.group.name), sub: tr(m.group.sub) } } : {}),
   };
 });
 
