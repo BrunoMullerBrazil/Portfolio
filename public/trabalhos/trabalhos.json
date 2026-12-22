@@ -1,4 +1,95 @@
 {
+  "ah-para-ne-curitiba_9x16.mp4": {
+    "name": {
+      "pt": "Ah para né — Curitiba",
+      "en": "Ah para né — Curitiba"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Série por cidade, formato autoral",
+      "en": "City series, original format"
+    }
+  },
+  "ah-para-ne-copacabana_9x16.mp4": {
+    "name": {
+      "pt": "Ah para né — Copacabana",
+      "en": "Ah para né — Copacabana"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Série por cidade, formato autoral",
+      "en": "City series, original format"
+    }
+  },
+  "ah-para-ne-ipanema_9x16.mp4": {
+    "name": {
+      "pt": "Ah para né — Ipanema",
+      "en": "Ah para né — Ipanema"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Série por cidade, formato autoral",
+      "en": "City series, original format"
+    }
+  },
+  "ah-para-ne-asa-norte_9x16.mp4": {
+    "name": {
+      "pt": "Ah para né — Asa Norte",
+      "en": "Ah para né — Asa Norte"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Série por cidade, formato autoral",
+      "en": "City series, original format"
+    }
+  },
+  "ah-para-ne-balneario-camboriu_9x16.mp4": {
+    "name": {
+      "pt": "Ah para né — Balneário Camboriú",
+      "en": "Ah para né — Balneário Camboriú"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Série por cidade, formato autoral",
+      "en": "City series, original format"
+    }
+  },
+  "ah-para-ne-divinopolis_9x16.mp4": {
+    "name": {
+      "pt": "Ah para né — Divinópolis",
+      "en": "Ah para né — Divinópolis"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Série por cidade, formato autoral",
+      "en": "City series, original format"
+    }
+  },
+  "ah-para-ne-pelotas_9x16.mp4": {
+    "name": {
+      "pt": "Ah para né — Pelotas",
+      "en": "Ah para né — Pelotas"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Série por cidade, formato autoral",
+      "en": "City series, original format"
+    }
+  },
   "cienp-institucional_16x9.mp4": {
     "name": {
       "pt": "CIEnP — Reedição do institucional",
