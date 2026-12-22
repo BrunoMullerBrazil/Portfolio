@@ -121,8 +121,10 @@ function shapeOf(p: Project): Shape {
    caso, encolhe o formato. Casa que sobrar no fim vira um bloco verde. */
 type Rect = { c: number; r: number; w: number; h: number };
 const SPAN: Record<Shape, [number, number]> = { sq: [1, 1], tall: [1, 2], wide: [2, 1], big: [2, 2] };
-function packGrid(list: { key: string; shape: Shape }[], cols: number) {
+function packGrid(list: { key: string; shape: Shape; moving?: boolean }[], cols: number) {
   const used: boolean[][] = [];
+  const own: string[][] = [];
+  const movingKey = new Set(list.filter((x) => x.moving).map((x) => x.key));
   const isFree = (r: number, c: number) => !(used[r] && used[r][c]);
   const take = (x: Rect) => { for (let r = x.r; r < x.r + x.h; r++) { used[r] = used[r] || []; for (let c = x.c; c < x.c + x.w; c++) used[r][c] = true; } };
   const fits = (r: number, c: number, w: number, h: number) => {
@@ -142,18 +144,22 @@ function packGrid(list: { key: string; shape: Shape }[], cols: number) {
   while (queue.length) {
     if (placed === 5 && !accent) { const [r, c] = firstFree()!; accent = { c, r, w: 1, h: 1 }; take(accent); }
     const [r, c] = firstFree()!;
-    let pick = 0;
-    const [w0, h0] = SPAN[queue[0].shape];
-    if (!fits(r, c, w0, h0)) {
-      for (let k = 1; k < Math.min(3, queue.length); k++) {
-        const [w, h] = SPAN[queue[k].shape];
-        if (fits(r, c, w, h)) { pick = k; break; }
-      }
+    // vizinhos já postos (esquerda, acima, direita): se algum se mexe, esta casa
+    // pede uma peça parada, para as animadas não encostarem umas nas outras
+    const near = [own[r]?.[c - 1], own[r - 1]?.[c], own[r]?.[c + 1]];
+    const calm = near.some((k) => k && movingKey.has(k));
+    let pick = 0, best = -1e9;
+    for (let k = 0; k < Math.min(5, queue.length); k++) {
+      const q = queue[k];
+      const [w, h] = SPAN[q.shape];
+      const sc = (fits(r, c, w, h) ? 2 : 0) + (calm ? (q.moving ? -3 : 1) : q.moving ? 1 : 0) - k * 0.6;
+      if (sc > best) { best = sc; pick = k; }
     }
     const it = queue.splice(pick, 1)[0];
     const sh = FALL[it.shape].find((x) => fits(r, c, SPAN[x][0], SPAN[x][1])) || "sq";
     const rect = { c, r, w: SPAN[sh][0], h: SPAN[sh][1] };
     take(rect);
+    for (let y = rect.r; y < rect.r + rect.h; y++) { own[y] = own[y] || []; for (let x = rect.c; x < rect.c + rect.w; x++) own[y][x] = it.key; }
     out[it.key] = rect;
     placed++;
   }
@@ -369,7 +375,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   const keyOf = (c: Cell) => (c.kind === "deck" ? "g-" + c.g.id : "p-" + c.p.id);
   const pack = editing
     ? null
-    : packGrid(cells.map((c) => ({ key: keyOf(c), shape: shapeFor(c) })), cols);
+    : packGrid(cells.map((c) => ({ key: keyOf(c), shape: shapeFor(c), moving: !!(c.kind === "deck" ? c.members[0].loop : c.p.loop) })), cols);
   const placeOf = (c: Cell): { cls: Shape; style: React.CSSProperties } => {
     const x = pack?.cells[keyOf(c)];
     if (!x) return { cls: shapeFor(c), style: {} };
