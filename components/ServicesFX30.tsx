@@ -8,9 +8,9 @@ import { withBasePath } from "@/lib/basePath";
 import s from "./ServicesFX30.module.css";
 
 /*
- * Teste (/teste): Serviços como a câmera desmontada, peça por peça.
- * As peças vêm de uma única prancha (public/fx30/sony fx3.jpeg): cada uma é
- * recortada no navegador e o fundo claro da prancha vira transparência.
+ * Teste (/teste): Serviços como o desenho técnico da câmera desmontada, peça
+ * por peça. As peças saem de um desenho de linhas (public/fx30): cada uma é
+ * recortada no navegador e vira máscara, então a cor do traço vem do CSS.
  * Rolando, a câmera montada se abre (vista explodida) e depois passa por
  * cinco etapas, uma por serviço: a peça daquele serviço sai do eixo e acende,
  * a palavra da etapa aparece grande atrás, as outras peças recuam.
@@ -72,76 +72,132 @@ const PARTS: Part[] = [
   },
 ];
 
-// recortes na prancha [x, y, largura, altura] e a etapa de cada peça.
-// Ordem de desenho: de baixo (chassi) para cima (para-sol).
-const SRC = "/fx30/sony%20fx3.jpeg";
-const PIECES: { g: number; r: [number, number, number, number] }[] = [
-  { g: 4, r: [215, 790, 240, 195] },
-  { g: 3, r: [226, 726, 218, 76] },
-  { g: 2, r: [216, 630, 240, 108] },
-  { g: 1, r: [208, 520, 272, 116] },
-  { g: 0, r: [282, 430, 128, 83] },
-  { g: 0, r: [277, 358, 141, 72] },
-  { g: 0, r: [272, 255, 153, 95] },
-  { g: 0, r: [285, 182, 128, 73] },
-  { g: 0, r: [260, 45, 175, 133] },
+// Desenho técnico (public/fx30/Câmera e lente em vista explodida.png): linhas
+// pretas sobre fundo transparente. Cada peça vira duas máscaras: o traço e o
+// preenchimento (o miolo fechado da peça), para que uma peça na frente esconda
+// as linhas da de trás, como num desenho de linhas ocultas.
+const SRC = encodeURI("/fx30/Câmera e lente em vista explodida.png");
+// [x, y, largura, altura] no desenho; comp: a peça é o maior traço contínuo
+// do recorte (as peças do corpo se sobrepõem na vertical)
+type Cut = { g: number; r: [number, number, number, number]; comp?: boolean; tag?: boolean };
+const PIECES: Cut[] = [
+  { g: 4, r: [479, 1128, 420, 256], comp: true, tag: true },
+  { g: 3, r: [500, 1006, 392, 168], comp: true, tag: true },
+  { g: 2, r: [494, 880, 390, 158], comp: true, tag: true },
+  { g: 1, r: [477, 711, 458, 212], comp: true, tag: true },
+  { g: 0, r: [552, 624, 288, 122] },
+  { g: 0, r: [552, 529, 288, 95] },
+  { g: 0, r: [552, 351, 288, 178], tag: true },
+  { g: 0, r: [552, 242, 288, 109] },
+  { g: 0, r: [552, 19, 288, 223] },
 ];
-// área da prancha ocupada pelas peças
-const X0 = 200, Y0 = 40, W = 290, H = 950;
+// vistas ortogonais da câmera montada, ao lado da explosão
+const VIEWS: { r: [number, number, number, number]; label: L }[] = [
+  { r: [74, 357, 350, 228], label: { pt: "Vista frontal", en: "Front view" } },
+  { r: [77, 700, 338, 171], label: { pt: "Vista superior", en: "Top view" } },
+  { r: [75, 1048, 336, 216], label: { pt: "Vista lateral", en: "Side view" } },
+];
+// área do desenho ocupada pela explosão
+const X0 = 470, Y0 = 10, W = 470, H = 1380;
 const CY = Y0 + H / 2;
-const SCALE = 2.5;
 
-async function cutPieces(): Promise<string[]> {
+type Masks = { line: string; fill: string };
+
+function cut(img: HTMLImageElement, [x, y, w, h]: [number, number, number, number], comp = false): Masks {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  g.drawImage(img, x, y, w, h, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h);
+  const px = d.data;
+  const N = w * h;
+  const ink = new Uint8Array(N);
+  for (let i = 0; i < N; i++) ink[i] = px[i * 4 + 3] > 40 ? 1 : 0;
+  // traço engrossado 2px: fecha pequenas falhas para achar peça e miolo
+  const thick = new Uint8Array(N);
+  for (let yy = 0; yy < h; yy++)
+    for (let xx = 0; xx < w; xx++) {
+      if (!ink[yy * w + xx]) continue;
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dx = -2; dx <= 2; dx++) {
+          const X = xx + dx, Y = yy + dy;
+          if (X >= 0 && Y >= 0 && X < w && Y < h) thick[Y * w + X] = 1;
+        }
+    }
+  const flood = (seed: number[], pass: (i: number) => boolean) => {
+    const seen = new Uint8Array(N);
+    const st = seed.filter(pass);
+    st.forEach((i) => (seen[i] = 1));
+    while (st.length) {
+      const i = st.pop()!;
+      const xx = i % w, yy = (i / w) | 0;
+      const nb = [xx > 0 ? i - 1 : -1, xx < w - 1 ? i + 1 : -1, yy > 0 ? i - w : -1, yy < h - 1 ? i + w : -1];
+      for (const j of nb) if (j >= 0 && !seen[j] && pass(j)) {
+        seen[j] = 1;
+        st.push(j);
+      }
+    }
+    return seen;
+  };
+  // peça = maior traço contínuo (quando o recorte pega pedaços das vizinhas)
+  let keep = thick;
+  if (comp) {
+    const lab = new Int32Array(N);
+    let best = 0, bestN = 0, n = 0;
+    for (let i = 0; i < N; i++) {
+      if (!thick[i] || lab[i]) continue;
+      n++;
+      let size = 0;
+      const st = [i];
+      lab[i] = n;
+      while (st.length) {
+        const k = st.pop()!;
+        size++;
+        const xx = k % w, yy = (k / w) | 0;
+        const nb = [xx > 0 ? k - 1 : -1, xx < w - 1 ? k + 1 : -1, yy > 0 ? k - w : -1, yy < h - 1 ? k + w : -1];
+        for (const j of nb) if (j >= 0 && thick[j] && !lab[j]) {
+          lab[j] = n;
+          st.push(j);
+        }
+      }
+      if (size > bestN) {
+        bestN = size;
+        best = n;
+      }
+    }
+    keep = new Uint8Array(N);
+    for (let i = 0; i < N; i++) keep[i] = lab[i] === best ? 1 : 0;
+  }
+  // miolo: tudo que o fundo vindo da borda não alcança
+  const border: number[] = [];
+  for (let xx = 0; xx < w; xx++) border.push(xx, (h - 1) * w + xx);
+  for (let yy = 0; yy < h; yy++) border.push(yy * w, yy * w + w - 1);
+  const outside = flood(border, (i) => !keep[i]);
+  const line = g.createImageData(w, h);
+  const fill = g.createImageData(w, h);
+  for (let i = 0; i < N; i++) {
+    const a = keep[i] ? px[i * 4 + 3] : 0;
+    line.data[i * 4] = line.data[i * 4 + 1] = line.data[i * 4 + 2] = 255;
+    line.data[i * 4 + 3] = a;
+    fill.data[i * 4] = fill.data[i * 4 + 1] = fill.data[i * 4 + 2] = 255;
+    fill.data[i * 4 + 3] = outside[i] ? 0 : 255;
+  }
+  const out = (im: ImageData) => {
+    g.putImageData(im, 0, 0);
+    return c.toDataURL("image/png");
+  };
+  return { line: out(line), fill: out(fill) };
+}
+
+async function cutAll() {
   const img = new Image();
   img.src = withBasePath(SRC);
   await img.decode();
-  return PIECES.map(({ r: [x, y, w, h] }) => {
-    // 1) alfa no tamanho original: fundo creme vira transparência, as linhas
-    //    laranja das chamadas somem, a sombra clara embaixo das peças também,
-    //    e uma abertura 3×3 apaga o pontilhado
-    const c0 = document.createElement("canvas");
-    c0.width = w;
-    c0.height = h;
-    const g0 = c0.getContext("2d")!;
-    g0.drawImage(img, x, y, w, h, 0, 0, w, h);
-    const d = g0.getImageData(0, 0, w, h);
-    const a = d.data;
-    const al = new Float32Array(w * h);
-    for (let i = 0; i < w * h; i++) {
-      const R = a[i * 4], G = a[i * 4 + 1], B = a[i * 4 + 2];
-      const Lm = (R + G + B) / 3;
-      let v = Math.min(1, Math.max(0, (214 - Lm) / 22));
-      if (R > 110 && R - B > 45 && G > B + 12 && R > G + 25) v = 0;
-      al[i] = v;
-    }
-    const pass = (src: Float32Array, fn: (a: number, b: number) => number, init: number) => {
-      const out = new Float32Array(w * h);
-      for (let yy = 0; yy < h; yy++)
-        for (let xx = 0; xx < w; xx++) {
-          let m = init;
-          for (let dy = -1; dy <= 1; dy++)
-            for (let dx = -1; dx <= 1; dx++) {
-              const X = Math.min(w - 1, Math.max(0, xx + dx));
-              const Y = Math.min(h - 1, Math.max(0, yy + dy));
-              m = fn(m, src[Y * w + X]);
-            }
-          out[yy * w + xx] = m;
-        }
-      return out;
-    };
-    const opened = pass(pass(al, Math.min, 1), Math.max, 0);
-    for (let i = 0; i < w * h; i++) a[i * 4 + 3] = Math.round(opened[i] * 255);
-    g0.putImageData(d, 0, 0);
-    // 2) amplia com suavização para a tela
-    const c = document.createElement("canvas");
-    c.width = Math.round(w * SCALE);
-    c.height = Math.round(h * SCALE);
-    const g = c.getContext("2d")!;
-    g.imageSmoothingEnabled = true;
-    g.imageSmoothingQuality = "high";
-    g.drawImage(c0, 0, 0, c.width, c.height);
-    return c.toDataURL("image/webp", 0.92);
-  });
+  return {
+    pieces: PIECES.map((p) => cut(img, p.r, p.comp)),
+    views: VIEWS.map((v) => cut(img, v.r, true).line),
+  };
 }
 
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -149,15 +205,15 @@ const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 export default function ServicesFX30() {
   const { lang } = useLanguage();
   const wrap = useRef<HTMLElement>(null);
-  const [urls, setUrls] = useState<string[] | null>(null);
+  const [art, setArt] = useState<{ pieces: Masks[]; views: string[] } | null>(null);
   const [e, setE] = useState(0);
   const [act, setAct] = useState(-1);
   const [hover, setHover] = useState(-1);
 
   useEffect(() => {
     let alive = true;
-    cutPieces()
-      .then((u) => alive && setUrls(u))
+    cutAll()
+      .then((u) => alive && setArt(u))
       .catch(() => {});
     return () => {
       alive = false;
@@ -222,20 +278,33 @@ export default function ServicesFX30() {
             </span>
           ))}
 
+          {/* vistas da câmera montada */}
+          <div className={s.views} aria-hidden="true">
+            {art &&
+              VIEWS.map((v, i) => (
+                <figure key={i} className={s.view} style={{ aspectRatio: `${v.r[2]} / ${v.r[3]}` }}>
+                  <span className={s.ln} style={{ WebkitMaskImage: `url(${art.views[i]})`, maskImage: `url(${art.views[i]})` }} />
+                  <figcaption>{t(v.label, lang)}</figcaption>
+                </figure>
+              ))}
+          </div>
+
           <div
             className={s.cam}
             role="img"
-            aria-label={t({ pt: "Câmera desmontada: cada peça é um serviço", en: "Camera taken apart: each part is a service" }, lang)}
+            aria-label={t({ pt: "Desenho técnico da câmera desmontada: cada peça é um serviço", en: "Technical drawing of the camera taken apart: each part is a service" }, lang)}
           >
-            {urls &&
+            <span className={s.axis} aria-hidden="true" />
+            {art &&
               PIECES.map((pc, i) => {
                 const [x, y, w, h] = pc.r;
                 const cy = y + h / 2;
                 // montada: as peças se juntam perto do centro (y comprimido)
-                const collapse = (cy - CY) * -0.58 * (1 - e);
+                const collapse = (cy - CY) * -0.6 * (1 - e);
                 // etapa ativa: a peça abre espaço, as outras se afastam dela
-                const gap = on < 0 ? 0 : pc.g < on ? -22 : pc.g > on ? 22 : 0;
-                const out = on === pc.g ? 26 : 0;
+                const gap = on < 0 ? 0 : pc.g < on ? -26 : pc.g > on ? 26 : 0;
+                const out = on === pc.g ? 22 : 0;
+                const m = art.pieces[i];
                 const style = {
                   left: `${((x - X0) / W) * 100}%`,
                   top: `${((y - Y0) / H) * 100}%`,
@@ -245,18 +314,25 @@ export default function ServicesFX30() {
                 };
                 const cls = `${s.pc} ${on === pc.g ? s.pcOn : on >= 0 ? s.pcDim : ""}`;
                 return (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={i}
-                    src={urls[i]}
-                    alt=""
-                    className={cls}
-                    style={style}
-                    onMouseEnter={() => setHover(pc.g)}
-                    onMouseLeave={() => setHover(-1)}
-                  />
+                  <div key={i} className={cls} style={style} onMouseEnter={() => setHover(pc.g)} onMouseLeave={() => setHover(-1)}>
+                    <span className={s.fill} style={{ WebkitMaskImage: `url(${m.fill})`, maskImage: `url(${m.fill})` }} />
+                    <span className={s.ln} style={{ WebkitMaskImage: `url(${m.line})`, maskImage: `url(${m.line})` }} />
+                    {pc.tag && (
+                      <span className={s.tag} style={{ opacity: e }}>
+                        <i />
+                        <b>{PARTS[pc.g].n}</b>
+                      </span>
+                    )}
+                  </div>
                 );
               })}
+          </div>
+
+          {/* carimbo da prancha */}
+          <div className={s.stamp} aria-hidden="true">
+            <span>SONY FX30 · {t({ pt: "Vista explodida", en: "Exploded view" }, lang)}</span>
+            <span>{t({ pt: "Operação de conteúdo", en: "Content operation" }, lang)}</span>
+            <span>AUÊ · 1:1</span>
           </div>
 
           {/* número da etapa */}
