@@ -505,7 +505,17 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                         : play(p, e.currentTarget.querySelector(".arc-thumb") as HTMLElement)
                     }
                     data-cursor="click"
-                    onMouseEnter={hoverPreview ? () => setPeek(p.id + "") : undefined}
+                    onMouseEnter={
+                      hoverPreview
+                        ? (e) => {
+                            // a cor entra em máscara circular a partir do ponto onde o cursor chegou
+                            const r = e.currentTarget.getBoundingClientRect();
+                            e.currentTarget.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
+                            e.currentTarget.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
+                            setPeek(p.id + "");
+                          }
+                        : undefined
+                    }
                     onMouseLeave={hoverPreview ? () => setPeek((k) => (k === p.id + "" ? null : k)) : undefined}
                   >
                     <span className="arc-thumb" data-orient={p.orientation}>
