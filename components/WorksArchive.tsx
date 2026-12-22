@@ -285,7 +285,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   // ── player: a tile expands into it, and collapses back ────────────────
   function targetRect(p: Project) {
     const vw = window.innerWidth, vh = window.innerHeight;
-    const ratio = p.orientation === "vertical" ? 9 / 16 : 16 / 9;
+    const ratio = p.ratio || (p.orientation === "vertical" ? 9 / 16 : 16 / 9);
     let w = Math.min(vw * 0.86, 1180);
     let h = w / ratio;
     const maxH = vh * (p.desc.pt ? 0.7 : 0.78); // com descrição, sobra lugar para ela embaixo
@@ -509,7 +509,10 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                     onMouseLeave={hoverPreview ? () => setPeek((k) => (k === p.id + "" ? null : k)) : undefined}
                   >
                     <span className="arc-thumb" data-orient={p.orientation}>
-                      {p.src && p.loop ? (
+                      {p.kind === "image" ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={withBasePath(p.poster || p.src || "")} alt="" loading="lazy" />
+                      ) : p.src && p.loop ? (
                         <LoopThumb src={withBasePath(p.loop)} poster={p.poster ? withBasePath(p.poster) : undefined} />
                       ) : p.src ? (
                         p.poster ? (
@@ -522,7 +525,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={thumbs[p.vimeoId]} alt="" loading="lazy" />
                       ) : null}
-                      {hoverPreview && peek === p.id + "" && (
+                      {hoverPreview && peek === p.id + "" && p.kind !== "image" && (
                         p.src ? (
                           <video
                             className="arc-peek"
@@ -605,7 +608,11 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                     // eslint-disable-next-line @next/next/no-img-element
                     <img className="arc-frame-poster" src={thumbs[playing.vimeoId]} alt="" />
                   )}
-                  {videoOn && playing.src && (
+                  {playing.kind === "image" && playing.src && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="arc-frame-img" src={withBasePath(playing.src)} alt={t(playing.name, lang)} />
+                  )}
+                  {videoOn && playing.src && playing.kind !== "image" && (
                     <video src={withBasePath(playing.src)} poster={playing.poster ? withBasePath(playing.poster) : undefined} controls autoPlay playsInline title={t(playing.name, lang)} />
                   )}
                   {videoOn && !playing.src && (
