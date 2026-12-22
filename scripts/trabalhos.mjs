@@ -146,6 +146,22 @@ arts.forEach((key) => {
     ...(m.group && m.group.id ? { group: { id: m.group.id, name: tr(m.group.name), sub: tr(m.group.sub) } } : {}),
   });
 });
+// "variantOf": "<chave>" junta a peça à outra como formato alternativo
+// (Feed / Reels): uma casa só na galeria, com botão de formato no visualizador
+{
+  const byKey = new Map(works.map((w) => [w.src.replace("/trabalhos/", ""), w]));
+  const label = (r) => (r < 0.7 ? "Reels" : r <= 1.2 ? "Feed" : "16:9");
+  const ratioOfW = (w) => w.ratio || (w.orientation === "vertical" ? 9 / 16 : 16 / 9);
+  for (let i = works.length - 1; i >= 0; i--) {
+    const k = works[i].src.replace("/trabalhos/", "");
+    const main = meta[k] && meta[k].variantOf && byKey.get(meta[k].variantOf);
+    if (!main) continue;
+    const v = works[i];
+    if (!main.formats) main.formats = [{ label: label(ratioOfW(main)), src: main.src, poster: main.poster, ratio: ratioOfW(main) }];
+    main.formats.push({ label: label(ratioOfW(v)), src: v.src, poster: v.poster, ratio: ratioOfW(v) });
+    works.splice(i, 1);
+  }
+}
 // "hidden": true no trabalhos.json tira a peça da galeria sem apagar o arquivo
 for (let i = works.length - 1; i >= 0; i--) {
   const k = works[i].src.replace("/trabalhos/", "");
