@@ -160,21 +160,20 @@ html.pal-b .hero-greeting{--hot:#ffc23d;--glow:rgba(255,170,30,.38);}
 .arc-thumb .arc-peek.on{opacity:1;}
 
 /* ── Fonte dos títulos (components/FontToggle.tsx) ────────────────────
-   Vale para o título e o cliente dos cases e, na paleta B, para o
-   "Oi, eu sou Bruno.". --dfont / --dw / --dset mudam por opção. */
+   Vale para o título e o cliente dos cases da galeria (o hero fica na
+   Anton). --dfont / --dw / --dset mudam por opção. */
 .font-toggle{top:118px;}
 .font-ico{font-family:var(--font-anton),sans-serif;font-size:13px;letter-spacing:0;}
 @media (max-width:768px){ .font-toggle{top:auto;bottom:96px;} }
-html{--dfont:var(--font-anton);--dw:400;--dset:normal;--dls:-.005em;}
+/* padrão: League Gothic nos títulos da galeria; o hero fica na Anton */
+html{--dfont:var(--f-league);--dw:400;--dset:normal;--dls:.005em;}
+html[data-dfont="anton"]{--dfont:var(--font-anton);--dw:400;--dset:normal;--dls:-.005em;}
 html[data-dfont="archivo"]{--dfont:var(--f-archivo);--dw:800;--dset:"wdth" 62;--dls:-.01em;}
 html[data-dfont="bigshoulders"]{--dfont:var(--f-bigshoulders);--dw:800;--dset:normal;--dls:0em;}
 html[data-dfont="antonio"]{--dfont:var(--f-antonio);--dw:700;--dset:normal;--dls:-.01em;}
 html[data-dfont="league"]{--dfont:var(--f-league);--dw:400;--dset:normal;--dls:.005em;}
 html [class*="WorkStack_title"],
-html [class*="WorkStack_kicker"],
-html.pal-b .hero-greeting,
-html.pal-b .hero-greeting .hg-line:not(.hg-line-subtitle){
+html [class*="WorkStack_kicker"]{
   font-family:var(--dfont),sans-serif;font-weight:var(--dw);font-variation-settings:var(--dset);
 }
 html [class*="WorkStack_title"]{letter-spacing:var(--dls);}
-html.pal-b .hero-greeting em{font-variation-settings:var(--dset);}
