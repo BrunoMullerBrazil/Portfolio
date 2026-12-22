@@ -115,6 +115,84 @@ function shapeOf(p: Project): Shape {
   const r = ratioOf(p);
   return r < 0.7 ? "tall" : r > 1.3 ? "wide" : "sq";
 }
+/* Encaixe do mosaico sem buracos. Vai casa por casa, da esquerda para a
+   direita: cada peça entra no primeiro espaço livre com o formato que pede;
+   se não couber, olha duas peças adiante por uma que caiba e, em último
+   caso, encolhe o formato. No fim, cada buraco que sobrou é coberto
+   esticando a peça vizinha cuja proporção menos sofre com isso. */
+type Rect = { c: number; r: number; w: number; h: number };
+const SPAN: Record<Shape, [number, number]> = { sq: [1, 1], tall: [1, 2], wide: [2, 1], big: [2, 2] };
+function packGrid(list: { key: string; shape: Shape; ratio: number }[], cols: number) {
+  const used: boolean[][] = [];
+  const isFree = (r: number, c: number) => !(used[r] && used[r][c]);
+  const take = (x: Rect) => { for (let r = x.r; r < x.r + x.h; r++) { used[r] = used[r] || []; for (let c = x.c; c < x.c + x.w; c++) used[r][c] = true; } };
+  const fits = (r: number, c: number, w: number, h: number) => {
+    if (c + w > cols) return false;
+    for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) if (!isFree(y, x)) return false;
+    return true;
+  };
+  const firstFree = () => { for (let r = 0; ; r++) for (let c = 0; c < cols; c++) if (isFree(r, c)) return [r, c]; };
+  // bloco "Sem recorte." (duas casas) no começo
+  const head: Rect = { c: 0, r: 0, w: Math.min(2, cols), h: 1 };
+  take(head);
+  const out: Record<string, Rect> = {};
+  let accent: Rect | null = null;
+  const queue = list.slice();
+  const FALL: Record<Shape, Shape[]> = { big: ["big", "tall", "wide", "sq"], tall: ["tall", "sq"], wide: ["wide", "sq"], sq: ["sq"] };
+  let placed = 0;
+  while (queue.length) {
+    if (placed === 5 && !accent) { const [r, c] = firstFree()!; accent = { c, r, w: 1, h: 1 }; take(accent); }
+    const [r, c] = firstFree()!;
+    let pick = 0;
+    const [w0, h0] = SPAN[queue[0].shape];
+    if (!fits(r, c, w0, h0)) {
+      for (let k = 1; k < Math.min(3, queue.length); k++) {
+        const [w, h] = SPAN[queue[k].shape];
+        if (fits(r, c, w, h)) { pick = k; break; }
+      }
+    }
+    const it = queue.splice(pick, 1)[0];
+    const sh = FALL[it.shape].find((x) => fits(r, c, SPAN[x][0], SPAN[x][1])) || "sq";
+    const rect = { c, r, w: SPAN[sh][0], h: SPAN[sh][1] };
+    take(rect);
+    out[it.key] = rect;
+    placed++;
+  }
+  // buracos que sobraram: estica um vizinho
+  const rows = Math.max(0, ...Object.values(out).map((x) => x.r + x.h), head.h);
+  const ratioBy: Record<string, number> = {};
+  for (const it of list) ratioBy[it.key] = it.ratio;
+  const cost = (k: string, x: Rect) => Math.abs(Math.log((x.w + (x.w - 1) * 0.03) / (x.h * 0.92 + (x.h - 1) * 0.03) / ratioBy[k]));
+  for (let guard = 0; guard < 200; guard++) {
+    let hole: number[] | null = null;
+    for (let r = 0; r < rows && !hole; r++) for (let c = 0; c < cols; c++) if (isFree(r, c)) { hole = [r, c]; break; }
+    if (!hole) break;
+    const [hr, hc] = hole;
+    let best: { k: string; x: Rect; s: number } | null = null;
+    for (const [k, x] of Object.entries(out)) {
+      const opts: Rect[] = [];
+      if (x.c + x.w === hc && hr >= x.r && hr < x.r + x.h) opts.push({ ...x, w: x.w + 1 });
+      if (x.c - 1 === hc && hr >= x.r && hr < x.r + x.h) opts.push({ ...x, c: x.c - 1, w: x.w + 1 });
+      if (x.r + x.h === hr && hc >= x.c && hc < x.c + x.w) opts.push({ ...x, h: x.h + 1 });
+      if (x.r - 1 === hr && hc >= x.c && hc < x.c + x.w) opts.push({ ...x, r: x.r - 1, h: x.h + 1 });
+      for (const o of opts) {
+        // a faixa nova precisa estar toda livre
+        let ok = o.c + o.w <= cols;
+        for (let y = o.r; y < o.r + o.h && ok; y++) for (let z = o.c; z < o.c + o.w; z++) {
+          const inOld = y >= x.r && y < x.r + x.h && z >= x.c && z < x.c + x.w;
+          if (!inOld && !isFree(y, z)) { ok = false; break; }
+        }
+        if (!ok) continue;
+        const sc = cost(k, o);
+        if (!best || sc < best.s) best = { k, x: o, s: sc };
+      }
+    }
+    if (!best) { take({ c: hc, r: hr, w: 1, h: 1 }); continue; }
+    out[best.k] = best.x;
+    take(best.x);
+  }
+  return { cells: out, accent };
+}
 const CUT = 1600;
 const shortName = (s: string) => (s.includes("—") ? s.split("—").pop()!.trim() : s);
 function DeckPreview({ members, name, cover, video, lang }: {
@@ -258,6 +336,13 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
 
   // séries (mais de um episódio/versão) viram um baralho; abrir espalha os vídeos na grade
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [cols, setCols] = useState(4);
+  useEffect(() => {
+    const read = () => setCols(window.innerWidth <= 620 ? 2 : window.innerWidth <= 1000 ? 3 : 4);
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, []);
   type Cell =
     | { kind: "item"; p: Project; g?: NonNullable<Project["group"]>; first?: boolean; e?: number }
     | { kind: "deck"; g: NonNullable<Project["group"]>; members: Project[] };
@@ -288,6 +373,20 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
       if (sh === "tall" && v++ % 3 === 1) tallSq.add(c.p.id);
     }
   }
+  const shapeFor = (c: Cell): Shape =>
+    c.kind === "deck"
+      ? (shapeOf(c.members[0]) === "sq" ? "big" : shapeOf(c.members[0]))
+      : sqBig.has(c.p.id) ? "big" : tallSq.has(c.p.id) ? "sq" : shapeOf(c.p);
+  const keyOf = (c: Cell) => (c.kind === "deck" ? "g-" + c.g.id : "p-" + c.p.id);
+  const pack = editing
+    ? null
+    : packGrid(cells.map((c) => ({ key: keyOf(c), shape: shapeFor(c), ratio: ratioOf(c.kind === "deck" ? c.members[0] : c.p) })), cols);
+  const placeOf = (c: Cell): { cls: Shape; style: React.CSSProperties } => {
+    const x = pack?.cells[keyOf(c)];
+    if (!x) return { cls: shapeFor(c), style: {} };
+    const cls: Shape = x.w > 1 && x.h > 1 ? "big" : x.w > 1 ? "wide" : x.h > 1 ? "tall" : "sq";
+    return { cls, style: { gridColumn: `${x.c + 1} / span ${x.w}`, gridRow: `${x.r + 1} / span ${x.h}` } };
+  };
   const coverOf = (p: Project) => (p.src ? (p.poster ? withBasePath(p.poster) : null) : thumbs[p.vimeoId] || null);
 
   // celular: sem hover, a janela com a galeria rolando abre sozinha quando o botão chega ao meio da tela
@@ -554,7 +653,10 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                 ))}
               </div>
 
-              <div className="arc-grid">
+              <div
+                className={"arc-grid" + (pack ? " packed" : "")}
+                style={pack?.accent ? ({ "--ac": pack.accent.c + 1, "--ar": pack.accent.r + 1 } as React.CSSProperties) : undefined}
+              >
                 {editing && (
                   <button type="button" className="arc-tile arc-add" style={{ "--i": 0 } as React.CSSProperties} onClick={() => setForm(newItem())}>
                     <span className="arc-thumb">
@@ -567,11 +669,9 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   </button>
                 )}
                 {cells.map((c, i) => {
-                  const sh: Shape = c.kind === "deck"
-                    ? (shapeOf(c.members[0]) === "sq" ? "big" : shapeOf(c.members[0]))
-                    : sqBig.has(c.p.id) ? "big" : tallSq.has(c.p.id) ? "sq" : shapeOf(c.p);
+                  const { cls: sh, style: place } = placeOf(c);
                   return c.kind === "deck" ? (
-                    <div key={"g-" + c.g.id + filter} className={"arc-cell arc-deck-cell s-" + sh} style={{ "--i": i } as React.CSSProperties}>
+                    <div key={"g-" + c.g.id + filter} className={"arc-cell arc-deck-cell s-" + sh} style={{ "--i": i, ...place } as React.CSSProperties}>
                       <button
                         type="button"
                         className="arc-tile arc-deck"
@@ -598,7 +698,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   <div
                     key={p.id + filter}
                     className={"arc-cell s-" + sh + (c.g ? " is-ep" : "")}
-                    style={{ "--i": i + (editing ? 1 : 0), "--e": c.e || 0 } as React.CSSProperties}
+                    style={{ "--i": i + (editing ? 1 : 0), "--e": c.e || 0, ...place } as React.CSSProperties}
                   >
                   {c.g && c.first && (
                     <button type="button" className="arc-deck-fold" onClick={() => setOpenGroups((s) => ({ ...s, [c.g!.id]: false }))}>
