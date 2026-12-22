@@ -355,7 +355,7 @@ export default function WorkStack() {
       </div>
 
       <div className={s.all}>
-        <WorksArchive />
+        <WorksArchive hoverPreview />
       </div>
     </section>
   );
