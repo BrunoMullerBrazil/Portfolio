@@ -102,6 +102,19 @@ function LoopThumb({ src, poster }: { src: string; poster?: string }) {
  *     fora da tira, a montagem segue. Um vídeo toca por vez.
  * No celular a prévia roda quando a coleção está no meio da tela.
  */
+/* Formato da casa no mosaico pela proporção da peça: 9:16 ocupa uma casa
+   alta, 16:9 uma larga e 4:5/1:1 uma quadrada (algumas viram 2×2). */
+type Shape = "tall" | "wide" | "sq" | "big";
+function ratioOf(p: Project) {
+  if (p.ratio) return p.ratio;
+  const m = (p.src || "").match(/_(\d+)x(\d+)\.[a-z0-9]+$/i);
+  if (m) return Number(m[1]) / Number(m[2]);
+  return p.orientation === "vertical" ? 9 / 16 : 16 / 9;
+}
+function shapeOf(p: Project): Shape {
+  const r = ratioOf(p);
+  return r < 0.7 ? "tall" : r > 1.3 ? "wide" : "sq";
+}
 const CUT = 1600;
 const shortName = (s: string) => (s.includes("—") ? s.split("—").pop()!.trim() : s);
 function DeckPreview({ members, name, cover, video, lang }: {
@@ -260,6 +273,19 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
       seen.add(g.id);
       if (openGroups[g.id]) cells.push({ kind: "item", p, g, first, e: members.indexOf(p) });
       else if (first) cells.push({ kind: "deck", g, members });
+    }
+  }
+  // ritmo do mosaico: uma a cada três peças quadradas soltas ganha a casa
+  // grande (2×2) e uma a cada três verticais soltas fica numa casa quadrada
+  const sqBig = new Set<Project["id"]>();
+  const tallSq = new Set<Project["id"]>();
+  {
+    let k = 0, v = 0;
+    for (const c of cells) {
+      if (c.kind !== "item" || c.g) continue;
+      const sh = shapeOf(c.p);
+      if (sh === "sq" && k++ % 3 === 0) sqBig.add(c.p.id);
+      if (sh === "tall" && v++ % 3 === 1) tallSq.add(c.p.id);
     }
   }
   const coverOf = (p: Project) => (p.src ? (p.poster ? withBasePath(p.poster) : null) : thumbs[p.vimeoId] || null);
@@ -540,9 +566,12 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                     </span>
                   </button>
                 )}
-                {cells.map((c, i) =>
-                  c.kind === "deck" ? (
-                    <div key={"g-" + c.g.id + filter} className="arc-cell arc-deck-cell" style={{ "--i": i } as React.CSSProperties}>
+                {cells.map((c, i) => {
+                  const sh: Shape = c.kind === "deck"
+                    ? (shapeOf(c.members[0]) === "sq" ? "big" : shapeOf(c.members[0]))
+                    : sqBig.has(c.p.id) ? "big" : tallSq.has(c.p.id) ? "sq" : shapeOf(c.p);
+                  return c.kind === "deck" ? (
+                    <div key={"g-" + c.g.id + filter} className={"arc-cell arc-deck-cell s-" + sh} style={{ "--i": i } as React.CSSProperties}>
                       <button
                         type="button"
                         className="arc-tile arc-deck"
@@ -568,7 +597,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   return (
                   <div
                     key={p.id + filter}
-                    className={"arc-cell" + (c.g ? " is-ep" : "")}
+                    className={"arc-cell s-" + sh + (c.g ? " is-ep" : "")}
                     style={{ "--i": i + (editing ? 1 : 0), "--e": c.e || 0 } as React.CSSProperties}
                   >
                   {c.g && c.first && (
@@ -662,8 +691,8 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   </button>
                   </div>
                   );
-                  })()
-                )}
+                  })();
+                })}
               </div>
             </div>
 
