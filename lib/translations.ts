@@ -38,7 +38,7 @@ export const dict = {
     en: "I work on the gap between what a company is and how it reads. Most of it gets decided before the camera — in what the piece chooses not to say.",
   },
   aboutPara2: {
-    pt: "Direção, câmera e edição em projetos de brand film, making of, motion e editorial — do briefing à entrega. Florianópolis e remoto.",
+    pt: "Direção, câmera e edição em projetos de brand film, making of, motion e editorial — do briefing à entrega.",
     en: "Brand film, motion and editorial work, from brief to delivery. In-house content strategy and direction at Gloss Express; previously marketing and audiovisual at a Toyota dealer group.",
   },
   // PT stays two paragraphs — this third block only renders when non-empty.
