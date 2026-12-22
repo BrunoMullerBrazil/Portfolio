@@ -1380,3 +1380,46 @@ body:not(.site-ready) .cookie-banner{animation-play-state:paused !important;opac
 /* loop: lascas de cor da paleta durante o glitch (components/LoopBridge.tsx) */
 .loop-bars{position:fixed;inset:0;width:100vw;height:100vh;z-index:9800;pointer-events:none;visibility:hidden;display:block;mix-blend-mode:screen;image-rendering:pixelated;}
 @media (prefers-reduced-motion: reduce){.loop-bars{display:none;}}
+
+/* ── Séries no arquivo: baralho empilhado com o título na frente.
+   Mouse em cima: as cartas se abrem em leque. Clique/toque: os episódios
+   entram na grade, e "recolher" fecha de novo. ───────────────────────── */
+.arc-deck-stack{overflow:visible;background:none;box-shadow:none !important;}
+.arc-deck-stack::after{display:none;}
+.arc-deck-card{
+  position:absolute;inset:14px 14px 0 0;border-radius:inherit;overflow:hidden;background:#101312;
+  box-shadow:0 22px 44px -22px rgba(0,0,0,.95),0 0 0 1px rgba(255,194,61,.22);
+  z-index:calc(10 - var(--d));transform-origin:50% 115%;
+  transform:translate(calc(var(--d) * 6px),calc(var(--d) * -6px)) rotate(calc(var(--d) * 1.6deg));
+  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .4s;
+}
+.arc-deck-card img{filter:brightness(calc(.92 - var(--d) * .14));}
+.arc-deck:hover .arc-deck-card{
+  transform:translateX(calc((var(--d) - (var(--n) - 1) / 2) * -17%)) rotate(calc((var(--d) - (var(--n) - 1) / 2) * -7deg)) scale(.9);
+}
+.arc-deck:hover .arc-deck-card:first-child{box-shadow:0 22px 44px -22px rgba(0,0,0,.95),0 0 0 1px rgba(255,194,61,.5);}
+.arc-deck-title{
+  position:absolute;left:14px;right:52px;top:12px;z-index:2;
+  font-family:var(--f-league),var(--font-anton),sans-serif;text-transform:uppercase;
+  font-size:clamp(24px,2vw,34px);line-height:.86;color:#ffc23d;letter-spacing:.005em;
+  text-shadow:0 2px 18px rgba(0,0,0,.55);
+}
+.arc-deck-count{
+  position:absolute;right:22px;top:24px;z-index:20;padding:5px 9px;border-radius:999px;
+  font-size:10px;letter-spacing:.2em;color:#12140e;background:#ffc23d;
+  transition:opacity .3s;
+}
+.arc-deck:hover .arc-deck-count{opacity:0;}
+.arc-deck-fold{
+  position:absolute;left:10px;top:10px;z-index:5;display:inline-flex;gap:8px;align-items:center;
+  padding:7px 12px;border-radius:999px;border:1px solid rgba(255,194,61,.5);
+  background:rgba(8,10,9,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:#ffc23d;font-size:10px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;
+}
+.arc-deck-fold span{font-size:13px;line-height:1;}
+.arc-cell.is-ep .arc-thumb{box-shadow:0 0 0 1px rgba(255,194,61,.55),0 30px 60px -36px rgba(0,0,0,.85) !important;}
+.arc.in .arc-cell.is-ep .arc-tile{animation:arcEp .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--e) * 70ms);}
+@keyframes arcEp{from{opacity:0;transform:translateY(18px) scale(.92);filter:blur(4px);}to{opacity:1;transform:none;filter:none;}}
+@media (hover:none){ .arc-deck:hover .arc-deck-card{transform:translate(calc(var(--d) * 6px),calc(var(--d) * -6px)) rotate(calc(var(--d) * 1.6deg));} }
+.arc-deck .arc-meta{position:relative;z-index:12;}
+html:has(.pal-toggle) .arc-deck .arc-meta{position:absolute;z-index:12;}
