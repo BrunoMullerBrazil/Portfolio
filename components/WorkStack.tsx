@@ -27,6 +27,7 @@ const GAP = 12; // respiro entre um case e o próximo (px)
 export default function WorkStack() {
   const { lang } = useLanguage();
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const allRef = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState<boolean[]>(() => CASES.map(() => false));
   const [playing, setPlaying] = useState<number | null>(null);
 
@@ -179,7 +180,21 @@ export default function WorkStack() {
       // só quando está assentado num case
       if (idx < 0 || idx > n - 1 || Math.abs(pos - idx) > 0.12) return;
       const to = idx + sign;
-      if (to < 0 || to > n - 1) return; // pontas: sai do mostruário livre
+      if (to > n - 1 && sign > 0) {
+        // depois do último case o gesto leva direto ao "Ver todos os
+        // trabalhos", centrado na tela (e quem volta, volta ao último case)
+        const a = allRef.current;
+        if (!a) return;
+        const r = a.getBoundingClientRect();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        slideDir = sign;
+        fromIdx = idx;
+        toIdx = idx;
+        go(window.scrollY + r.top - (window.innerHeight - r.height) / 2, 1.1);
+        return;
+      }
+      if (to < 0) return; // ponta de cima: sai do mostruário livre
       e.preventDefault();
       e.stopImmediatePropagation();
       slideDir = sign;
@@ -354,7 +369,12 @@ export default function WorkStack() {
         })}
       </div>
 
-      <div className={s.all}>
+      <div className={s.all} ref={allRef}>
+        <p className={s.allLead}>
+          {t({ pt: "Isso foi um recorte.", en: "That was a cut." }, lang)}
+          <span>{t({ pt: "O resto do trabalho está aqui.", en: "The rest of the work is here." }, lang)}</span>
+        </p>
+        <span className={s.allLine} aria-hidden="true" />
         <WorksArchive hoverPreview />
       </div>
     </section>
