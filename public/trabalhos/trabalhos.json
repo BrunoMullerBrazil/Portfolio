@@ -148,5 +148,86 @@
       "pt": "A mesma abertura no celular: da saudação à agenda do dia, com os cards entrando na ordem em que a médica vai precisar deles.",
       "en": "The same opening on mobile: from the greeting to the day's schedule, cards arriving in the order the doctor will need them."
     }
+  },
+  "aline-ecossistema-gloss_9x16.mp4": {
+    "name": {
+      "pt": "Ecossistema Gloss",
+      "en": "Gloss Ecosystem"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "valor-gloss_9x16.mp4": {
+    "name": {
+      "pt": "Valor Gloss",
+      "en": "Gloss Value"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "ox-ideal_9x16.mp4": {
+    "name": {
+      "pt": "O OX ideal",
+      "en": "The right developer"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "3-erros-jessica_9x16.mp4": {
+    "name": {
+      "pt": "3 erros",
+      "en": "3 mistakes"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "depoimento-cliente-gloss_9x16.mp4": {
+    "name": {
+      "pt": "Depoimento de cliente",
+      "en": "Client testimonial"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "bundle-whatsapp_9x16.mp4": {
+    "name": {
+      "pt": "Bundle WhatsApp",
+      "en": "WhatsApp bundle"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "matchcut-gloss_9x16.mp4": {
+    "name": {
+      "pt": "Match cut",
+      "en": "Match cut"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "vini-mkt-de-dados_9x16.mp4": {
+    "name": {
+      "pt": "Marketing de dados",
+      "en": "Data marketing"
+    },
+    "client": "",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "barretos-intro_4x5.mp4": {
+    "name": {
+      "pt": "Barretos — Abertura",
+      "en": "Barretos — Intro"
+    },
+    "client": "",
+    "year": "2026",
+    "filter": "motion"
   }
 }
