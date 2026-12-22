@@ -26,7 +26,8 @@
       "pt": "Depoimento, edição",
       "en": "Testimonial, editing"
     },
-    "posterAt": 2.57
+    "posterAt": 2.57,
+    "posterBW": true
   },
   "asmr-embalagem_9x16.mp4": {
     "name": {
@@ -435,7 +436,8 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 2.57
+    "posterAt": 2.57,
+    "posterBW": true
   },
   "bundle-whatsapp_9x16.mp4": {
     "name": {
