@@ -313,3 +313,31 @@ html.pal-b:has(.pal-toggle) .arc-grid::after{background:rgb(22,52,46);}
   html:has(.pal-toggle) .arc-name{font-size:14px;}
   html:has(.pal-toggle) .arc-client{font-size:8px;}
 }
+
+/* ── Mosaico 8: casas de tamanhos diferentes (grande 2×2, alta 1×2, larga 2×1
+   e pequenas), encaixadas sem buraco pelo "dense". A altura da linha sai da
+   largura da grade (cqw), então cada casa continua quase quadrada. ── */
+html:has(.pal-toggle) .arc-grid{
+  container-type:inline-size;
+  grid-auto-rows:calc((100cqw - 30px) / 4 * 0.92);
+}
+html:has(.pal-toggle) .arc-cell,html:has(.pal-toggle) .arc-cell > .arc-tile{height:100%;}
+html:has(.pal-toggle) .arc-thumb,html:has(.pal-toggle) .arc-grid::after{aspect-ratio:auto;height:100%;}
+html:has(.pal-toggle) .arc-grid::before{grid-row:span 1;}
+html:has(.pal-toggle) .arc-cell:nth-child(12n+1),
+html:has(.pal-toggle) .arc-cell:nth-child(12n+8){grid-column:span 2;grid-row:span 2;}
+html:has(.pal-toggle) .arc-cell:nth-child(12n+4),
+html:has(.pal-toggle) .arc-cell:nth-child(12n+11){grid-row:span 2;}
+html:has(.pal-toggle) .arc-cell:nth-child(12n+6){grid-column:span 2;}
+/* nas casas grandes, título maior */
+html:has(.pal-toggle) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-name{font-size:clamp(18px,1.9vw,28px);}
+html:has(.pal-toggle) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-deck-title{font-size:clamp(34px,3.6vw,60px);}
+@media (max-width:1000px){
+  html:has(.pal-toggle) .arc-grid{grid-auto-rows:calc((100cqw - 20px) / 3 * 0.95);}
+}
+@media (max-width:620px){
+  html:has(.pal-toggle) .arc-grid{grid-auto-rows:calc((100cqw - 8px) / 2 * 1.05);}
+  html:has(.pal-toggle) .arc-thumb,html:has(.pal-toggle) .arc-grid::after{aspect-ratio:auto;}
+  html:has(.pal-toggle) .arc-grid::before{min-height:0;}
+  html:has(.pal-toggle) .arc-cell:nth-child(12n+6){grid-column:span 2;}
+}
