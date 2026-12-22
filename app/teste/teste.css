@@ -253,3 +253,62 @@ html.pal-b .loop-bridge{
   .hero-nav-links{gap:10px;}
   .hero-nav-links a{letter-spacing:.14em;}
 }
+
+/* ── Galeria em mosaico (só no /teste: a página tem os botões .pal-toggle) ──
+   Referência: grade densa de quadros iguais, foto em preto e branco com
+   contorno fino na cor da marca, blocos de cor cheia no meio da grade e um
+   bloco tipográfico ocupando duas casas. A cor volta no hover, com o
+   preview tocando. */
+html:has(.pal-toggle) .arc-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;grid-auto-flow:row dense;
+}
+html:has(.pal-toggle) .arc-cell{min-width:0;}
+html:has(.pal-toggle) .arc-tile{position:relative;gap:0;}
+html:has(.pal-toggle) .arc-thumb{
+  aspect-ratio:1 / 1.08;border-radius:16px;
+  box-shadow:0 0 0 1px rgba(255,194,61,.28);
+  transition:box-shadow .4s var(--ease);
+}
+html:has(.pal-toggle) .arc-thumb img,html:has(.pal-toggle) .arc-thumb video{
+  filter:grayscale(1) contrast(1.06) brightness(.86);
+}
+html:has(.pal-toggle) .arc-tile:hover .arc-thumb{box-shadow:0 0 0 1.5px #ffc23d;}
+html:has(.pal-toggle) .arc-tile:hover .arc-thumb img,html:has(.pal-toggle) .arc-tile:hover .arc-thumb video{filter:none;}
+html:has(.pal-toggle) .arc-thumb::after{background:linear-gradient(180deg,transparent 45%,rgba(4,6,5,.82));}
+/* nome e cliente dentro do quadro, no pé */
+html:has(.pal-toggle) .arc-meta{
+  position:absolute;left:14px;right:14px;bottom:12px;z-index:2;gap:3px;pointer-events:none;
+}
+html:has(.pal-toggle) .arc-num{display:none;}
+html:has(.pal-toggle) .arc-name{font-size:clamp(15px,1.35vw,19px);line-height:1.05;text-wrap:balance;}
+html:has(.pal-toggle) .arc-client{font-size:9px;letter-spacing:.18em;color:rgba(236,229,216,.6);}
+/* bloco tipográfico (duas casas) e dois blocos de cor cheia */
+html:has(.pal-toggle) .arc-grid::before{
+  content:"Sem\A recorte.";white-space:pre;order:0;grid-column:span 2;
+  display:flex;align-items:flex-end;padding:22px 24px;border-radius:16px;
+  font-family:var(--f-league),var(--font-anton),sans-serif;text-transform:uppercase;
+  font-size:clamp(54px,7.4vw,118px);line-height:.84;letter-spacing:.005em;color:#ffc23d;
+  background:
+    linear-gradient(180deg,transparent,transparent),
+    repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,194,61,.05) 31px 32px);
+  box-shadow:inset 0 0 0 1px rgba(255,194,61,.22);overflow:hidden;
+}
+html:has(.pal-toggle) .arc-cell:nth-child(5){order:1;}
+html:has(.pal-toggle) .arc-cell:nth-child(n+6){order:2;}
+html:has(.pal-toggle) .arc-grid::after{
+  content:"";order:1;border-radius:16px;aspect-ratio:1 / 1.08;
+  background:#ffc23d;
+  box-shadow:inset 0 0 0 1px rgba(255,194,61,.3);
+}
+html.pal-b:has(.pal-toggle) .arc-grid::after{background:rgb(22,52,46);}
+@media (max-width:1000px){
+  html:has(.pal-toggle) .arc-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (max-width:620px){
+  html:has(.pal-toggle) .arc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  html:has(.pal-toggle) .arc-grid::before{font-size:17vw;padding:16px;min-height:44vw;}
+  html:has(.pal-toggle) .arc-thumb,html:has(.pal-toggle) .arc-grid::after{aspect-ratio:4 / 5;}
+  html:has(.pal-toggle) .arc-meta{left:10px;right:10px;bottom:9px;}
+  html:has(.pal-toggle) .arc-name{font-size:14px;}
+  html:has(.pal-toggle) .arc-client{font-size:8px;}
+}
