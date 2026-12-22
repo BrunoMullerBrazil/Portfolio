@@ -85,6 +85,35 @@
     },
     "posterAt": 5.17
   },
+  "criativo-topo-2_9x16.mp4": {
+    "name": {
+      "pt": "Rendimento, a versão curta",
+      "en": "How far one tube goes"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Criativo para tráfego pago",
+      "en": "Paid social ad"
+    },
+    "posterAt": 4.5,
+    "group": {
+      "id": "criativos-semana",
+      "name": {
+        "pt": "Criativos da semana",
+        "en": "Creatives of the week"
+      },
+      "sub": {
+        "pt": "Campanha · 4 peças",
+        "en": "Campaign · 4 pieces"
+      }
+    },
+    "posterLoop": [
+      3.6,
+      5.4
+    ]
+  },
   "uma-bisnaga-so_9x16.mp4": {
     "name": {
       "pt": "Uma bisnaga só",
@@ -170,35 +199,6 @@
     "posterLoop": [
       2.48,
       12.18
-    ]
-  },
-  "criativo-topo-2_9x16.mp4": {
-    "name": {
-      "pt": "Rendimento, a versão curta",
-      "en": "How far one tube goes"
-    },
-    "client": "Gloss Express",
-    "year": "2026",
-    "filter": "motion",
-    "tags": {
-      "pt": "Criativo para tráfego pago",
-      "en": "Paid social ad"
-    },
-    "posterAt": 4.4,
-    "group": {
-      "id": "criativos-semana",
-      "name": {
-        "pt": "Criativos da semana",
-        "en": "Creatives of the week"
-      },
-      "sub": {
-        "pt": "Campanha · 4 peças",
-        "en": "Campaign · 4 pieces"
-      }
-    },
-    "posterLoop": [
-      2.3,
-      5.63
     ]
   },
   "ah-para-ne-curitiba_9x16.mp4": {
