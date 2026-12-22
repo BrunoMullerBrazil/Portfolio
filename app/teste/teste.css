@@ -328,6 +328,10 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{grid-row:span 1;}
 html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-big{grid-column:span 2;grid-row:span 2;}
 html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-tall{grid-row:span 2;}
 html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-wide{grid-column:span 2;}
+/* com o encaixe calculado (packGrid), cada casa já vem com coluna e linha;
+   o bloco tipográfico abre a grade e o bloco de cor vai na casa reservada */
+html:is(.pal-b,:has(.pal-toggle)) .arc-grid.packed::before{grid-column:1 / span 2;grid-row:1;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-grid.packed::after{grid-column:var(--ac,1);grid-row:var(--ar,1);aspect-ratio:auto;}
 /* nas casas grandes, título maior */
 html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-big .arc-name{font-size:clamp(18px,1.9vw,28px);}
 html:is(.pal-b,:has(.pal-toggle)) .arc-cell:is(.s-big,.s-wide) .arc-deck-title{font-size:clamp(34px,3.6vw,60px);}
