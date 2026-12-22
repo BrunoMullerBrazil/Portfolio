@@ -100,14 +100,15 @@ function restore(saved: Saved[]) {
   document.documentElement.classList.remove("pal-b");
 }
 
-export default function PaletteToggle() {
+// fixed: produção usa a paleta B sem botão
+export default function PaletteToggle({ fixed = false }: { fixed?: boolean } = {}) {
   const [b, setB] = useState(false);
   const saved = useRef<Saved[] | null>(null);
 
   useEffect(() => {
     let start = false;
     try {
-      start = localStorage.getItem("aue-paleta") === "b";
+      start = fixed || localStorage.getItem("aue-paleta") === "b";
     } catch {}
     if (start) {
       // espera as folhas de estilo da página terminarem de carregar
@@ -137,6 +138,7 @@ export default function PaletteToggle() {
     setB(!b);
   };
 
+  if (fixed) return null;
   return (
     <button className="pal-toggle" data-cursor="click" onClick={toggle} aria-pressed={b}>
       <span className="pal-dots" aria-hidden="true">
