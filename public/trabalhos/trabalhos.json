@@ -1,4 +1,70 @@
 {
+  "cartoes-gloss_16x9.mp4": {
+    "name": {
+      "pt": "Cartões Gloss",
+      "en": "Gloss cards"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "orientation": "horizontal",
+    "tags": {
+      "pt": "Motion 3D, chroma, sequência",
+      "en": "3D motion, keyed, sequence"
+    }
+  },
+  "depoimento-aline_9x16.mp4": {
+    "name": {
+      "pt": "Depoimento — Aline",
+      "en": "Testimonial — Aline"
+    },
+    "client": "Gloss Express",
+    "year": "2025",
+    "filter": "motion",
+    "tags": {
+      "pt": "Depoimento, edição",
+      "en": "Testimonial, editing"
+    }
+  },
+  "asmr-embalagem_9x16.mp4": {
+    "name": {
+      "pt": "ASMR da embalagem",
+      "en": "Packaging ASMR"
+    },
+    "client": "Gloss Express",
+    "year": "2025",
+    "filter": "motion",
+    "tags": {
+      "pt": "Formato autoral, som",
+      "en": "Original format, sound"
+    }
+  },
+  "campanha-eco_9x16.mp4": {
+    "name": {
+      "pt": "Mês do meio ambiente",
+      "en": "Environment month"
+    },
+    "client": "Hai Toyota",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Campanha, edição",
+      "en": "Campaign, editing"
+    }
+  },
+  "previa-the-news_9x16.mp4": {
+    "name": {
+      "pt": "Bom dia — prévia",
+      "en": "Good morning — preview"
+    },
+    "client": "The News",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Motion",
+      "en": "Motion"
+    }
+  },
   "uma-bisnaga-so_9x16.mp4": {
     "name": {
       "pt": "Uma bisnaga só",
