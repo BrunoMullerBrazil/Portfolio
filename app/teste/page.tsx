@@ -3,7 +3,7 @@ import NavDark from "@/components/NavDark";
 import Hero from "@/components/Hero";
 import WorkStack from "@/components/WorkStack";
 import About from "@/components/About";
-import Services from "@/components/Services";
+import ServicesFX30 from "@/components/ServicesFX30";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import LoopBridge from "@/components/LoopBridge";
@@ -29,7 +29,7 @@ export default function Teste() {
       <Hero />
       <WorkStack />
       <About />
-      <Services />
+      <ServicesFX30 />
       <Contact />
       <Footer />
       <LoopBridge />
