@@ -118,11 +118,10 @@ function shapeOf(p: Project): Shape {
 /* Encaixe do mosaico sem buracos. Vai casa por casa, da esquerda para a
    direita: cada peça entra no primeiro espaço livre com o formato que pede;
    se não couber, olha duas peças adiante por uma que caiba e, em último
-   caso, encolhe o formato. No fim, cada buraco que sobrou é coberto
-   esticando a peça vizinha cuja proporção menos sofre com isso. */
+   caso, encolhe o formato. Casa que sobrar no fim vira um bloco verde. */
 type Rect = { c: number; r: number; w: number; h: number };
 const SPAN: Record<Shape, [number, number]> = { sq: [1, 1], tall: [1, 2], wide: [2, 1], big: [2, 2] };
-function packGrid(list: { key: string; shape: Shape; ratio: number }[], cols: number) {
+function packGrid(list: { key: string; shape: Shape }[], cols: number) {
   const used: boolean[][] = [];
   const isFree = (r: number, c: number) => !(used[r] && used[r][c]);
   const take = (x: Rect) => { for (let r = x.r; r < x.r + x.h; r++) { used[r] = used[r] || []; for (let c = x.c; c < x.c + x.w; c++) used[r][c] = true; } };
@@ -158,40 +157,11 @@ function packGrid(list: { key: string; shape: Shape; ratio: number }[], cols: nu
     out[it.key] = rect;
     placed++;
   }
-  // buracos que sobraram: estica um vizinho
+  // casas que sobraram viram blocos de cor cheia
   const rows = Math.max(0, ...Object.values(out).map((x) => x.r + x.h), head.h);
-  const ratioBy: Record<string, number> = {};
-  for (const it of list) ratioBy[it.key] = it.ratio;
-  const cost = (k: string, x: Rect) => Math.abs(Math.log((x.w + (x.w - 1) * 0.03) / (x.h * 0.92 + (x.h - 1) * 0.03) / ratioBy[k]));
-  for (let guard = 0; guard < 200; guard++) {
-    let hole: number[] | null = null;
-    for (let r = 0; r < rows && !hole; r++) for (let c = 0; c < cols; c++) if (isFree(r, c)) { hole = [r, c]; break; }
-    if (!hole) break;
-    const [hr, hc] = hole;
-    let best: { k: string; x: Rect; s: number } | null = null;
-    for (const [k, x] of Object.entries(out)) {
-      const opts: Rect[] = [];
-      if (x.c + x.w === hc && hr >= x.r && hr < x.r + x.h) opts.push({ ...x, w: x.w + 1 });
-      if (x.c - 1 === hc && hr >= x.r && hr < x.r + x.h) opts.push({ ...x, c: x.c - 1, w: x.w + 1 });
-      if (x.r + x.h === hr && hc >= x.c && hc < x.c + x.w) opts.push({ ...x, h: x.h + 1 });
-      if (x.r - 1 === hr && hc >= x.c && hc < x.c + x.w) opts.push({ ...x, r: x.r - 1, h: x.h + 1 });
-      for (const o of opts) {
-        // a faixa nova precisa estar toda livre
-        let ok = o.c + o.w <= cols;
-        for (let y = o.r; y < o.r + o.h && ok; y++) for (let z = o.c; z < o.c + o.w; z++) {
-          const inOld = y >= x.r && y < x.r + x.h && z >= x.c && z < x.c + x.w;
-          if (!inOld && !isFree(y, z)) { ok = false; break; }
-        }
-        if (!ok) continue;
-        const sc = cost(k, o);
-        if (!best || sc < best.s) best = { k, x: o, s: sc };
-      }
-    }
-    if (!best) { take({ c: hc, r: hr, w: 1, h: 1 }); continue; }
-    out[best.k] = best.x;
-    take(best.x);
-  }
-  return { cells: out, accent };
+  const fill: Rect[] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (isFree(r, c)) { const x = { c, r, w: 1, h: 1 }; fill.push(x); take(x); }
+  return { cells: out, accent, fill };
 }
 const CUT = 1600;
 const shortName = (s: string) => (s.includes("—") ? s.split("—").pop()!.trim() : s);
@@ -360,6 +330,25 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
       else if (first) cells.push({ kind: "deck", g, members });
     }
   }
+  // peças que se mexem (loop na capa) espalhadas por igual entre as paradas,
+  // mantendo a ordem de cada grupo
+  {
+    const moves = (c: Cell) => !!(c.kind === "deck" ? c.members[0].loop : !c.g && c.p.loop);
+    if (!editing && !Object.values(openGroups).some(Boolean)) {
+      const mv = cells.filter(moves), st = cells.filter((c) => !moves(c));
+      if (mv.length && st.length) {
+        const out: Cell[] = [];
+        let a = 0;
+        for (let k = 0; k < st.length; k++) {
+          out.push(st[k]);
+          const want = Math.round(((k + 1) * mv.length) / st.length);
+          while (a < want) out.push(mv[a++]);
+        }
+        while (a < mv.length) out.push(mv[a++]);
+        cells.splice(0, cells.length, ...out);
+      }
+    }
+  }
   // ritmo do mosaico: uma a cada três peças quadradas soltas ganha a casa
   // grande (2×2) e uma a cada três verticais soltas fica numa casa quadrada
   const sqBig = new Set<Project["id"]>();
@@ -380,7 +369,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   const keyOf = (c: Cell) => (c.kind === "deck" ? "g-" + c.g.id : "p-" + c.p.id);
   const pack = editing
     ? null
-    : packGrid(cells.map((c) => ({ key: keyOf(c), shape: shapeFor(c), ratio: ratioOf(c.kind === "deck" ? c.members[0] : c.p) })), cols);
+    : packGrid(cells.map((c) => ({ key: keyOf(c), shape: shapeFor(c) })), cols);
   const placeOf = (c: Cell): { cls: Shape; style: React.CSSProperties } => {
     const x = pack?.cells[keyOf(c)];
     if (!x) return { cls: shapeFor(c), style: {} };
@@ -793,6 +782,10 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   );
                   })();
                 })}
+                {pack?.fill.map((x) => (
+                  <div key={"fill-" + x.r + "-" + x.c} className="arc-fill" aria-hidden="true"
+                    style={{ gridColumn: `${x.c + 1} / span 1`, gridRow: `${x.r + 1} / span 1` }} />
+                ))}
               </div>
             </div>
 
