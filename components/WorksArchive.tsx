@@ -501,6 +501,8 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   }, []);
 
   // ── player: a tile expands into it, and collapses back ────────────────
+  const [fmt, setFmt] = useState(0);
+  const shown = playing && playing.formats && fmt ? { ...playing, ...playing.formats[fmt] } : playing;
   function targetRect(p: Project) {
     const vw = window.innerWidth, vh = window.innerHeight;
     const ratio = p.ratio || (p.orientation === "vertical" ? 9 / 16 : 16 / 9);
@@ -517,7 +519,28 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   function play(p: Project, tile: HTMLElement) {
     tileRectRef.current = tile.getBoundingClientRect();
     setVideoOn(false);
+    setFmt(0);
     setPlaying(p);
+  }
+  // troca de formato (Feed / Reels): o quadro muda de proporção no lugar
+  function pickFormat(k: number) {
+    if (!playing?.formats || k === fmt) return;
+    const fr = frameRef.current;
+    const next = { ...playing, ...playing.formats[k] };
+    if (fr) {
+      const r = fr.getBoundingClientRect();
+      const to = targetRect(next);
+      Object.assign(fr.style, { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px" });
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        fr.animate(
+          [
+            { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" },
+            { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px" },
+          ],
+          { duration: F * 12, easing: EASE }
+        );
+    }
+    setFmt(k);
   }
 
   useEffect(() => {
@@ -830,12 +853,12 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                     // eslint-disable-next-line @next/next/no-img-element
                     <img className="arc-frame-poster" src={thumbs[playing.vimeoId]} alt="" />
                   )}
-                  {playing.kind === "image" && playing.src && (
+                  {shown && shown.kind === "image" && shown.src && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className="arc-frame-img" src={withBasePath(playing.src)} alt={t(playing.name, lang)} />
+                    <img key={shown.src} className="arc-frame-img" src={withBasePath(shown.src)} alt={t(shown.name, lang)} />
                   )}
-                  {videoOn && playing.src && playing.kind !== "image" && (
-                    <video src={withBasePath(playing.src)} poster={playing.poster ? withBasePath(playing.poster) : undefined} controls autoPlay playsInline title={t(playing.name, lang)} />
+                  {videoOn && shown && shown.src && shown.kind !== "image" && (
+                    <video key={shown.src} src={withBasePath(shown.src)} poster={shown.poster ? withBasePath(shown.poster) : undefined} controls autoPlay playsInline title={t(shown.name, lang)} />
                   )}
                   {videoOn && !playing.src && (
                     <iframe
@@ -851,6 +874,15 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   <span className="arc-name">{t(playing.name, lang)}</span>
                   <span className="arc-client">{[playing.client, playing.year].filter(Boolean).join(" • ")}</span>
                   {t(playing.desc, lang) && <span className="arc-desc">{t(playing.desc, lang)}</span>}
+                  {playing.formats && playing.formats.length > 1 && (
+                    <span className="arc-fmt" role="group" aria-label={lang === "en" ? "Format" : "Formato"}>
+                      {playing.formats.map((f, k) => (
+                        <button key={f.label + k} type="button" className={k === fmt ? "on" : ""} aria-pressed={k === fmt} onClick={() => pickFormat(k)}>
+                          {f.label}
+                        </button>
+                      ))}
+                    </span>
+                  )}
                 </div>
                 <button type="button" className="arc-close arc-close-player" onClick={stopPlaying} aria-label={t(L.closePlayer, lang)}>
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
