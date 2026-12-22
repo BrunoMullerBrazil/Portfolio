@@ -27,7 +27,18 @@
       "en": "Testimonial, editing"
     },
     "posterAt": 2.57,
-    "posterBW": true
+    "posterBW": true,
+    "group": {
+      "id": "depoimento-aline",
+      "name": {
+        "pt": "Depoimento — Aline",
+        "en": "Testimonial — Aline"
+      },
+      "sub": {
+        "pt": "2 versões",
+        "en": "2 versions"
+      }
+    }
   },
   "asmr-embalagem_9x16.mp4": {
     "name": {
@@ -83,7 +94,18 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 22.65
+    "posterAt": 22.65,
+    "group": {
+      "id": "criativos-semana",
+      "name": {
+        "pt": "Criativos da semana",
+        "en": "Creatives of the week"
+      },
+      "sub": {
+        "pt": "Campanha · 4 peças",
+        "en": "Campaign · 4 pieces"
+      }
+    }
   },
   "a-cor-dela-continua-dela_9x16.mp4": {
     "name": {
@@ -97,7 +119,18 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 18.74
+    "posterAt": 18.74,
+    "group": {
+      "id": "criativos-semana",
+      "name": {
+        "pt": "Criativos da semana",
+        "en": "Creatives of the week"
+      },
+      "sub": {
+        "pt": "Campanha · 4 peças",
+        "en": "Campaign · 4 pieces"
+      }
+    }
   },
   "criativo-topo-1_9x16.mp4": {
     "name": {
@@ -111,7 +144,18 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 22.65
+    "posterAt": 22.65,
+    "group": {
+      "id": "criativos-semana",
+      "name": {
+        "pt": "Criativos da semana",
+        "en": "Creatives of the week"
+      },
+      "sub": {
+        "pt": "Campanha · 4 peças",
+        "en": "Campaign · 4 pieces"
+      }
+    }
   },
   "criativo-topo-2_9x16.mp4": {
     "name": {
@@ -125,7 +169,18 @@
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
     },
-    "posterAt": 22.49
+    "posterAt": 22.49,
+    "group": {
+      "id": "criativos-semana",
+      "name": {
+        "pt": "Criativos da semana",
+        "en": "Creatives of the week"
+      },
+      "sub": {
+        "pt": "Campanha · 4 peças",
+        "en": "Campaign · 4 pieces"
+      }
+    }
   },
   "ah-para-ne-curitiba_9x16.mp4": {
     "name": {
@@ -139,7 +194,18 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 29.53
+    "posterAt": 29.53,
+    "group": {
+      "id": "ah-para-ne",
+      "name": {
+        "pt": "Ah para né",
+        "en": "Ah para né"
+      },
+      "sub": {
+        "pt": "Série · 7 cidades",
+        "en": "Series · 7 cities"
+      }
+    }
   },
   "ah-para-ne-copacabana_9x16.mp4": {
     "name": {
@@ -153,7 +219,18 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 22.01
+    "posterAt": 22.01,
+    "group": {
+      "id": "ah-para-ne",
+      "name": {
+        "pt": "Ah para né",
+        "en": "Ah para né"
+      },
+      "sub": {
+        "pt": "Série · 7 cidades",
+        "en": "Series · 7 cities"
+      }
+    }
   },
   "ah-para-ne-ipanema_9x16.mp4": {
     "name": {
@@ -167,7 +244,18 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 17.63
+    "posterAt": 17.63,
+    "group": {
+      "id": "ah-para-ne",
+      "name": {
+        "pt": "Ah para né",
+        "en": "Ah para né"
+      },
+      "sub": {
+        "pt": "Série · 7 cidades",
+        "en": "Series · 7 cities"
+      }
+    }
   },
   "ah-para-ne-asa-norte_9x16.mp4": {
     "name": {
@@ -181,7 +269,18 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 23.12
+    "posterAt": 23.12,
+    "group": {
+      "id": "ah-para-ne",
+      "name": {
+        "pt": "Ah para né",
+        "en": "Ah para né"
+      },
+      "sub": {
+        "pt": "Série · 7 cidades",
+        "en": "Series · 7 cities"
+      }
+    }
   },
   "ah-para-ne-balneario-camboriu_9x16.mp4": {
     "name": {
@@ -195,7 +294,18 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 1.31
+    "posterAt": 1.31,
+    "group": {
+      "id": "ah-para-ne",
+      "name": {
+        "pt": "Ah para né",
+        "en": "Ah para né"
+      },
+      "sub": {
+        "pt": "Série · 7 cidades",
+        "en": "Series · 7 cities"
+      }
+    }
   },
   "ah-para-ne-divinopolis_9x16.mp4": {
     "name": {
@@ -209,7 +319,18 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 7.94
+    "posterAt": 7.94,
+    "group": {
+      "id": "ah-para-ne",
+      "name": {
+        "pt": "Ah para né",
+        "en": "Ah para né"
+      },
+      "sub": {
+        "pt": "Série · 7 cidades",
+        "en": "Series · 7 cities"
+      }
+    }
   },
   "ah-para-ne-pelotas_9x16.mp4": {
     "name": {
@@ -223,7 +344,18 @@
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
     },
-    "posterAt": 6.41
+    "posterAt": 6.41,
+    "group": {
+      "id": "ah-para-ne",
+      "name": {
+        "pt": "Ah para né",
+        "en": "Ah para né"
+      },
+      "sub": {
+        "pt": "Série · 7 cidades",
+        "en": "Series · 7 cities"
+      }
+    }
   },
   "cienp-institucional_16x9.mp4": {
     "name": {
@@ -278,7 +410,18 @@
       "pt": "Anúncio da tese da Müller: a IA executa, a direção decide. Releitura de uma referência com objetos, identidade e voz próprios.",
       "en": "Ad for Müller's thesis: AI executes, direction decides. A reference reworked with our own objects, identity and voice."
     },
-    "posterAt": 33.78
+    "posterAt": 33.78,
+    "group": {
+      "id": "desk",
+      "name": {
+        "pt": "DESK",
+        "en": "DESK"
+      },
+      "sub": {
+        "pt": "Série autoral · 3 episódios",
+        "en": "Original series · 3 episodes"
+      }
+    }
   },
   "desk-motion-com-ia_9x16.mp4": {
     "name": {
@@ -296,7 +439,18 @@
       "pt": "Reels de lançamento do método DESK: por que motion feito por IA sem direção sai genérico, e o que muda quando existe identidade.",
       "en": "Launch Reels for the DESK method: why AI motion without direction comes out generic, and what changes when there is identity."
     },
-    "posterAt": 9.16
+    "posterAt": 9.16,
+    "group": {
+      "id": "desk",
+      "name": {
+        "pt": "DESK",
+        "en": "DESK"
+      },
+      "sub": {
+        "pt": "Série autoral · 3 episódios",
+        "en": "Original series · 3 episodes"
+      }
+    }
   },
   "desk-curvas-de-velocidade_9x16.mp4": {
     "name": {
@@ -314,7 +468,18 @@
       "pt": "Aula de easing em motion: linear, ease in, ease out e overshoot explicados com um carro, um gráfico e um caderno na mesa de corte.",
       "en": "An easing lesson in motion: linear, ease in, ease out and overshoot explained with a car, a graph and a notebook on the cutting mat."
     },
-    "posterAt": 6.95
+    "posterAt": 6.95,
+    "group": {
+      "id": "desk",
+      "name": {
+        "pt": "DESK",
+        "en": "DESK"
+      },
+      "sub": {
+        "pt": "Série autoral · 3 episódios",
+        "en": "Original series · 3 episodes"
+      }
+    }
   },
   "gloss-express-pelotas-a_9x16.mp4": {
     "name": {
@@ -332,7 +497,18 @@
       "pt": "Criadora local e a interface do app animada sobre ela: mostra os salões mais perto em Pelotas sem tirar o rosto da tela.",
       "en": "A local creator with the app interface animated over her: shows the nearest salons in Pelotas without taking the face off screen."
     },
-    "posterAt": 6.42
+    "posterAt": 6.42,
+    "group": {
+      "id": "pelotas",
+      "name": {
+        "pt": "Gloss em Pelotas",
+        "en": "Gloss in Pelotas"
+      },
+      "sub": {
+        "pt": "2 versões",
+        "en": "2 versions"
+      }
+    }
   },
   "gloss-express-pelotas-b_9x16.mp4": {
     "name": {
@@ -350,7 +526,18 @@
       "pt": "Segunda versão do mesmo anúncio, com outro gancho e ritmo, para testar no tráfego qual converte melhor.",
       "en": "Second cut of the same ad, with a different hook and pace, to test in paid traffic which one converts better."
     },
-    "posterAt": 0.65
+    "posterAt": 0.65,
+    "group": {
+      "id": "pelotas",
+      "name": {
+        "pt": "Gloss em Pelotas",
+        "en": "Gloss in Pelotas"
+      },
+      "sub": {
+        "pt": "2 versões",
+        "en": "2 versions"
+      }
+    }
   },
   "vendramini-bom-dia-desktop_16x9.mp4": {
     "name": {
@@ -368,7 +555,18 @@
       "pt": "Abertura do produto: o painel cumprimenta a médica pelo nome e entrega o dia da clínica em uma tela.",
       "en": "Product opening: the dashboard greets the doctor by name and hands over the clinic's day in one screen."
     },
-    "posterAt": 2.6
+    "posterAt": 2.6,
+    "group": {
+      "id": "vendramini",
+      "name": {
+        "pt": "Planilha inteligente",
+        "en": "Smart spreadsheet"
+      },
+      "sub": {
+        "pt": "Celular e desktop",
+        "en": "Mobile and desktop"
+      }
+    }
   },
   "vendramini-bom-dia-celular_9x16.mp4": {
     "name": {
@@ -386,7 +584,18 @@
       "pt": "A mesma abertura no celular: da saudação à agenda do dia, com os cards entrando na ordem em que a médica vai precisar deles.",
       "en": "The same opening on mobile: from the greeting to the day's schedule, cards arriving in the order the doctor will need them."
     },
-    "posterAt": 2.23
+    "posterAt": 2.23,
+    "group": {
+      "id": "vendramini",
+      "name": {
+        "pt": "Planilha inteligente",
+        "en": "Smart spreadsheet"
+      },
+      "sub": {
+        "pt": "Celular e desktop",
+        "en": "Mobile and desktop"
+      }
+    }
   },
   "aline-ecossistema-gloss_9x16.mp4": {
     "name": {
@@ -426,7 +635,7 @@
     "client": "Gloss Express",
     "year": "2026",
     "filter": "motion",
-    "posterAt": 27.83
+    "posterAt": 28.1
   },
   "depoimento-cliente-gloss_9x16.mp4": {
     "name": {
@@ -437,7 +646,18 @@
     "year": "2026",
     "filter": "motion",
     "posterAt": 2.57,
-    "posterBW": true
+    "posterBW": true,
+    "group": {
+      "id": "depoimento-aline",
+      "name": {
+        "pt": "Depoimento — Aline",
+        "en": "Testimonial — Aline"
+      },
+      "sub": {
+        "pt": "2 versões",
+        "en": "2 versions"
+      }
+    }
   },
   "bundle-whatsapp_9x16.mp4": {
     "name": {
