@@ -158,6 +158,11 @@ html.pal-b .hero-greeting{--hot:#ffc23d;--glow:rgba(255,170,30,.38);}
 .arc-thumb[data-orient="vertical"] iframe.arc-peek{width:max(100%,calc(100cqh * 9 / 16));height:max(100%,calc(100cqw * 16 / 9));}
 .arc-thumb{container-type:size;}
 .arc-thumb .arc-peek.on{opacity:1;}
+/* o vídeo do preview ocupa a capa inteira: o zoom do hover da galeria
+   (transform:scale) apagava o translate de centralizar e jogava o vídeo
+   para o canto. Ancorado em inset:0, ele aceita o mesmo zoom da capa. */
+.arc-thumb video.arc-peek{top:0;left:0;width:100%;height:100%;transform:scale(1.02);}
+.arc-tile:hover .arc-thumb video.arc-peek{transform:scale(1.07);}
 
 /* ── Fonte dos títulos (components/FontToggle.tsx) ────────────────────
    Vale para o título e o cliente dos cases da galeria (o hero fica na
