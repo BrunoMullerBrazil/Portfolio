@@ -221,8 +221,8 @@
         "en": "Ah para né"
       },
       "sub": {
-        "pt": "Série · 7 cidades",
-        "en": "Series · 7 cities"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -250,8 +250,8 @@
         "en": "Ah para né"
       },
       "sub": {
-        "pt": "Série · 7 cidades",
-        "en": "Series · 7 cities"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -279,8 +279,8 @@
         "en": "Ah para né"
       },
       "sub": {
-        "pt": "Série · 7 cidades",
-        "en": "Series · 7 cities"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -308,8 +308,8 @@
         "en": "Ah para né"
       },
       "sub": {
-        "pt": "Série · 7 cidades",
-        "en": "Series · 7 cities"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -337,8 +337,8 @@
         "en": "Ah para né"
       },
       "sub": {
-        "pt": "Série · 7 cidades",
-        "en": "Series · 7 cities"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -366,8 +366,8 @@
         "en": "Ah para né"
       },
       "sub": {
-        "pt": "Série · 7 cidades",
-        "en": "Series · 7 cities"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -395,8 +395,8 @@
         "en": "Ah para né"
       },
       "sub": {
-        "pt": "Série · 7 cidades",
-        "en": "Series · 7 cities"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -550,10 +550,10 @@
   },
   "gloss-express-pelotas-a_9x16.mp4": {
     "name": {
-      "pt": "Gloss Express em Pelotas — versão A",
-      "en": "Gloss Express in Pelotas — cut A"
+      "pt": "Ah para né — Pelotas, versão A",
+      "en": "Ah para né — Pelotas, version A"
     },
-    "client": "Gloss Express",
+    "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
     "filter": "brand-film",
     "tags": {
@@ -566,14 +566,14 @@
     },
     "posterAt": 6.42,
     "group": {
-      "id": "pelotas",
+      "id": "ah-para-ne",
       "name": {
-        "pt": "Gloss em Pelotas",
-        "en": "Gloss in Pelotas"
+        "pt": "Ah para né",
+        "en": "Ah para né"
       },
       "sub": {
-        "pt": "2 versões",
-        "en": "2 versions"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -583,10 +583,10 @@
   },
   "gloss-express-pelotas-b_9x16.mp4": {
     "name": {
-      "pt": "Gloss Express em Pelotas — versão B",
-      "en": "Gloss Express in Pelotas — cut B"
+      "pt": "Ah para né — Pelotas, versão B",
+      "en": "Ah para né — Pelotas, version B"
     },
-    "client": "Gloss Express",
+    "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
     "filter": "brand-film",
     "tags": {
@@ -599,14 +599,14 @@
     },
     "posterAt": 0.65,
     "group": {
-      "id": "pelotas",
+      "id": "ah-para-ne",
       "name": {
-        "pt": "Gloss em Pelotas",
-        "en": "Gloss in Pelotas"
+        "pt": "Ah para né",
+        "en": "Ah para né"
       },
       "sub": {
-        "pt": "2 versões",
-        "en": "2 versions"
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
       }
     },
     "posterLoop": [
@@ -808,5 +808,1293 @@
       1.68,
       3.42
     ]
+  },
+  "ad-escova-simples_4x5.mp4": {
+    "name": {
+      "pt": "Ad Escova — edição simples",
+      "en": "Blowout ad — simple edit"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "ad-escova",
+      "name": {
+        "pt": "Ad Escova — 3 edições",
+        "en": "Blowout ad — 3 edits"
+      },
+      "sub": {
+        "pt": "Mesmo anúncio · 3 linguagens",
+        "en": "Same ad · 3 languages"
+      }
+    }
+  },
+  "ad-escova-dinamica_4x5.mp4": {
+    "name": {
+      "pt": "Ad Escova — edição dinâmica",
+      "en": "Blowout ad — dynamic edit"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "ad-escova",
+      "name": {
+        "pt": "Ad Escova — 3 edições",
+        "en": "Blowout ad — 3 edits"
+      },
+      "sub": {
+        "pt": "Mesmo anúncio · 3 linguagens",
+        "en": "Same ad · 3 languages"
+      }
+    }
+  },
+  "ad-escova-flash_4x5.mp4": {
+    "name": {
+      "pt": "Ad Escova — edição flash",
+      "en": "Blowout ad — flash edit"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "ad-escova",
+      "name": {
+        "pt": "Ad Escova — 3 edições",
+        "en": "Blowout ad — 3 edits"
+      },
+      "sub": {
+        "pt": "Mesmo anúncio · 3 linguagens",
+        "en": "Same ad · 3 languages"
+      }
+    }
+  },
+  "transformacao-no-salao_9x16.mp4": {
+    "name": {
+      "pt": "Transformação no salão",
+      "en": "Salon transformation"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "brand-film"
+  },
+  "bisnaga-3d-na-mao_9x16.mp4": {
+    "name": {
+      "pt": "Bisnaga 3D na mão",
+      "en": "3D tube in hand"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "depoimento-topo_9x16.mp4": {
+    "name": {
+      "pt": "Depoimento — coloração",
+      "en": "Testimonial — hair color"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "institucional"
+  },
+  "gloss-week-intro-16-bits_9x16.mp4": {
+    "name": {
+      "pt": "Gloss Week — abertura 16 bits",
+      "en": "Gloss Week — 16-bit opener"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "gloss-week",
+      "name": {
+        "pt": "Gloss Week",
+        "en": "Gloss Week"
+      },
+      "sub": {
+        "pt": "Campanha · motion e posts",
+        "en": "Campaign · motion and posts"
+      }
+    }
+  },
+  "gloss-week-pronta-pra-lotar_9x16.mp4": {
+    "name": {
+      "pt": "Gloss Week — Pronta pra lotar?",
+      "en": "Gloss Week — Ready to fill up?"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "gloss-week",
+      "name": {
+        "pt": "Gloss Week",
+        "en": "Gloss Week"
+      },
+      "sub": {
+        "pt": "Campanha · motion e posts",
+        "en": "Campaign · motion and posts"
+      }
+    }
+  },
+  "gloss-week-agosto-parado_9x16.mp4": {
+    "name": {
+      "pt": "Gloss Week — Agosto parado?",
+      "en": "Gloss Week — Slow August?"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "gloss-week",
+      "name": {
+        "pt": "Gloss Week",
+        "en": "Gloss Week"
+      },
+      "sub": {
+        "pt": "Campanha · motion e posts",
+        "en": "Campaign · motion and posts"
+      }
+    }
+  },
+  "gloss-week-200-artes_9x16.mp4": {
+    "name": {
+      "pt": "Gloss Week — 200 artes",
+      "en": "Gloss Week — 200 designs"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "gloss-week",
+      "name": {
+        "pt": "Gloss Week",
+        "en": "Gloss Week"
+      },
+      "sub": {
+        "pt": "Campanha · motion e posts",
+        "en": "Campaign · motion and posts"
+      }
+    }
+  },
+  "sistema-salao-lucrativo_16x9.mp4": {
+    "name": {
+      "pt": "Sistema Salão Lucrativo — título",
+      "en": "Profitable Salon System — title"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "explicando-a-gloss_9x16.mp4": {
+    "name": {
+      "pt": "Explicando a Gloss",
+      "en": "Explaining Gloss"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "institucional"
+  },
+  "aula-educacional-motion_16x9.mp4": {
+    "name": {
+      "pt": "Aula com motion — Educacional",
+      "en": "Lesson with motion — Educational"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion"
+  },
+  "consul-bc_9x16.mp4": {
+    "name": {
+      "pt": "Consul B&C",
+      "en": "Consul B&C"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "institucional"
+  },
+  "chamada-live-alfaparf_9x16.mp4": {
+    "name": {
+      "pt": "Chamada para live — Alfaparf",
+      "en": "Live call — Alfaparf"
+    },
+    "client": "Alfaparf · Gloss Express",
+    "year": "2026",
+    "filter": "institucional"
+  },
+  "corte-alfaparf-camila_9x16.mp4": {
+    "name": {
+      "pt": "Corte — Camila, Alfaparf",
+      "en": "Clip — Camila, Alfaparf"
+    },
+    "client": "Alfaparf · Gloss Express",
+    "year": "2026",
+    "filter": "institucional",
+    "group": {
+      "id": "cortes-podcast",
+      "name": {
+        "pt": "Cortes de podcast",
+        "en": "Podcast clips"
+      },
+      "sub": {
+        "pt": "Alfaparf e Sapiens · 5 cortes",
+        "en": "Alfaparf and Sapiens · 5 clips"
+      }
+    }
+  },
+  "corte-alfaparf-camila-2_9x16.mp4": {
+    "name": {
+      "pt": "Corte — Camila, parte 2",
+      "en": "Clip — Camila, part 2"
+    },
+    "client": "Alfaparf · Gloss Express",
+    "year": "2026",
+    "filter": "institucional",
+    "group": {
+      "id": "cortes-podcast",
+      "name": {
+        "pt": "Cortes de podcast",
+        "en": "Podcast clips"
+      },
+      "sub": {
+        "pt": "Alfaparf e Sapiens · 5 cortes",
+        "en": "Alfaparf and Sapiens · 5 clips"
+      }
+    }
+  },
+  "corte-alfaparf-josue_9x16.mp4": {
+    "name": {
+      "pt": "Corte — Josué, Alfaparf",
+      "en": "Clip — Josué, Alfaparf"
+    },
+    "client": "Alfaparf · Gloss Express",
+    "year": "2026",
+    "filter": "institucional",
+    "group": {
+      "id": "cortes-podcast",
+      "name": {
+        "pt": "Cortes de podcast",
+        "en": "Podcast clips"
+      },
+      "sub": {
+        "pt": "Alfaparf e Sapiens · 5 cortes",
+        "en": "Alfaparf and Sapiens · 5 clips"
+      }
+    }
+  },
+  "corte-alfaparf-rafael_9x16.mp4": {
+    "name": {
+      "pt": "Corte — Rafael, Alfaparf",
+      "en": "Clip — Rafael, Alfaparf"
+    },
+    "client": "Alfaparf · Gloss Express",
+    "year": "2026",
+    "filter": "institucional",
+    "group": {
+      "id": "cortes-podcast",
+      "name": {
+        "pt": "Cortes de podcast",
+        "en": "Podcast clips"
+      },
+      "sub": {
+        "pt": "Alfaparf e Sapiens · 5 cortes",
+        "en": "Alfaparf and Sapiens · 5 clips"
+      }
+    }
+  },
+  "corte-podcast-sapiens_9x16.mp4": {
+    "name": {
+      "pt": "Corte — podcast Sapiens",
+      "en": "Clip — Sapiens podcast"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "institucional",
+    "group": {
+      "id": "cortes-podcast",
+      "name": {
+        "pt": "Cortes de podcast",
+        "en": "Podcast clips"
+      },
+      "sub": {
+        "pt": "Alfaparf e Sapiens · 5 cortes",
+        "en": "Alfaparf and Sapiens · 5 clips"
+      }
+    }
+  },
+  "app-mapa-de-saloes-3d_16x9.mp4": {
+    "name": {
+      "pt": "App em 3D — tela inicial",
+      "en": "3D app — home screen"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "app-mapa",
+      "name": {
+        "pt": "App Mapa de Salões",
+        "en": "Mapa de Salões app"
+      },
+      "sub": {
+        "pt": "Mockups 3D animados",
+        "en": "Animated 3D mockups"
+      }
+    }
+  },
+  "app-mapa-de-saloes-scroll_16x9.mp4": {
+    "name": {
+      "pt": "App em 3D — navegação",
+      "en": "3D app — scroll"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "app-mapa",
+      "name": {
+        "pt": "App Mapa de Salões",
+        "en": "Mapa de Salões app"
+      },
+      "sub": {
+        "pt": "Mockups 3D animados",
+        "en": "Animated 3D mockups"
+      }
+    }
+  },
+  "perfil-instagram-3d_16x9.mp4": {
+    "name": {
+      "pt": "Perfil no celular 3D",
+      "en": "Profile on 3D phone"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "app-mapa",
+      "name": {
+        "pt": "App Mapa de Salões",
+        "en": "Mapa de Salões app"
+      },
+      "sub": {
+        "pt": "Mockups 3D animados",
+        "en": "Animated 3D mockups"
+      }
+    }
+  },
+  "experiencia-italia-poster_16x9.mp4": {
+    "name": {
+      "pt": "Experiência Itália — pôster animado",
+      "en": "Experiência Itália — animated poster"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "experiencia-italia",
+      "name": {
+        "pt": "Experiência Itália",
+        "en": "Experiência Itália"
+      },
+      "sub": {
+        "pt": "Pôster animado e processo",
+        "en": "Animated poster and process"
+      }
+    }
+  },
+  "experiencia-italia-processo-1_16x9.mp4": {
+    "name": {
+      "pt": "Experiência Itália — processo 1",
+      "en": "Experiência Itália — process 1"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "experiencia-italia",
+      "name": {
+        "pt": "Experiência Itália",
+        "en": "Experiência Itália"
+      },
+      "sub": {
+        "pt": "Pôster animado e processo",
+        "en": "Animated poster and process"
+      }
+    }
+  },
+  "experiencia-italia-processo-2_16x9.mp4": {
+    "name": {
+      "pt": "Experiência Itália — processo 2",
+      "en": "Experiência Itália — process 2"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "experiencia-italia",
+      "name": {
+        "pt": "Experiência Itália",
+        "en": "Experiência Itália"
+      },
+      "sub": {
+        "pt": "Pôster animado e processo",
+        "en": "Animated poster and process"
+      }
+    }
+  },
+  "selo-nome-aline_16x9.mp4": {
+    "name": {
+      "pt": "Selo de nome — Gloss TV",
+      "en": "Name lower third — Gloss TV"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "selos",
+      "name": {
+        "pt": "Selos animados",
+        "en": "Animated lower thirds"
+      },
+      "sub": {
+        "pt": "Kit de GCs · 3",
+        "en": "Lower-third kit · 3"
+      }
+    }
+  },
+  "selo-instagram_16x9.mp4": {
+    "name": {
+      "pt": "Selo Instagram",
+      "en": "Instagram lower third"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "selos",
+      "name": {
+        "pt": "Selos animados",
+        "en": "Animated lower thirds"
+      },
+      "sub": {
+        "pt": "Kit de GCs · 3",
+        "en": "Lower-third kit · 3"
+      }
+    }
+  },
+  "selo-whatsapp_16x9.mp4": {
+    "name": {
+      "pt": "Selo WhatsApp",
+      "en": "WhatsApp lower third"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "selos",
+      "name": {
+        "pt": "Selos animados",
+        "en": "Animated lower thirds"
+      },
+      "sub": {
+        "pt": "Kit de GCs · 3",
+        "en": "Lower-third kit · 3"
+      }
+    }
+  },
+  "ah-para-ne-bastidor_9x16.mp4": {
+    "name": {
+      "pt": "Ah para né — bastidor",
+      "en": "Ah para né — behind the scenes"
+    },
+    "client": "Mapa de Salões · Gloss Express",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "ah-para-ne",
+      "name": {
+        "pt": "Ah para né",
+        "en": "Ah para né"
+      },
+      "sub": {
+        "pt": "Série · Mapa de Salões",
+        "en": "Series · Mapa de Salões"
+      }
+    }
+  },
+  "odisseia-capa-animada_4x5.mp4": {
+    "name": {
+      "pt": "Odisseia — capa animada",
+      "en": "Odyssey — animated cover"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "posts-ia",
+      "name": {
+        "pt": "Posts com IA",
+        "en": "AI posts"
+      },
+      "sub": {
+        "pt": "Ideias editoriais",
+        "en": "Editorial ideas"
+      }
+    }
+  },
+  "artes/eu-amo-salao-caixa.webp": {
+    "name": {
+      "pt": "Kit — caixa presente",
+      "en": "Kit — gift box"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-caixa-2.webp": {
+    "name": {
+      "pt": "Kit — caixa aberta",
+      "en": "Kit — open box"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-backdrop.webp": {
+    "name": {
+      "pt": "Backdrop do evento",
+      "en": "Event backdrop"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-caneca.webp": {
+    "name": {
+      "pt": "Caneca",
+      "en": "Mug"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-01.webp": {
+    "name": {
+      "pt": "Crachá 01",
+      "en": "Badge 01"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-01-b.webp": {
+    "name": {
+      "pt": "Crachá 01 — variação",
+      "en": "Badge 01 — variant"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-02.webp": {
+    "name": {
+      "pt": "Crachá 02",
+      "en": "Badge 02"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-02-b.webp": {
+    "name": {
+      "pt": "Crachá 02 — variação",
+      "en": "Badge 02 — variant"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-03.webp": {
+    "name": {
+      "pt": "Crachá 03",
+      "en": "Badge 03"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-03-b.webp": {
+    "name": {
+      "pt": "Crachá 03 — variação",
+      "en": "Badge 03 — variant"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-04.webp": {
+    "name": {
+      "pt": "Crachá 04",
+      "en": "Badge 04"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-04-b.webp": {
+    "name": {
+      "pt": "Crachá 04 — variação",
+      "en": "Badge 04 — variant"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-05.webp": {
+    "name": {
+      "pt": "Crachá 05",
+      "en": "Badge 05"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/eu-amo-salao-cracha-05-b.webp": {
+    "name": {
+      "pt": "Crachá 05 — variação",
+      "en": "Badge 05 — variant"
+    },
+    "client": "Eu Amo Salão · Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "eu-amo-salao",
+      "name": {
+        "pt": "Eu Amo Salão",
+        "en": "Eu Amo Salão"
+      },
+      "sub": {
+        "pt": "Ativação · kit e crachás",
+        "en": "Activation · kit and badges"
+      }
+    },
+    "ratio": 1.4995
+  },
+  "artes/post-gloss-week-rodeio.webp": {
+    "name": {
+      "pt": "Gloss Week — Não precisa ser um rodeio",
+      "en": "Gloss Week — No rodeo needed"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "gloss-week",
+      "name": {
+        "pt": "Gloss Week",
+        "en": "Gloss Week"
+      },
+      "sub": {
+        "pt": "Campanha · motion e posts",
+        "en": "Campaign · motion and posts"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/post-gloss-week-estoque-congelado.webp": {
+    "name": {
+      "pt": "Gloss Week — Estoque congelado?",
+      "en": "Gloss Week — Frozen stock?"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "gloss-week",
+      "name": {
+        "pt": "Gloss Week",
+        "en": "Gloss Week"
+      },
+      "sub": {
+        "pt": "Campanha · motion e posts",
+        "en": "Campaign · motion and posts"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/post-gloss-week-the-gloss-news.webp": {
+    "name": {
+      "pt": "Gloss Week — The Gloss News",
+      "en": "Gloss Week — The Gloss News"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "gloss-week",
+      "name": {
+        "pt": "Gloss Week",
+        "en": "Gloss Week"
+      },
+      "sub": {
+        "pt": "Campanha · motion e posts",
+        "en": "Campaign · motion and posts"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/post-gloss-week-quase-la.webp": {
+    "name": {
+      "pt": "Gloss Week — Estamos quase lá",
+      "en": "Gloss Week — Almost there"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "gloss-week",
+      "name": {
+        "pt": "Gloss Week",
+        "en": "Gloss Week"
+      },
+      "sub": {
+        "pt": "Campanha · motion e posts",
+        "en": "Campaign · motion and posts"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/post-namorados-brilho.webp": {
+    "name": {
+      "pt": "Todo amor merece um brilho",
+      "en": "Every love deserves a shine"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/post-namorados-brilho-b.webp": {
+    "name": {
+      "pt": "Todo amor merece um brilho — feed",
+      "en": "Every love deserves a shine — feed"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.5625
+  },
+  "artes/post-namorados-loiro.webp": {
+    "name": {
+      "pt": "Um loiro ainda mais apaixonante",
+      "en": "An even more lovable blonde"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/post-namorados-loiro-b.webp": {
+    "name": {
+      "pt": "Um loiro ainda mais apaixonante — feed",
+      "en": "An even more lovable blonde — feed"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.5625
+  },
+  "artes/post-namorados-primeira-vista.webp": {
+    "name": {
+      "pt": "Amor à primeira vista",
+      "en": "Love at first sight"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/post-namorados-primeira-vista-b.webp": {
+    "name": {
+      "pt": "Amor à primeira vista — sem legenda",
+      "en": "Love at first sight — no caption"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/story-namorados-primeira-vista.webp": {
+    "name": {
+      "pt": "Story — amor à primeira vista",
+      "en": "Story — love at first sight"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.5625
+  },
+  "artes/story-namorados-visual.webp": {
+    "name": {
+      "pt": "Story — apaixone-se pelo seu visual",
+      "en": "Story — fall for your look"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.5625
+  },
+  "artes/post-fio-branco-aos-30.webp": {
+    "name": {
+      "pt": "Fio branco aos 30",
+      "en": "Gray hair at 30"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "posts-ia",
+      "name": {
+        "pt": "Posts com IA",
+        "en": "AI posts"
+      },
+      "sub": {
+        "pt": "Ideias editoriais",
+        "en": "Editorial ideas"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/post-birkin-bangs.webp": {
+    "name": {
+      "pt": "Birkin bangs",
+      "en": "Birkin bangs"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "posts-ia",
+      "name": {
+        "pt": "Posts com IA",
+        "en": "AI posts"
+      },
+      "sub": {
+        "pt": "Ideias editoriais",
+        "en": "Editorial ideas"
+      }
+    },
+    "ratio": 0.8
+  },
+  "artes/alfaparf-still-01.webp": {
+    "name": {
+      "pt": "Still de produto 01",
+      "en": "Product still 01"
+    },
+    "client": "Alfaparf",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "alfaparf-stills",
+      "name": {
+        "pt": "Alfaparf — still de produto",
+        "en": "Alfaparf — product stills"
+      },
+      "sub": {
+        "pt": "Fotografia · 7 imagens",
+        "en": "Photography · 7 images"
+      }
+    },
+    "ratio": 0.6669
+  },
+  "artes/alfaparf-still-02.webp": {
+    "name": {
+      "pt": "Still de produto 02",
+      "en": "Product still 02"
+    },
+    "client": "Alfaparf",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "alfaparf-stills",
+      "name": {
+        "pt": "Alfaparf — still de produto",
+        "en": "Alfaparf — product stills"
+      },
+      "sub": {
+        "pt": "Fotografia · 7 imagens",
+        "en": "Photography · 7 images"
+      }
+    },
+    "ratio": 0.6669
+  },
+  "artes/alfaparf-still-03.webp": {
+    "name": {
+      "pt": "Still de produto 03",
+      "en": "Product still 03"
+    },
+    "client": "Alfaparf",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "alfaparf-stills",
+      "name": {
+        "pt": "Alfaparf — still de produto",
+        "en": "Alfaparf — product stills"
+      },
+      "sub": {
+        "pt": "Fotografia · 7 imagens",
+        "en": "Photography · 7 images"
+      }
+    },
+    "ratio": 0.6669
+  },
+  "artes/alfaparf-still-04.webp": {
+    "name": {
+      "pt": "Still de produto 04",
+      "en": "Product still 04"
+    },
+    "client": "Alfaparf",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "alfaparf-stills",
+      "name": {
+        "pt": "Alfaparf — still de produto",
+        "en": "Alfaparf — product stills"
+      },
+      "sub": {
+        "pt": "Fotografia · 7 imagens",
+        "en": "Photography · 7 images"
+      }
+    },
+    "ratio": 0.6669
+  },
+  "artes/alfaparf-still-05.webp": {
+    "name": {
+      "pt": "Still de produto 05",
+      "en": "Product still 05"
+    },
+    "client": "Alfaparf",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "alfaparf-stills",
+      "name": {
+        "pt": "Alfaparf — still de produto",
+        "en": "Alfaparf — product stills"
+      },
+      "sub": {
+        "pt": "Fotografia · 7 imagens",
+        "en": "Photography · 7 images"
+      }
+    },
+    "ratio": 0.6669
+  },
+  "artes/alfaparf-still-06.webp": {
+    "name": {
+      "pt": "Still de produto 06",
+      "en": "Product still 06"
+    },
+    "client": "Alfaparf",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "alfaparf-stills",
+      "name": {
+        "pt": "Alfaparf — still de produto",
+        "en": "Alfaparf — product stills"
+      },
+      "sub": {
+        "pt": "Fotografia · 7 imagens",
+        "en": "Photography · 7 images"
+      }
+    },
+    "ratio": 0.6669
+  },
+  "artes/alfaparf-still-07.webp": {
+    "name": {
+      "pt": "Still de produto 07",
+      "en": "Product still 07"
+    },
+    "client": "Alfaparf",
+    "year": "2026",
+    "filter": "bts",
+    "group": {
+      "id": "alfaparf-stills",
+      "name": {
+        "pt": "Alfaparf — still de produto",
+        "en": "Alfaparf — product stills"
+      },
+      "sub": {
+        "pt": "Fotografia · 7 imagens",
+        "en": "Photography · 7 images"
+      }
+    },
+    "ratio": 0.6669
+  },
+  "artes/post-namorados-bate-a-porta.webp": {
+    "name": {
+      "pt": "Dia dos Namorados bate à porta",
+      "en": "Valentine's knocks at the door"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "group": {
+      "id": "namorados",
+      "name": {
+        "pt": "Dia dos Namorados",
+        "en": "Valentine's Day"
+      },
+      "sub": {
+        "pt": "Posts e stories com IA",
+        "en": "AI posts and stories"
+      }
+    },
+    "ratio": 0.7994
   }
 }
