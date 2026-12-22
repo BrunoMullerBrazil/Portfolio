@@ -140,6 +140,9 @@ export default function WorkStack() {
     let timer = 0;
     let busy = false;
     let quietUntil = 0; // engole a inércia até aqui
+    let slideDir = 0; // sentido da última troca (1 desce, -1 sobe)
+    let fromIdx = 0;
+    let toIdx = 0;
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const points = () => {
       const cards = cardRefs.current.filter(Boolean) as HTMLElement[];
@@ -175,13 +178,30 @@ export default function WorkStack() {
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       const now = performance.now();
+      const sign = e.deltaY > 0 ? 1 : -1;
       if (busy || now < quietUntil) {
-        // ainda trocando, ou é a cauda do mesmo gesto: engole e espera
-        // o gesto acabar (260ms sem roda)
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        quietUntil = now + 260;
-        return;
+        if (sign === slideDir) {
+          // cauda do mesmo gesto (inércia): engole e espera o gesto acabar
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          quietUntil = now + 260;
+          return;
+        }
+        // sentido contrário é um gesto novo: nunca é engolido
+        quietUntil = 0;
+        if (busy) {
+          // no meio da troca: volta para o case de onde saiu
+          const pt0 = points();
+          if (pt0) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            slideDir = sign;
+            [fromIdx, toIdx] = [toIdx, fromIdx];
+            quietUntil = now + 260;
+            go(pt0.s0 + toIdx * pt0.step, 0.8);
+          }
+          return;
+        }
       }
       const pt = points();
       if (!pt || Math.abs(e.deltaY) < 2) return;
@@ -190,11 +210,14 @@ export default function WorkStack() {
       const pos = (y - s0) / step;
       const idx = Math.round(pos);
       // só quando está assentado num case
-      if (idx < 0 || idx > n - 1 || Math.abs(pos - idx) > 0.02) return;
-      const to = idx + (e.deltaY > 0 ? 1 : -1);
+      if (idx < 0 || idx > n - 1 || Math.abs(pos - idx) > 0.12) return;
+      const to = idx + sign;
       if (to < 0 || to > n - 1) return; // pontas: sai do mostruário livre
       e.preventDefault();
       e.stopImmediatePropagation();
+      slideDir = sign;
+      fromIdx = idx;
+      toIdx = to;
       quietUntil = now + 260;
       go(s0 + to * step, 1.05);
     };
