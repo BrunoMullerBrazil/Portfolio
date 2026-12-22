@@ -123,10 +123,13 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   // thumbnails, when the archive opens (and for videos added in the editor)
   const idsKey = ALL.map((p) => p.vimeoId + (p.vimeoHash || "")).join(",");
   useEffect(() => {
-    if (!open) return;
+    // /teste: o botão mostra a galeria rolando no hover, então as capas
+    // vêm logo (com folga para não competir com o carregamento da página)
+    if (!open && !hoverPreview) return;
     let alive = true;
     ALL.forEach(async (p) => {
       if (p.src) return; // vídeo da pasta: a capa é um quadro dele
+      if (!open) await new Promise((r) => setTimeout(r, 1800));
       const info = await vimeoInfo(p);
       if (alive && info?.thumb) setThumbs((s) => (s[p.vimeoId] ? s : { ...s, [p.vimeoId]: info.thumb! }));
     });
@@ -299,10 +302,36 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
     return () => window.removeEventListener("keydown", onKey);
   }, [open, playing, stopPlaying, doClose]);
 
+  // capas para a grade que rola dentro do botão (duas faixas, sentidos opostos)
+  const covers = ALL.map((p) => (p.src ? (p.poster ? withBasePath(p.poster) : null) : thumbs[p.vimeoId] || null)).filter(
+    (x): x is string => !!x
+  );
+  const fill = covers.length ? Array.from({ length: Math.max(covers.length, 10) }, (_, i) => covers[i % covers.length]) : [];
+  const rollA = fill.filter((_, i) => i % 2 === 0);
+  const rollB = fill.filter((_, i) => i % 2 === 1);
+
   return (
     <>
       <div className="arc-open-wrap">
-        <button ref={btnRef} type="button" className="arc-open" onClick={doOpen} data-cursor="click">
+        <button
+          ref={btnRef}
+          type="button"
+          className={hoverPreview && rollA.length ? "arc-open has-roll" : "arc-open"}
+          onClick={doOpen}
+          data-cursor="click"
+        >
+          {hoverPreview && rollA.length > 0 && (
+            <span className="arc-roll" aria-hidden="true">
+              {[rollA, rollB].map((row, k) => (
+                <span key={k} className={k ? "arc-roll-row r2" : "arc-roll-row"}>
+                  {[...row, ...row].map((src, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={i} src={src} alt="" loading="lazy" decoding="async" />
+                  ))}
+                </span>
+              ))}
+            </span>
+          )}
           <span>{editing ? "Editar galeria" : t(L.open, lang)}</span>
           <span className="arc-count">{pad(ALL.length)}</span>
           <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
