@@ -146,6 +146,11 @@ arts.forEach((key) => {
     ...(m.group && m.group.id ? { group: { id: m.group.id, name: tr(m.group.name), sub: tr(m.group.sub) } } : {}),
   });
 });
+// "hidden": true no trabalhos.json tira a peça da galeria sem apagar o arquivo
+for (let i = works.length - 1; i >= 0; i--) {
+  const k = works[i].src.replace("/trabalhos/", "");
+  if (meta[k] && meta[k].hidden) works.splice(i, 1);
+}
 // ordem final: a do trabalhos.json (vídeos e artes juntos)
 works.sort((a, b) => {
   const ka = a.src.replace("/trabalhos/", ""), kb = b.src.replace("/trabalhos/", "");
