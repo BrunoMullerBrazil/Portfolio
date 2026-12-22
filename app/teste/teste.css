@@ -341,3 +341,26 @@ html:has(.pal-toggle) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-dec
   html:has(.pal-toggle) .arc-grid::before{min-height:0;}
   html:has(.pal-toggle) .arc-cell:nth-child(12n+6){grid-column:span 2;}
 }
+
+/* ── Entrada da cor: em vez de trocar de uma vez, o preview colorido abre em
+   máscara circular a partir do ponto onde o cursor entrou (--mx/--my, setados
+   no WorksArchive), e a capa em P&B esquenta devagar por baixo. ── */
+html:has(.pal-toggle) .arc-thumb .arc-peek{
+  opacity:1;filter:none;
+  clip-path:circle(0% at var(--mx,50%) var(--my,50%));
+  transition:clip-path 1.15s cubic-bezier(.16,1,.3,1);
+}
+html:has(.pal-toggle) .arc-thumb .arc-peek.on{clip-path:circle(145% at var(--mx,50%) var(--my,50%));}
+html:has(.pal-toggle) .arc-thumb img,html:has(.pal-toggle) .arc-thumb video{
+  transition:transform 1s var(--ease),filter 1.2s cubic-bezier(.16,1,.3,1);
+}
+/* fio âmbar que acompanha a abertura da máscara */
+html:has(.pal-toggle) .arc-thumb::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),transparent 0,transparent 38%,rgba(255,194,61,.22) 44%,transparent 52%);
+  opacity:0;transform:scale(.6);transition:opacity .5s ease,transform 1.15s cubic-bezier(.16,1,.3,1);
+}
+html:has(.pal-toggle) .arc-tile:hover .arc-thumb::before{opacity:1;transform:scale(1.6);}
+@media (prefers-reduced-motion:reduce){
+  html:has(.pal-toggle) .arc-thumb .arc-peek{transition:none;}
+}
