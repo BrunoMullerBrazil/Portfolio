@@ -193,19 +193,19 @@ html.pal-b body{background-attachment:scroll;}
 footer.credits{border-top:0 !important;background:var(--endgrid) !important;background-attachment:fixed !important;}
 .loop-bridge{
   background:
-    linear-gradient(180deg,var(--pg) 0%,transparent 45%),
     var(--endgrid),
     radial-gradient(42% 32% at 72% 16%,rgba(190,205,150,.06),transparent 70%),
     radial-gradient(135% 108% at 26% 8%,#2b331e 0%,#1e2416 32%,#151a0f 62%,#0c0c0b 100%) !important;
-  background-attachment:scroll,fixed,scroll,scroll !important;
+  background-attachment:fixed,scroll,scroll !important;
 }
+/* a ponte some para o fundo da página no alto, sem linha de corte */
+.loop-bridge{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 38%);mask-image:linear-gradient(180deg,transparent 0,#000 38%);}
 html.pal-b .loop-bridge{
   background:
-    linear-gradient(180deg,var(--pg) 0%,transparent 45%),
     var(--endgrid),
     radial-gradient(42% 32% at 72% 16%,rgba(150,205,190,.06),transparent 70%),
     radial-gradient(135% 108% at 26% 8%,rgb(22,52,46) 0%,rgb(16,38,34) 32%,rgb(12,26,23) 62%,rgb(7,10,9) 100%) !important;
-  background-attachment:scroll,fixed,scroll,scroll !important;
+  background-attachment:fixed,scroll,scroll !important;
 }
 
 /* ── "Ver todos os trabalhos": no hover o botão vira uma janela larga
