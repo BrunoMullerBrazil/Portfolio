@@ -28,3 +28,6 @@ export const leagueGothic = League_Gothic({
 });
 
 export const testFontVars = [archivo, bigShoulders, antonio, leagueGothic].map((f) => f.variable).join(" ");
+
+// produção: só a League Gothic (a escolhida)
+export const prodFontVars = leagueGothic.variable;
