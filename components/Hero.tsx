@@ -262,23 +262,22 @@ export default function Hero() {
       }
     }
 
+    // celular: o card começa no terço de baixo, abaixo do texto, e sobe
+    // para o centro enquanto cresce para a tela cheia
+    function mobileTop(cH: number, e: number) {
+      const vh = window.innerHeight;
+      const center = (vh - cH) / 2;
+      const low = Math.min(vh * 0.48, vh - cH - 96);
+      return low + (center - low) * e;
+    }
     function setM(w: number, h: number, r: number, top: number) {
       const vw = window.innerWidth;
       const isMobile = vw <= 768;
       let leftVal: string, txVal: string;
       if (isMobile) {
-        const { W0 } = baseMediaSize(vw, window.innerHeight);
-        const expansion = Math.max(0, Math.min((w - W0) / (vw - W0), 1));
-        const rightGap = 12 * (1 - expansion);
-        // Interpolate from right-anchored (small card, expansion 0) to
-        // truly horizontally centered (expansion 1) — the old formula
-        // (vw - rightGap - w + w*0.5*expansion) only converged to vw/2
-        // at full width instead of 0, leaving the card stuck off-screen
-        // to the right once it grew to fill the viewport.
-        const rightAnchoredLeft = vw - rightGap - w;
-        const centeredLeft = (vw - w) / 2;
-        const centerX = rightAnchoredLeft + (centeredLeft - rightAnchoredLeft) * expansion;
-        leftVal = Math.max(0, centerX) + "px";
+        // celular: o card fica centrado, abaixo do texto (antes ficava
+        // ancorado à direita, por cima do fim das linhas do título)
+        leftVal = Math.max(0, (vw - w) / 2).toFixed(1) + "px";
         txVal = "none";
       } else if (cardCx !== null) {
         const { W0 } = baseMediaSize(vw, window.innerHeight);
@@ -353,7 +352,7 @@ export default function Hero() {
       const { W0: W, H0: H } = baseMediaSize(vw, vh);
       syncVideoSrc();
       layoutDesktop();
-      setM(W, H, 20, (vh - H) / 2);
+      setM(W, H, 20, vw <= 768 ? mobileTop(H, 0) : (vh - H) / 2);
       // Visibility before the loader hands over is gated in CSS
       // (body:not(.media-ready)). Setting opacity inline here used to hide
       // the video again on every window resize after load.
@@ -377,7 +376,7 @@ export default function Hero() {
         cR = 20 * (1 - e1);
       const t2 = Math.max(0, Math.min((sy - vh * expandVh) / vh, 1)),
         e2 = eic(t2);
-      setM(cW, cH, cR, (vh - cH) / 2 - e2 * (vh + cH / 2));
+      setM(cW, cH, cR, (vw <= 768 ? mobileTop(cH, e1) : (vh - cH) / 2) - e2 * (vh + cH / 2));
       const uiF = Math.max(0, 1 - (t1 - 0.15) / 0.3);
       const uiS = uiF.toFixed(3);
       put(ht!, "ht", "opacity", uiS);
