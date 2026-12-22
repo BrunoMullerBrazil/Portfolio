@@ -129,8 +129,10 @@ export default function WorkStack() {
         finished = true;
         busy = false;
         last = window.scrollY;
-        // a inércia que ainda vier do mesmo gesto não dispara outra troca
-        quietUntil = Math.max(quietUntil, performance.now() + 260);
+        // a inércia que ainda vier do mesmo gesto não dispara outra troca,
+        // mas só por uma janela curta e fixa: quem continua rolando para o
+        // mesmo lado (por exemplo, para sair do mostruário) não fica preso
+        quietUntil = performance.now() + 420;
       };
       const lenis = window._lenis;
       if (lenis) {
@@ -148,10 +150,9 @@ export default function WorkStack() {
       const sign = e.deltaY > 0 ? 1 : -1;
       if (busy || now < quietUntil) {
         if (sign === slideDir) {
-          // cauda do mesmo gesto (inércia): engole e espera o gesto acabar
+          // cauda do mesmo gesto (inércia): engole, sem estender a janela
           e.preventDefault();
           e.stopImmediatePropagation();
-          quietUntil = now + 260;
           return;
         }
         // sentido contrário é um gesto novo: nunca é engolido
@@ -164,7 +165,6 @@ export default function WorkStack() {
             e.stopImmediatePropagation();
             slideDir = sign;
             [fromIdx, toIdx] = [toIdx, fromIdx];
-            quietUntil = now + 260;
             go(pt0.s0 + toIdx * pt0.step, 0.8);
           }
           return;
@@ -185,7 +185,6 @@ export default function WorkStack() {
       slideDir = sign;
       fromIdx = idx;
       toIdx = to;
-      quietUntil = now + 260;
       go(s0 + to * step, 1.05);
     };
 
