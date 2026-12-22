@@ -7,6 +7,21 @@
 // e o formato (vertical/horizontal) é lido do próprio vídeo.
 import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, parse } from "node:path";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+
+// capa escolhida: "posterAt" (segundos) no trabalhos.json → um quadro do vídeo
+// vira <nome>-capa.webp na hora do build (ffmpeg-static). Sem ffmpeg, fica a .webp de sempre.
+let FFMPEG = null;
+try { FFMPEG = createRequire(import.meta.url)("ffmpeg-static"); } catch {}
+function capa(file, at, out) {
+  if (!FFMPEG) return false;
+  try {
+    execFileSync(FFMPEG, ["-v", "error", "-y", "-ss", String(at), "-i", file, "-frames:v", "1",
+      "-vf", "scale=540:-2:flags=lanczos", "-c:v", "libwebp", "-quality", "82", out], { stdio: "ignore" });
+    return existsSync(out);
+  } catch { return false; }
+}
 
 const DIR = "public/trabalhos";
 const OUT = "lib/trabalhos.json";
@@ -52,7 +67,8 @@ const works = files.map((f, n) => {
   const hint = /(9x16|4x5|vertical)/i.test(base) ? "vertical" : /(16x9|horizontal)/i.test(base) ? "horizontal" : null;
   const s = size(join(DIR, f));
   const orientation = m.orientation || hint || (s ? (s.h > s.w ? "vertical" : "horizontal") : "horizontal");
-  const poster = IMAGE.map((e) => base + e).find((p) => existsSync(join(DIR, p)));
+  const cover = typeof m.posterAt === "number" && capa(join(DIR, f), m.posterAt, join(DIR, base + "-capa.webp")) ? base + "-capa.webp" : null;
+  const poster = cover || IMAGE.map((e) => base + e).find((p) => existsSync(join(DIR, p)));
   const tr = (v) => (typeof v === "string" ? { pt: v, en: v } : v ? { pt: v.pt || "", en: v.en || v.pt || "" } : { pt: "", en: "" });
   const name = tr(m.name || title(base));
   return {
