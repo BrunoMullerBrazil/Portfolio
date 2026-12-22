@@ -255,36 +255,36 @@ html.pal-b .loop-bridge{
   .hero-nav-links a{letter-spacing:.14em;}
 }
 
-/* ── Galeria em mosaico (só no /teste: a página tem os botões .pal-toggle) ──
+/* ── Galeria em mosaico (home e /teste: paleta B fixa ou botões .pal-toggle) ──
    Referência: grade densa de quadros iguais, foto em preto e branco com
    contorno fino na cor da marca, blocos de cor cheia no meio da grade e um
    bloco tipográfico ocupando duas casas. A cor volta no hover, com o
    preview tocando. */
-html:has(.pal-toggle) .arc-grid{
+html:is(.pal-b,:has(.pal-toggle)) .arc-grid{
   grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;grid-auto-flow:row dense;
 }
-html:has(.pal-toggle) .arc-cell{min-width:0;}
-html:has(.pal-toggle) .arc-tile{position:relative;gap:0;}
-html:has(.pal-toggle) .arc-thumb{
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell{min-width:0;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile{position:relative;gap:0;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-thumb{
   aspect-ratio:1 / 1.08;border-radius:16px;
   box-shadow:0 0 0 1px rgba(255,194,61,.28);
   transition:box-shadow .4s var(--ease);
 }
-html:has(.pal-toggle) .arc-thumb img,html:has(.pal-toggle) .arc-thumb video{
+html:is(.pal-b,:has(.pal-toggle)) .arc-thumb img,html:is(.pal-b,:has(.pal-toggle)) .arc-thumb video{
   filter:grayscale(1) contrast(1.06) brightness(.86);
 }
-html:has(.pal-toggle) .arc-tile:hover .arc-thumb{box-shadow:0 0 0 1.5px #ffc23d;}
-html:has(.pal-toggle) .arc-tile:hover .arc-thumb img,html:has(.pal-toggle) .arc-tile:hover .arc-thumb video{filter:none;}
-html:has(.pal-toggle) .arc-thumb::after{background:linear-gradient(180deg,transparent 45%,rgba(4,6,5,.82));}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile:hover .arc-thumb{box-shadow:0 0 0 1.5px #ffc23d;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile:hover .arc-thumb img,html:is(.pal-b,:has(.pal-toggle)) .arc-tile:hover .arc-thumb video{filter:none;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-thumb::after{background:linear-gradient(180deg,transparent 45%,rgba(4,6,5,.82));}
 /* nome e cliente dentro do quadro, no pé */
-html:has(.pal-toggle) .arc-meta{
+html:is(.pal-b,:has(.pal-toggle)) .arc-meta{
   position:absolute;left:14px;right:14px;bottom:12px;z-index:2;gap:3px;pointer-events:none;
 }
-html:has(.pal-toggle) .arc-num{display:none;}
-html:has(.pal-toggle) .arc-name{font-size:clamp(15px,1.35vw,19px);line-height:1.05;text-wrap:balance;}
-html:has(.pal-toggle) .arc-client{font-size:9px;letter-spacing:.18em;color:rgba(236,229,216,.6);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-num{display:none;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-name{font-size:clamp(15px,1.35vw,19px);line-height:1.05;text-wrap:balance;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-client{font-size:9px;letter-spacing:.18em;color:rgba(236,229,216,.6);}
 /* bloco tipográfico (duas casas) e dois blocos de cor cheia */
-html:has(.pal-toggle) .arc-grid::before{
+html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{
   content:"Sem\A recorte.";white-space:pre;order:0;grid-column:span 2;
   display:flex;align-items:flex-end;padding:22px 24px;border-radius:16px;
   font-family:var(--f-league),var(--font-anton),sans-serif;text-transform:uppercase;
@@ -294,73 +294,73 @@ html:has(.pal-toggle) .arc-grid::before{
     repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,194,61,.05) 31px 32px);
   box-shadow:inset 0 0 0 1px rgba(255,194,61,.22);overflow:hidden;
 }
-html:has(.pal-toggle) .arc-cell:nth-child(5){order:1;}
-html:has(.pal-toggle) .arc-cell:nth-child(n+6){order:2;}
-html:has(.pal-toggle) .arc-grid::after{
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(5){order:1;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(n+6){order:2;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-grid::after{
   content:"";order:1;border-radius:16px;aspect-ratio:1 / 1.08;
   background:#ffc23d;
   box-shadow:inset 0 0 0 1px rgba(255,194,61,.3);
 }
-html.pal-b:has(.pal-toggle) .arc-grid::after{background:rgb(22,52,46);}
+html.pal-b .arc-grid::after{background:rgb(22,52,46);}
 @media (max-width:1000px){
-  html:has(.pal-toggle) .arc-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
 @media (max-width:620px){
-  html:has(.pal-toggle) .arc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-  html:has(.pal-toggle) .arc-grid::before{font-size:17vw;padding:16px;min-height:44vw;}
-  html:has(.pal-toggle) .arc-thumb,html:has(.pal-toggle) .arc-grid::after{aspect-ratio:4 / 5;}
-  html:has(.pal-toggle) .arc-meta{left:10px;right:10px;bottom:9px;}
-  html:has(.pal-toggle) .arc-name{font-size:14px;}
-  html:has(.pal-toggle) .arc-client{font-size:8px;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{font-size:17vw;padding:16px;min-height:44vw;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-thumb,html:is(.pal-b,:has(.pal-toggle)) .arc-grid::after{aspect-ratio:4 / 5;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-meta{left:10px;right:10px;bottom:9px;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-name{font-size:14px;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-client{font-size:8px;}
 }
 
 /* ── Mosaico 8: casas de tamanhos diferentes (grande 2×2, alta 1×2, larga 2×1
    e pequenas), encaixadas sem buraco pelo "dense". A altura da linha sai da
    largura da grade (cqw), então cada casa continua quase quadrada. ── */
-html:has(.pal-toggle) .arc-grid{
+html:is(.pal-b,:has(.pal-toggle)) .arc-grid{
   container-type:inline-size;
   grid-auto-rows:calc((100cqw - 30px) / 4 * 0.92);
 }
-html:has(.pal-toggle) .arc-cell,html:has(.pal-toggle) .arc-cell > .arc-tile{height:100%;}
-html:has(.pal-toggle) .arc-thumb,html:has(.pal-toggle) .arc-grid::after{aspect-ratio:auto;height:100%;}
-html:has(.pal-toggle) .arc-grid::before{grid-row:span 1;}
-html:has(.pal-toggle) .arc-cell:nth-child(12n+1),
-html:has(.pal-toggle) .arc-cell:nth-child(12n+8){grid-column:span 2;grid-row:span 2;}
-html:has(.pal-toggle) .arc-cell:nth-child(12n+4),
-html:has(.pal-toggle) .arc-cell:nth-child(12n+11){grid-row:span 2;}
-html:has(.pal-toggle) .arc-cell:nth-child(12n+6){grid-column:span 2;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell,html:is(.pal-b,:has(.pal-toggle)) .arc-cell > .arc-tile{height:100%;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-thumb,html:is(.pal-b,:has(.pal-toggle)) .arc-grid::after{aspect-ratio:auto;height:100%;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{grid-row:span 1;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+1),
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+8){grid-column:span 2;grid-row:span 2;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+4),
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+11){grid-row:span 2;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+6){grid-column:span 2;}
 /* nas casas grandes, título maior */
-html:has(.pal-toggle) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-name{font-size:clamp(18px,1.9vw,28px);}
-html:has(.pal-toggle) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-deck-title{font-size:clamp(34px,3.6vw,60px);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-name{font-size:clamp(18px,1.9vw,28px);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-cell:is(:nth-child(12n+1),:nth-child(12n+8)) .arc-deck-title{font-size:clamp(34px,3.6vw,60px);}
 @media (max-width:1000px){
-  html:has(.pal-toggle) .arc-grid{grid-auto-rows:calc((100cqw - 20px) / 3 * 0.95);}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-grid{grid-auto-rows:calc((100cqw - 20px) / 3 * 0.95);}
 }
 @media (max-width:620px){
-  html:has(.pal-toggle) .arc-grid{grid-auto-rows:calc((100cqw - 8px) / 2 * 1.05);}
-  html:has(.pal-toggle) .arc-thumb,html:has(.pal-toggle) .arc-grid::after{aspect-ratio:auto;}
-  html:has(.pal-toggle) .arc-grid::before{min-height:0;}
-  html:has(.pal-toggle) .arc-cell:nth-child(12n+6){grid-column:span 2;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-grid{grid-auto-rows:calc((100cqw - 8px) / 2 * 1.05);}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-thumb,html:is(.pal-b,:has(.pal-toggle)) .arc-grid::after{aspect-ratio:auto;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{min-height:0;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(12n+6){grid-column:span 2;}
 }
 
 /* ── Entrada da cor: em vez de trocar de uma vez, o preview colorido abre em
    máscara circular a partir do ponto onde o cursor entrou (--mx/--my, setados
    no WorksArchive), e a capa em P&B esquenta devagar por baixo. ── */
-html:has(.pal-toggle) .arc-thumb .arc-peek{
+html:is(.pal-b,:has(.pal-toggle)) .arc-thumb .arc-peek{
   opacity:1;filter:none;
   clip-path:circle(0% at var(--mx,50%) var(--my,50%));
   transition:clip-path 1.15s cubic-bezier(.16,1,.3,1);
 }
-html:has(.pal-toggle) .arc-thumb .arc-peek.on{clip-path:circle(145% at var(--mx,50%) var(--my,50%));}
-html:has(.pal-toggle) .arc-thumb img,html:has(.pal-toggle) .arc-thumb video{
+html:is(.pal-b,:has(.pal-toggle)) .arc-thumb .arc-peek.on{clip-path:circle(145% at var(--mx,50%) var(--my,50%));}
+html:is(.pal-b,:has(.pal-toggle)) .arc-thumb img,html:is(.pal-b,:has(.pal-toggle)) .arc-thumb video{
   transition:transform 1s var(--ease),filter 1.2s cubic-bezier(.16,1,.3,1);
 }
 /* fio âmbar que acompanha a abertura da máscara */
-html:has(.pal-toggle) .arc-thumb::before{
+html:is(.pal-b,:has(.pal-toggle)) .arc-thumb::before{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
   background:radial-gradient(circle at var(--mx,50%) var(--my,50%),transparent 0,transparent 38%,rgba(255,194,61,.22) 44%,transparent 52%);
   opacity:0;transform:scale(.6);transition:opacity .5s ease,transform 1.15s cubic-bezier(.16,1,.3,1);
 }
-html:has(.pal-toggle) .arc-tile:hover .arc-thumb::before{opacity:1;transform:scale(1.6);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile:hover .arc-thumb::before{opacity:1;transform:scale(1.6);}
 @media (prefers-reduced-motion:reduce){
-  html:has(.pal-toggle) .arc-thumb .arc-peek{transition:none;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-thumb .arc-peek{transition:none;}
 }
