@@ -1385,20 +1385,49 @@ body:not(.site-ready) .cookie-banner{animation-play-state:paused !important;opac
 /* ── Séries no arquivo: baralho empilhado com o título na frente.
    Mouse em cima: as cartas se abrem em leque. Clique/toque: os episódios
    entram na grade, e "recolher" fecha de novo. ───────────────────────── */
-.arc-deck-stack{overflow:visible;background:none;box-shadow:none !important;}
-.arc-deck-stack::after{display:none;}
-.arc-deck-card{
-  position:absolute;inset:14px 14px 0 0;border-radius:inherit;overflow:hidden;background:#101312;
-  box-shadow:0 22px 44px -22px rgba(0,0,0,.95),0 0 0 1px rgba(255,194,61,.22);
-  z-index:calc(10 - var(--d));transform-origin:50% 115%;
-  transform:translate(calc(var(--d) * 6px),calc(var(--d) * -6px)) rotate(calc(var(--d) * 1.6deg));
-  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .4s;
-}
-.arc-deck-card img{filter:brightness(calc(.92 - var(--d) * .14));}
-.arc-deck:hover .arc-deck-card{
-  transform:translateX(calc((var(--d) - (var(--n) - 1) / 2) * -17%)) rotate(calc((var(--d) - (var(--n) - 1) / 2) * -7deg)) scale(.9);
-}
-.arc-deck:hover .arc-deck-card:first-child{box-shadow:0 22px 44px -22px rgba(0,0,0,.95),0 0 0 1px rgba(255,194,61,.5);}
+/* ── Coleções: com o mouse em cima, imagens passam em esteira e vídeos
+   viram uma montagem em corte seco com índice de miniaturas
+   (DeckPreview em components/WorksArchive.tsx). ─────────────────────── */
+.arc-deck-stack.dk{overflow:visible;background:none;box-shadow:none !important;}
+.arc-deck-stack.dk::after{display:none;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk{--sq:min(calc((100cqw - 16px - (var(--n) - 1) * 5px) / var(--n)),64px);--sb:calc(var(--sq) + 16px);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#0b0f0d;box-shadow:0 0 0 1px rgba(255,194,61,.22);transition:box-shadow .4s;}
+.arc-tile.arc-deck:hover .dk-clip{box-shadow:0 0 0 1.5px #ffc23d;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-clip::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(7,10,9,.82),rgba(7,10,9,0) 34%,rgba(7,10,9,0) 58%,rgba(4,6,5,.85));}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk.dk-v.act .dk-clip::after{background:linear-gradient(180deg,rgba(7,10,9,.82),rgba(7,10,9,0) 30%);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-edge{position:absolute;left:8%;right:8%;top:-6px;height:8px;border-radius:12px 12px 0 0;background:#1a201d;box-shadow:0 0 0 1px rgba(255,194,61,.2);transition:opacity .4s;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-edge.e2{top:-11px;left:14%;right:14%;opacity:.6;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk.act .dk-edge{opacity:0;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-cover{position:absolute;inset:0;transition:opacity .5s var(--ease);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk.act .dk-cover{opacity:0;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .arc-deck-title{z-index:6;}
+/* imagens: esteira contínua */
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-track{position:absolute;top:26%;bottom:24%;left:0;z-index:2;display:flex;gap:10px;padding-left:12px;width:max-content;animation:dkRoll var(--dur) linear infinite,dkIn .45s var(--ease);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-c{flex:none;height:100%;aspect-ratio:4 / 5;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,194,61,.25);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-c img{position:static;display:block;width:100%;height:100%;object-fit:cover;transform:none;filter:none;}
+@keyframes dkRoll{to{transform:translateX(-50%);}}
+@keyframes dkIn{from{opacity:0;}}
+/* vídeos: montagem em corte seco + tira de miniaturas */
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-stage{position:absolute;left:0;right:0;top:0;bottom:var(--sb);z-index:1;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-s{position:absolute;inset:0;opacity:0;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-s.on{opacity:1;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-s video,html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;filter:none;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-flash{position:absolute;left:0;right:0;top:0;bottom:var(--sb);z-index:4;background:#000;opacity:0;pointer-events:none;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-flash.go{animation:dkFlash .12s steps(1);}
+@keyframes dkFlash{0%{opacity:1;}100%{opacity:0;}}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-city{position:absolute;left:14px;right:14px;bottom:calc(var(--sb) + 26px);z-index:5;font-family:var(--f-league),var(--font-anton),sans-serif;text-transform:uppercase;font-size:clamp(30px,13cqw,64px);line-height:.85;color:#fff;mix-blend-mode:difference;white-space:nowrap;overflow:hidden;text-overflow:clip;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-tc{position:absolute;right:12px;bottom:calc(var(--sb) + 8px);z-index:5;font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:#ffc23d;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-tc i{font-style:normal;color:#fff;opacity:.6;margin-left:8px;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-strip{position:absolute;left:8px;right:8px;bottom:8px;z-index:6;display:flex;justify-content:center;gap:5px;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-sq{position:relative;flex:none;width:var(--sq);aspect-ratio:1;border-radius:10px;overflow:hidden;opacity:.5;background:#000;box-shadow:0 0 0 1px rgba(255,194,61,.2);transition:opacity .15s,box-shadow .15s;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-sq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;filter:grayscale(1);}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-sq.sel{opacity:1;box-shadow:0 0 0 2px #ffc23d;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-sq.sel img{filter:none;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk .dk-sq b{position:absolute;left:6px;bottom:5px;height:3px;width:0;border-radius:2px;background:#ffc23d;animation:dkProg var(--cut) linear forwards;}
+html:is(.pal-b,:has(.pal-toggle)) .arc-tile.arc-deck .dk.held .dk-sq b{animation:none;width:calc(100% - 12px);}
+@keyframes dkProg{to{width:calc(100% - 12px);}}
+.arc-tile.arc-deck:has(.dk-v.act) .arc-meta{opacity:0;}
+.arc-tile.arc-deck .arc-meta{transition:opacity .25s;}
 .arc-deck-title{
   position:absolute;left:14px;right:52px;top:12px;z-index:2;
   font-family:var(--f-league),var(--font-anton),sans-serif;text-transform:uppercase;
@@ -1421,8 +1450,5 @@ body:not(.site-ready) .cookie-banner{animation-play-state:paused !important;opac
 .arc-cell.is-ep .arc-thumb{box-shadow:0 0 0 1px rgba(255,194,61,.55),0 30px 60px -36px rgba(0,0,0,.85) !important;}
 .arc.in .arc-cell.is-ep .arc-tile{animation:arcEp .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--e) * 70ms);}
 @keyframes arcEp{from{opacity:0;transform:translateY(18px) scale(.92);filter:blur(4px);}to{opacity:1;transform:none;filter:none;}}
-@media (hover:none){ .arc-deck:hover .arc-deck-card{transform:translate(calc(var(--d) * 6px),calc(var(--d) * -6px)) rotate(calc(var(--d) * 1.6deg));} }
 .arc-deck .arc-meta{position:relative;z-index:12;}
 html:is(.pal-b,:has(.pal-toggle)) .arc-deck .arc-meta{position:absolute;z-index:12;}
-/* faixa escura sob o título do baralho, para ler sobre capas claras */
-.arc-deck-card:has(.arc-deck-title)::before{content:"";position:absolute;inset:0 0 auto 0;height:58%;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(7,10,9,.82),rgba(7,10,9,0));}
