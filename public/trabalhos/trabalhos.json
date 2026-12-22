@@ -1,4 +1,56 @@
 {
+  "uma-bisnaga-so_9x16.mp4": {
+    "name": {
+      "pt": "Uma bisnaga só",
+      "en": "One tube is enough"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Criativo para tráfego pago",
+      "en": "Paid social ad"
+    }
+  },
+  "a-cor-dela-continua-dela_9x16.mp4": {
+    "name": {
+      "pt": "A cor dela continua dela",
+      "en": "Her colour stays hers"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Criativo para tráfego pago",
+      "en": "Paid social ad"
+    }
+  },
+  "criativo-topo-1_9x16.mp4": {
+    "name": {
+      "pt": "Criativo de topo 1",
+      "en": "Top-of-funnel ad 1"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Criativo para tráfego pago",
+      "en": "Paid social ad"
+    }
+  },
+  "criativo-topo-2_9x16.mp4": {
+    "name": {
+      "pt": "Criativo de topo 2",
+      "en": "Top-of-funnel ad 2"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "motion",
+    "tags": {
+      "pt": "Criativo para tráfego pago",
+      "en": "Paid social ad"
+    }
+  },
   "ah-para-ne-curitiba_9x16.mp4": {
     "name": {
       "pt": "Ah para né — Curitiba",
