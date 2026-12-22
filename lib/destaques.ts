@@ -32,10 +32,8 @@ export type Destaque = {
 const SLOTS: Destaque[] = [
   {
     slot: "cienp",
-    // provisório: o loop curto (public/loops/cienp-loop.mp4) ainda não está no
-    // repositório; até subir, o card usa o filme da galeria
-    loop: "/trabalhos/cienp-institucional_16x9.mp4",
-    poster: "/trabalhos/cienp-institucional_16x9.webp",
+    loop: "/loops/cienp-loop.mp4",
+    poster: "/loops/cienp-loop.webp",
     name: { pt: "CIEnP", en: "CIEnP" },
     client: "Centro de Inovação e Ensaios Pré-Clínicos",
     year: "",
