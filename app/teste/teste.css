@@ -179,14 +179,34 @@ html [class*="WorkStack_kicker"]{
 html [class*="WorkStack_title"]{letter-spacing:var(--dls);}
 
 /* ── Fundo único ──────────────────────────────────────────────────────
-   Contato, créditos e a ponte de volta ao topo pareciam três sites: o
-   contato tinha um degradê oliva próprio, os créditos ficavam no preto
-   puro e a ponte já entrava no verde do hero. Agora o contato fica sobre
-   o fundo da página e os créditos descem em degradê até a cor do hero. */
-#contact{background:transparent;}
-footer.credits{background:linear-gradient(180deg,transparent 0%,#151a0f 100%);}
-html.pal-b footer.credits{background:linear-gradient(180deg,transparent 0%,rgb(12,26,23) 100%);}
+   Contato, créditos e a ponte de volta ao topo pareciam três sites:
+   cada um tinha cor, grade e borda próprias. Agora é uma superfície só:
+   a mesma cor da página, a mesma grade fina presa à tela (as linhas
+   continuam de uma seção para a outra, sem emenda), nenhuma borda entre
+   elas, e a luz da ponte nasce de dentro do preto em vez de começar
+   num corte reto. */
+:root{--pg:#0c0c0b;--endgrid:repeating-linear-gradient(0deg,transparent 0 27px,rgba(150,168,110,.035) 27px 28px),repeating-linear-gradient(90deg,transparent 0 27px,rgba(150,168,110,.035) 27px 28px);}
+html.pal-b{--pg:rgb(7,10,9);--endgrid:repeating-linear-gradient(0deg,transparent 0 27px,rgba(140,190,175,.035) 27px 28px),repeating-linear-gradient(90deg,transparent 0 27px,rgba(140,190,175,.035) 27px 28px);}
 html.pal-b body{background-attachment:scroll;}
+#contact{background:transparent !important;border-top:0 !important;}
+#contact::before{background:var(--endgrid) !important;background-attachment:fixed !important;}
+footer.credits{border-top:0 !important;background:var(--endgrid) !important;background-attachment:fixed !important;}
+.loop-bridge{
+  background:
+    linear-gradient(180deg,var(--pg) 0%,transparent 45%),
+    var(--endgrid),
+    radial-gradient(42% 32% at 72% 16%,rgba(190,205,150,.06),transparent 70%),
+    radial-gradient(135% 108% at 26% 8%,#2b331e 0%,#1e2416 32%,#151a0f 62%,#0c0c0b 100%) !important;
+  background-attachment:scroll,fixed,scroll,scroll !important;
+}
+html.pal-b .loop-bridge{
+  background:
+    linear-gradient(180deg,var(--pg) 0%,transparent 45%),
+    var(--endgrid),
+    radial-gradient(42% 32% at 72% 16%,rgba(150,205,190,.06),transparent 70%),
+    radial-gradient(135% 108% at 26% 8%,rgb(22,52,46) 0%,rgb(16,38,34) 32%,rgb(12,26,23) 62%,rgb(7,10,9) 100%) !important;
+  background-attachment:scroll,fixed,scroll,scroll !important;
+}
 
 /* ── "Ver todos os trabalhos": no hover o botão vira uma janela larga
    com a galeria rolando dentro (duas faixas em sentidos opostos) ──── */
