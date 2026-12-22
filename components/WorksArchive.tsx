@@ -80,7 +80,9 @@ function insetFrom(r: DOMRect) {
   return `inset(${r.top.toFixed(1)}px ${(vw - r.right).toFixed(1)}px ${(vh - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${(r.height / 2).toFixed(1)}px)`;
 }
 
-export default function WorksArchive() {
+export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: boolean } = {}) {
+  // /teste: com o mouse em cima, a capa vira um preview mudo do vídeo
+  const [peek, setPeek] = useState<string | null>(null);
   const { lang } = useLanguage();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -375,6 +377,8 @@ export default function WorksArchive() {
                         : play(p, e.currentTarget.querySelector(".arc-thumb") as HTMLElement)
                     }
                     data-cursor="click"
+                    onMouseEnter={hoverPreview ? () => setPeek(p.id + "") : undefined}
+                    onMouseLeave={hoverPreview ? () => setPeek((k) => (k === p.id + "" ? null : k)) : undefined}
                   >
                     <span className="arc-thumb" data-orient={p.orientation}>
                       {p.src ? (
@@ -388,6 +392,34 @@ export default function WorksArchive() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={thumbs[p.vimeoId]} alt="" loading="lazy" />
                       ) : null}
+                      {hoverPreview && peek === p.id + "" && (
+                        p.src ? (
+                          <video
+                            className="arc-peek"
+                            src={withBasePath(p.src)}
+                            muted
+                            loop
+                            playsInline
+                            autoPlay
+                            aria-hidden="true"
+                            onPlaying={(e) => e.currentTarget.classList.add("on")}
+                          />
+                        ) : (
+                          <iframe
+                            className="arc-peek"
+                            src={vimeoPlayerUrl(p, "background=1&autoplay=1&loop=1&muted=1")}
+                            allow="autoplay"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            title=""
+                            onLoad={(e) => {
+                              const f = e.currentTarget;
+                              // o player leva um instante para o primeiro quadro
+                              setTimeout(() => f.classList.add("on"), 450);
+                            }}
+                          />
+                        )
+                      )}
                     </span>
                     <span className="arc-meta">
                       <span className="arc-num">{p.num}</span>
