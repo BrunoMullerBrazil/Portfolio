@@ -4,65 +4,67 @@ import { useEffect, useRef, useState } from "react";
 import { WHATSAPP_NUMBER } from "./WhatsAppButton";
 import { useLanguage, t } from "@/lib/LanguageContext";
 import { dict } from "@/lib/translations";
+import { withBasePath } from "@/lib/basePath";
 import s from "./ServicesFX30.module.css";
 
 /*
- * Teste (/teste): Serviços como desenho técnico de uma FX30 desmontada.
- * Cada peça é um serviço do perfil novo (operação de conteúdo e
- * audiovisual). Rolando, a câmera se abre em vista explodida e cada peça
- * acende com o seu serviço. Projeção oblíqua: o eixo da profundidade vai
- * da frente (baixo, esquerda) para trás (cima, direita).
+ * Teste (/teste): Serviços como a câmera desmontada, peça por peça.
+ * As peças vêm de uma única prancha (public/fx30/sony fx3.jpeg): cada uma é
+ * recortada no navegador e o fundo claro da prancha vira transparência.
+ * Rolando, a câmera montada se abre (vista explodida) e depois passa por
+ * cinco etapas, uma por serviço: a peça daquele serviço sai do eixo e acende,
+ * a palavra da etapa aparece grande atrás, as outras peças recuam.
  */
 
 type L = { pt: string; en: string };
-type Part = { key: string; n: string; piece: L; name: L; desc: L };
+type Part = { n: string; piece: L; name: L; word: L; desc: L };
 
 const PARTS: Part[] = [
   {
-    key: "lens",
     n: "01",
     piece: { pt: "Lente", en: "Lens" },
     name: { pt: "Estratégia", en: "Strategy" },
+    word: { pt: "Estratégia", en: "Strategy" },
     desc: {
       pt: "Define o enquadramento: o que merece ser feito. Leitura do número, plano por fase, pauta com função e meta que dá para defender.",
       en: "Sets the frame: what deserves to be made. Reading the numbers, a phased plan, content with a job and a target you can defend.",
     },
   },
   {
-    key: "body",
     n: "02",
-    piece: { pt: "Corpo", en: "Body" },
+    piece: { pt: "Tampa de comandos", en: "Control deck" },
+    name: { pt: "Direção", en: "Direction" },
+    word: { pt: "Direção", en: "Direction" },
+    desc: {
+      pt: "Onde está o REC: o que a peça mostra e por quê. Roteiro, formato autoral, edição e motion para que cada vídeo diga o que precisa.",
+      en: "Where the REC button lives: what the piece shows, and why. Script, original formats, editing and motion so every video says what it needs to.",
+    },
+  },
+  {
+    n: "03",
+    piece: { pt: "Estrutura interna", en: "Inner frame" },
     name: { pt: "Sistema", en: "System" },
+    word: { pt: "Sistema", en: "System" },
     desc: {
       pt: "A estrutura que faz o time andar sem depender de uma pessoa: quadro, padrões, capacidade, briefing com dono e prazo.",
       en: "The structure that keeps the team moving without depending on one person: board, standards, capacity, briefs with an owner and a date.",
     },
   },
   {
-    key: "monitor",
-    n: "03",
-    piece: { pt: "Monitor", en: "Monitor" },
-    name: { pt: "Direção", en: "Direction" },
-    desc: {
-      pt: "O que a peça mostra e por quê. Roteiro, formato autoral, edição e motion para que cada vídeo diga o que precisa.",
-      en: "What the piece shows, and why. Script, original formats, editing and motion so every video says what it needs to.",
-    },
-  },
-  {
-    key: "cpu",
     n: "04",
-    piece: { pt: "Processador", en: "Processor" },
+    piece: { pt: "Placa e sensor", en: "Board and sensor" },
     name: { pt: "IA no processo", en: "AI in the process" },
+    word: { pt: "IA", en: "AI" },
     desc: {
       pt: "Atravessa as outras peças: pesquisa, primeira montagem e ferramentas internas. O critério continua humano.",
       en: "Runs through every other part: research, first assembly and in-house tools. The judgment stays human.",
     },
   },
   {
-    key: "card",
     n: "05",
-    piece: { pt: "Cartão de memória", en: "Memory card" },
+    piece: { pt: "Chassi e cartão", en: "Chassis and card" },
     name: { pt: "Auditoria", en: "Audit" },
+    word: { pt: "Auditoria", en: "Audit" },
     desc: {
       pt: "O que fica registrado: o que saiu, o que funcionou e o que eu mesmo errei. A operação aprende com o próprio histórico.",
       en: "What gets recorded: what shipped, what worked and what I got wrong. The operation learns from its own history.",
@@ -70,117 +72,97 @@ const PARTS: Part[] = [
   },
 ];
 
-// ── geometria ───────────────────────────────────────────────────────────
-const KX = -0.6;
-const KY = 0.35;
-const P = (x: number, y: number, z: number): [number, number] => [x + z * KX, y + z * KY];
-const f = (n: number) => n.toFixed(1);
+// recortes na prancha [x, y, largura, altura] e a etapa de cada peça.
+// Ordem de desenho: de baixo (chassi) para cima (para-sol).
+const SRC = "/fx30/sony%20fx3.jpeg";
+const PIECES: { g: number; r: [number, number, number, number] }[] = [
+  { g: 4, r: [215, 790, 240, 195] },
+  { g: 3, r: [226, 726, 218, 76] },
+  { g: 2, r: [216, 630, 240, 108] },
+  { g: 1, r: [208, 520, 272, 116] },
+  { g: 0, r: [282, 430, 128, 83] },
+  { g: 0, r: [277, 358, 141, 72] },
+  { g: 0, r: [272, 255, 153, 95] },
+  { g: 0, r: [285, 182, 128, 73] },
+  { g: 0, r: [260, 45, 175, 133] },
+];
+// área da prancha ocupada pelas peças
+const X0 = 200, Y0 = 40, W = 290, H = 950;
+const CY = Y0 + H / 2;
+const SCALE = 2.5;
 
-function rr(x: number, y: number, w: number, h: number, r: number, z: number) {
-  const [X, Y] = P(x, y, z);
-  return `M${f(X + r)},${f(Y)}H${f(X + w - r)}A${r},${r} 0 0 1 ${f(X + w)},${f(Y + r)}V${f(Y + h - r)}A${r},${r} 0 0 1 ${f(X + w - r)},${f(Y + h)}H${f(X + r)}A${r},${r} 0 0 1 ${f(X)},${f(Y + h - r)}V${f(Y + r)}A${r},${r} 0 0 1 ${f(X + r)},${f(Y)}Z`;
-}
-
-/** caixa extrudada: frente em z1, fundo em z0 (z1 > z0) */
-function Box({ x, y, w, h, r, z0, z1, ink = false }: { x: number; y: number; w: number; h: number; r: number; z0: number; z1: number; ink?: boolean }) {
-  const c = [
-    [x, y],
-    [x + w, y],
-    [x + w, y + h],
-    [x, y + h],
-  ].flatMap(([a, b]) => [P(a, b, z0), P(a, b, z1)]);
-  // fecho convexo simples dos 8 cantos
-  const hull = convex(c);
-  // arestas visíveis do fundo para a frente: canto sup. esq., sup. dir., inf. dir.
-  const edges = [
-    [x, y],
-    [x + w, y],
-    [x + w, y + h],
-  ].map(([a, b]) => {
-    const [p0, p1] = [P(a, b, z0), P(a, b, z1)];
-    return `M${f(p0[0])},${f(p0[1])}L${f(p1[0])},${f(p1[1])}`;
+async function cutPieces(): Promise<string[]> {
+  const img = new Image();
+  img.src = withBasePath(SRC);
+  await img.decode();
+  return PIECES.map(({ r: [x, y, w, h] }) => {
+    // 1) alfa no tamanho original: fundo creme vira transparência, as linhas
+    //    laranja das chamadas somem, a sombra clara embaixo das peças também,
+    //    e uma abertura 3×3 apaga o pontilhado
+    const c0 = document.createElement("canvas");
+    c0.width = w;
+    c0.height = h;
+    const g0 = c0.getContext("2d")!;
+    g0.drawImage(img, x, y, w, h, 0, 0, w, h);
+    const d = g0.getImageData(0, 0, w, h);
+    const a = d.data;
+    const al = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const R = a[i * 4], G = a[i * 4 + 1], B = a[i * 4 + 2];
+      const Lm = (R + G + B) / 3;
+      let v = Math.min(1, Math.max(0, (214 - Lm) / 22));
+      if (R > 110 && R - B > 45 && G > B + 12 && R > G + 25) v = 0;
+      al[i] = v;
+    }
+    const pass = (src: Float32Array, fn: (a: number, b: number) => number, init: number) => {
+      const out = new Float32Array(w * h);
+      for (let yy = 0; yy < h; yy++)
+        for (let xx = 0; xx < w; xx++) {
+          let m = init;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const X = Math.min(w - 1, Math.max(0, xx + dx));
+              const Y = Math.min(h - 1, Math.max(0, yy + dy));
+              m = fn(m, src[Y * w + X]);
+            }
+          out[yy * w + xx] = m;
+        }
+      return out;
+    };
+    const opened = pass(pass(al, Math.min, 1), Math.max, 0);
+    for (let i = 0; i < w * h; i++) a[i * 4 + 3] = Math.round(opened[i] * 255);
+    g0.putImageData(d, 0, 0);
+    // 2) amplia com suavização para a tela
+    const c = document.createElement("canvas");
+    c.width = Math.round(w * SCALE);
+    c.height = Math.round(h * SCALE);
+    const g = c.getContext("2d")!;
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(c0, 0, 0, c.width, c.height);
+    return c.toDataURL("image/webp", 0.92);
   });
-  return (
-    <g>
-      <path className={s.fill} d={`M${hull.map((p) => `${f(p[0])},${f(p[1])}`).join("L")}Z`} />
-      <path className={s.hid} d={rr(x, y, w, h, r, z0)} />
-      <path className={s.ln} d={edges.join("")} />
-      <path className={ink ? s.face2 : s.face} d={rr(x, y, w, h, r, z1)} />
-    </g>
-  );
-}
-
-/** cilindro no eixo da profundidade */
-function Cyl({ cx, cy, r, z0, z1, rings = [] as number[], glass = false }: { cx: number; cy: number; r: number; z0: number; z1: number; rings?: number[]; glass?: boolean }) {
-  const [bx, by] = P(cx, cy, z0);
-  const [fx, fy] = P(cx, cy, z1);
-  const dx = fx - bx, dy = fy - by;
-  const L = Math.hypot(dx, dy) || 1;
-  const nx = (-dy / L) * r, ny = (dx / L) * r;
-  const quad = `M${f(bx + nx)},${f(by + ny)}L${f(fx + nx)},${f(fy + ny)}L${f(fx - nx)},${f(fy - ny)}L${f(bx - nx)},${f(by - ny)}Z`;
-  return (
-    <g>
-      <circle className={s.fill} cx={bx} cy={by} r={r} />
-      <path className={s.fill} d={quad} />
-      <circle className={s.hid} cx={bx} cy={by} r={r} />
-      <path className={s.ln} d={`M${f(bx + nx)},${f(by + ny)}L${f(fx + nx)},${f(fy + ny)}M${f(bx - nx)},${f(by - ny)}L${f(fx - nx)},${f(fy - ny)}`} />
-      {rings.map((z) => {
-        const [rx, ry] = P(cx, cy, z);
-        // só a metade de baixo do anel aparece (a de cima fica atrás)
-        return (
-          <path
-            key={z}
-            className={s.thin}
-            d={`M${f(rx + nx)},${f(ry + ny)}A${r},${r} 0 0 ${dx < 0 ? 1 : 0} ${f(rx - nx)},${f(ry - ny)}`}
-          />
-        );
-      })}
-      <circle className={s.face} cx={fx} cy={fy} r={r} />
-      {glass && (
-        <>
-          <circle className={s.thin} cx={fx} cy={fy} r={r * 0.78} />
-          <circle className={s.glass} cx={fx} cy={fy} r={r * 0.62} />
-          <path className={s.glint} d={`M${f(fx - r * 0.42)},${f(fy - r * 0.18)}A${r * 0.46},${r * 0.46} 0 0 1 ${f(fx - r * 0.12)},${f(fy - r * 0.44)}`} />
-        </>
-      )}
-    </g>
-  );
-}
-
-function convex(pts: [number, number][]) {
-  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cr = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo: [number, number][] = [], up: [number, number][] = [];
-  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
-  for (const q of [...p].reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
-  return [...lo.slice(0, -1), ...up.slice(0, -1)];
 }
 
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
-// deslocamento de cada peça na vista explodida (e = 0..1)
-const OFF = {
-  lens: (e: number) => P(0, 0, 250 * e),
-  monitor: (e: number) => P(0, 0, -250 * e),
-  cpu: (e: number) => [0, -300 * e] as [number, number],
-  card: (e: number) => [190 * e, 40 * e] as [number, number],
-};
-
-// onde fica o número de cada peça (já com a peça no lugar explodido)
-const TAG: Record<string, [number, number]> = {
-  lens: [250, 690],
-  body: [330, 300],
-  monitor: [1010, 210],
-  cpu: [440, 80],
-  card: [1175, 405],
-};
-
 export default function ServicesFX30() {
   const { lang } = useLanguage();
   const wrap = useRef<HTMLElement>(null);
+  const [urls, setUrls] = useState<string[] | null>(null);
   const [e, setE] = useState(0);
   const [act, setAct] = useState(-1);
   const [hover, setHover] = useState(-1);
+
+  useEffect(() => {
+    let alive = true;
+    cutPieces()
+      .then((u) => alive && setUrls(u))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     let raf = 0;
@@ -190,9 +172,8 @@ export default function ServicesFX30() {
         const r = el.getBoundingClientRect();
         const run = r.height - window.innerHeight;
         const p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
-        setE(ease(p / 0.28));
-        const a = p < 0.3 ? -1 : Math.min(PARTS.length - 1, Math.floor(((p - 0.3) / 0.66) * PARTS.length));
-        setAct(a);
+        setE(ease((p - 0.02) / 0.16));
+        setAct(p < 0.22 ? -1 : Math.min(PARTS.length - 1, Math.floor(((p - 0.22) / 0.74) * PARTS.length)));
       }
       raf = requestAnimationFrame(tick);
     };
@@ -201,24 +182,17 @@ export default function ServicesFX30() {
   }, []);
 
   const on = hover >= 0 ? hover : act;
-  const cls = (k: string) => {
-    const i = PARTS.findIndex((p) => p.key === k);
-    return `${s.part} ${on === i ? s.on : on >= 0 ? s.dim : ""}`;
-  };
-  const tr = (d: [number, number]) => `translate(${f(d[0])} ${f(d[1])})`;
 
   return (
     <section ref={wrap} id="services" className={s.wrap} data-scene="04" data-scene-label={t({ pt: "Serviços", en: "Services" }, lang)}>
       <div className={s.stick}>
         <div className={s.copy}>
           <div className={s.eyebrow}>{t(dict.servicesEyebrow, lang)}</div>
-          <h2 className={s.head}>
-            {t({ pt: "Uma operação, cinco peças.", en: "One operation, five parts." }, lang)}
-          </h2>
+          <h2 className={s.head}>{t({ pt: "Uma operação, cinco peças.", en: "One operation, five parts." }, lang)}</h2>
           <ol className={s.list}>
             {PARTS.map((p, i) => (
               <li
-                key={p.key}
+                key={p.n}
                 className={`${s.item} ${on === i ? s.itemOn : ""}`}
                 onMouseEnter={() => setHover(i)}
                 onMouseLeave={() => setHover(-1)}
@@ -240,92 +214,55 @@ export default function ServicesFX30() {
           </a>
         </div>
 
-        <div className={s.draw}>
-          <svg viewBox="0 0 1240 800" className={s.svg} role="img" aria-label={t({ pt: "Câmera Sony FX30 em vista explodida: cada peça é um serviço", en: "Sony FX30 camera in exploded view: each part is a service" }, lang)}>
-            {/* grade de desenho técnico */}
-            <g className={s.grid}>
-              {Array.from({ length: 32 }, (_, i) => (
-                <path key={"v" + i} d={`M${i * 40},0V800`} />
-              ))}
-              {Array.from({ length: 21 }, (_, i) => (
-                <path key={"h" + i} d={`M0,${i * 40}H1240`} />
-              ))}
-            </g>
+        <div className={s.stage}>
+          {/* a palavra da etapa, grande, atrás da câmera */}
+          {PARTS.map((p, i) => (
+            <span key={p.n} className={`${s.word} ${on === i ? s.wordOn : ""}`} aria-hidden="true">
+              {t(p.word, lang)}
+            </span>
+          ))}
 
-            {/* eixo da explosão */}
-            <path className={s.axis} d={(() => { const a = P(640, 450, 520), b = P(640, 450, -520); return `M${f(a[0])},${f(a[1])}L${f(b[0])},${f(b[1])}`; })()} />
-
-            {/* 03 · monitor (atrás) */}
-            <g className={cls("monitor")} transform={tr(OFF.monitor(e))} onMouseEnter={() => setHover(2)} onMouseLeave={() => setHover(-1)}>
-              <Box x={455} y={335} w={310} h={210} r={10} z0={-146} z1={-128} />
-              <path className={s.thin} d={rr(475, 352, 270, 176, 4, -128)} />
-              <path className={s.thin} d={(() => { const a = P(470, 548, -137), b = P(750, 548, -137); return `M${f(a[0])},${f(a[1])}L${f(b[0])},${f(b[1])}`; })()} />
-            </g>
-
-            {/* 05 · cartão (sai pela lateral) */}
-            <g className={cls("card")} transform={tr(OFF.card(e))} onMouseEnter={() => setHover(4)} onMouseLeave={() => setHover(-1)}>
-              <Box x={850} y={400} w={70} h={96} r={5} z0={-70} z1={-62} ink />
-              <path className={s.thin} d={(() => { const a = P(862, 410, -62); return `M${f(a[0])},${f(a[1])}h12v18h-12zM${f(a[0] + 18)},${f(a[1])}h12v18h-12zM${f(a[0] + 36)},${f(a[1])}h12v18h-12z`; })()} />
-            </g>
-
-            {/* 02 · corpo */}
-            <g className={cls("body")} onMouseEnter={() => setHover(1)} onMouseLeave={() => setHover(-1)}>
-              <Box x={380} y={300} w={480} h={300} r={18} z0={-118} z1={0} />
-              {/* empunhadura */}
-              <Box x={322} y={312} w={92} h={278} r={30} z0={-40} z1={34} />
-              {/* furos de rosca no topo e botão REC */}
-              {[440, 520, 600, 680, 760].map((x) => {
-                const [a, b] = P(x, 300, -58);
-                return <ellipse key={x} className={s.thin} cx={a} cy={b} rx={7} ry={3.2} />;
+          <div
+            className={s.cam}
+            role="img"
+            aria-label={t({ pt: "Câmera desmontada: cada peça é um serviço", en: "Camera taken apart: each part is a service" }, lang)}
+          >
+            {urls &&
+              PIECES.map((pc, i) => {
+                const [x, y, w, h] = pc.r;
+                const cy = y + h / 2;
+                // montada: as peças se juntam perto do centro (y comprimido)
+                const collapse = (cy - CY) * -0.58 * (1 - e);
+                // etapa ativa: a peça abre espaço, as outras se afastam dela
+                const gap = on < 0 ? 0 : pc.g < on ? -22 : pc.g > on ? 22 : 0;
+                const out = on === pc.g ? 26 : 0;
+                const style = {
+                  left: `${((x - X0) / W) * 100}%`,
+                  top: `${((y - Y0) / H) * 100}%`,
+                  width: `${(w / W) * 100}%`,
+                  height: `${(h / H) * 100}%`,
+                  transform: `translate(${((out / w) * 100).toFixed(2)}%, ${(((collapse + gap) / h) * 100).toFixed(2)}%)`,
+                };
+                const cls = `${s.pc} ${on === pc.g ? s.pcOn : on >= 0 ? s.pcDim : ""}`;
+                return (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={i}
+                    src={urls[i]}
+                    alt=""
+                    className={cls}
+                    style={style}
+                    onMouseEnter={() => setHover(pc.g)}
+                    onMouseLeave={() => setHover(-1)}
+                  />
+                );
               })}
-              {(() => { const [a, b] = P(820, 300, -30); return <ellipse className={s.rec} cx={a} cy={b} rx={8} ry={3.6} />; })()}
-              {/* entradas de ar na lateral */}
-              {[0, 1, 2, 3, 4, 5].map((i) => {
-                const a = P(860, 360 + i * 22, -90), b = P(860, 360 + i * 22, -30);
-                return <path key={i} className={s.thin} d={`M${f(a[0])},${f(a[1])}L${f(b[0])},${f(b[1])}`} />;
-              })}
-              {/* baioneta */}
-              {(() => { const [a, b] = P(640, 452, 0); return (<><circle className={s.face} cx={a} cy={b} r={104} /><circle className={s.thin} cx={a} cy={b} r={88} /><circle className={s.sensor} cx={a} cy={b} r={44} /></>); })()}
-              {/* marca */}
-              {(() => { const [a, b] = P(770, 336, 0); return <text className={s.mark} x={a} y={b}>FX30</text>; })()}
-            </g>
+          </div>
 
-            {/* 04 · processador (sai por cima) */}
-            <g className={cls("cpu")} transform={tr(OFF.cpu(e))} style={{ opacity: Math.min(1, e * 3) }} onMouseEnter={() => setHover(3)} onMouseLeave={() => setHover(-1)}>
-              <Box x={500} y={360} w={240} h={150} r={6} z0={-66} z1={-58} ink />
-              <path className={s.chip} d={rr(585, 398, 72, 72, 4, -58)} />
-              {Array.from({ length: 9 }, (_, i) => {
-                const a = P(512 + i * 26, 500, -58);
-                return <path key={i} className={s.thin} d={`M${f(a[0])},${f(a[1])}v-12`} />;
-              })}
-            </g>
-
-            {/* 01 · lente (vem para a frente) */}
-            <g className={cls("lens")} transform={tr(OFF.lens(e))} onMouseEnter={() => setHover(0)} onMouseLeave={() => setHover(-1)}>
-              <Cyl cx={640} cy={452} r={100} z0={0} z1={22} />
-              <Cyl cx={640} cy={452} r={114} z0={22} z1={190} rings={[60, 74, 88, 120, 134]} glass />
-            </g>
-
-            {/* números e linhas de chamada */}
-            {PARTS.map((p, i) => {
-              const [x, y] = TAG[p.key];
-              return (
-                <g key={p.key} className={`${s.tag} ${on === i ? s.tagOn : ""}`} style={{ opacity: e }}>
-                  <circle cx={x} cy={y} r={17} />
-                  <text x={x} y={y + 5}>{p.n}</text>
-                </g>
-              );
-            })}
-
-            {/* carimbo da prancha */}
-            <g className={s.stamp}>
-              <path d="M920,730H1220V790H920Z" />
-              <path d="M920,758H1220M1130,730V790" />
-              <text x={932} y={750}>SONY FX30 · {t({ pt: "VISTA EXPLODIDA", en: "EXPLODED VIEW" }, lang)}</text>
-              <text x={932} y={779}>{t({ pt: "OPERAÇÃO DE CONTEÚDO", en: "CONTENT OPERATION" }, lang)}</text>
-              <text x={1142} y={779}>AUÊ · 1:1</text>
-            </g>
-          </svg>
+          {/* número da etapa */}
+          <div className={s.counter} aria-hidden="true">
+            <b>{on >= 0 ? PARTS[on].n : "00"}</b> / 05
+          </div>
         </div>
       </div>
     </section>
