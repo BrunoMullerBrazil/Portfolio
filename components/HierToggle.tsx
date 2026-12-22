@@ -9,7 +9,8 @@ import { useEffect, useState } from "react";
  *              posicionamento vira o título.
  * O CSS fica em app/teste/teste.css (html.hier-b).
  */
-export default function HierToggle() {
+// fixed: produção usa a hierarquia B sem botão
+export default function HierToggle({ fixed = false }: { fixed?: boolean } = {}) {
   const [b, setB] = useState(false);
 
   const apply = (on: boolean) => {
@@ -21,7 +22,7 @@ export default function HierToggle() {
   useEffect(() => {
     let on = false;
     try {
-      on = localStorage.getItem("aue-hier") === "b";
+      on = fixed || localStorage.getItem("aue-hier") === "b";
     } catch {}
     if (on) {
       apply(true);
@@ -38,6 +39,7 @@ export default function HierToggle() {
     setB(!b);
   };
 
+  if (fixed) return null;
   return (
     <button className="pal-toggle hier-toggle" data-cursor="click" onClick={toggle} aria-pressed={b}>
       <span className="hier-ico" aria-hidden="true">
