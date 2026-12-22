@@ -15,13 +15,14 @@ const FONTS = [
   { id: "antonio", label: "Antonio" },
 ];
 
-export default function FontToggle({ vars = "" }: { vars?: string }) {
+// fixed: produção fica na League Gothic, sem botão
+export default function FontToggle({ vars = "", fixed = false }: { vars?: string; fixed?: boolean }) {
   const [i, setI] = useState(0);
 
   useEffect(() => {
     let k = 0;
     try {
-      k = Math.max(0, FONTS.findIndex((f) => f.id === localStorage.getItem("aue-dfont2")));
+      if (!fixed) k = Math.max(0, FONTS.findIndex((f) => f.id === localStorage.getItem("aue-dfont2")));
     } catch {}
     setI(k);
     // as variáveis das fontes ficam no <html>, onde o --dfont é resolvido
@@ -32,7 +33,7 @@ export default function FontToggle({ vars = "" }: { vars?: string }) {
       document.documentElement.classList.remove(...cls);
       delete document.documentElement.dataset.dfont;
     };
-  }, [vars]);
+  }, [vars, fixed]);
 
   const next = () => {
     const k = (i + 1) % FONTS.length;
@@ -44,6 +45,7 @@ export default function FontToggle({ vars = "" }: { vars?: string }) {
     requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   };
 
+  if (fixed) return null;
   return (
     <button className="pal-toggle font-toggle" data-cursor="click" onClick={next}>
       <span className="font-ico" aria-hidden="true">Aa</span>
