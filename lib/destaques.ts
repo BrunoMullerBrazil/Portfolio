@@ -24,6 +24,9 @@ export type Destaque = {
   year?: string;
   tags?: Translated;
   proof?: Translated;
+  // créditos da cartela (papel + nome). Sem eles, a cartela mostra
+  // cliente e frente de trabalho.
+  credits?: { role: Translated; name: string }[];
 };
 
 const SLOTS: Destaque[] = [
@@ -48,6 +51,7 @@ export type Case = Required<Pick<Destaque, "slot">> &
     proof: Translated;
     loop?: string;
     poster?: string;
+    credits: { role: Translated; name: string }[];
   };
 
 export const CASES: Case[] = SLOTS.map((s) => {
@@ -63,5 +67,9 @@ export const CASES: Case[] = SLOTS.map((s) => {
     year: s.year ?? base?.year ?? "",
     tags: s.tags ?? base?.tags ?? { pt: "", en: "" },
     proof: s.proof ?? { pt: "", en: "" },
+    credits: s.credits ?? [
+      { role: { pt: "Cliente", en: "Client" }, name: s.client ?? base?.client ?? "" },
+      { role: { pt: "Frente", en: "Scope" }, name: (s.tags ?? base?.tags)?.pt ?? "" },
+    ],
   };
 }).filter((c) => c.vimeoId || c.loop);
