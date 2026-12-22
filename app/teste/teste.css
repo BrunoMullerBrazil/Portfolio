@@ -88,8 +88,11 @@ html.hier-b .hero-subtitle{
 html.pal-b.hier-b .hero-greeting{letter-spacing:-.01em;}
 html.pal-b.hier-b .hero-subtitle{text-transform:none;color:rgb(242,240,234);}
 @media (max-width:768px){
+  /* celular: texto no alto, card centrado abaixo dele (Hero.tsx) */
+  html.hier-b .hero-text-wrap{align-items:flex-start;padding:max(104px,16svh) 24px 0;}
   html.hier-b .hero-greeting{font-size:20px;max-width:none;}
-  html.hier-b .hero-subtitle{font-size:clamp(24px,7vw,32px);max-width:11ch;}
+  html.hier-b .hero-subtitle{font-size:clamp(24px,7vw,32px);max-width:calc(100vw - 48px);}
+  html.hier-b .hero-role{display:none;}
 }
 
 /* "Oi, eu sou Bruno." em bold (Franie no peso 80; na paleta B já é a Anton) */
@@ -242,3 +245,11 @@ html.pal-b .loop-bridge{
 .arc-roll img{height:100%;width:auto;aspect-ratio:16 / 9;object-fit:cover;border-radius:8px;display:block;}
 @keyframes arcRoll{to{transform:translateX(-50%);}}
 @media (hover:none){ .arc-roll{display:none;} }
+
+/* celular estreito (iPhone SE, 375px): o menu do topo do hero não cabia e
+   cortava o "EN / PT" na borda direita */
+@media (max-width:400px){
+  .hero-nav{padding:18px 14px;}
+  .hero-nav-links{gap:10px;}
+  .hero-nav-links a{letter-spacing:.14em;}
+}
