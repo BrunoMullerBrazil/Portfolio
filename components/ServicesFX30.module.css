@@ -108,14 +108,34 @@
 .counter b{color:var(--amb);font-weight:500;}
 
 @media (max-width:900px){
-  .wrap{height:460vh;}
-  .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start;padding:76px 20px 20px;gap:8px;}
-  .copy{max-width:none;gap:10px;order:2;}
-  .stage{order:1;height:58vh;}
-  .cam{height:56vh;}
+  /* celular: câmera em cima, texto da etapa embaixo, tudo dentro da tela
+     visível (svh desconta as barras do navegador) e acima do botão do
+     WhatsApp e do aviso de cookies */
+  .wrap{height:440vh;}
+  .stick{
+    height:100vh;height:100svh;
+    grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-content:stretch;
+    padding:72px 20px 88px;gap:6px;
+  }
+  .copy{max-width:none;gap:8px;order:2;}
+  .stage{order:1;height:auto;min-height:0;}
+  .cam{height:min(44svh,390px);}
   .views,.stamp{display:none;}
-  .head{font-size:24px;}
-  .item{display:none;}
+  .eyebrow{font-size:10px;}
+  .head{font-size:20px;}
+  .list{margin:0;}
+  .item{display:none;padding:10px 0;}
   .itemOn{display:grid;border-bottom:1px solid rgba(255,255,255,.06);}
-  .word{font-size:28vw;}
+  .itemOn .desc{max-height:96px;margin-top:6px;}
+  .desc{font-size:13px;line-height:1.5;}
+  .name{font-size:18px;}
+  .word{font-size:26vw;}
+  .counter{bottom:8px;}
+  .tag i{width:14px;}
+  .tag b{width:22px;height:22px;font-size:9px;}
+}
+@media (max-width:900px) and (max-height:700px){
+  .cam{height:34svh;}
+  .head{font-size:18px;}
+  .itemOn .desc{max-height:80px;}
 }
