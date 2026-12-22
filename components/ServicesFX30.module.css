@@ -1,0 +1,80 @@
+/* Serviços como prancha técnica de uma FX30 desmontada (/teste). */
+.wrap{
+  --ink:rgba(236,229,216,.82);--ink2:rgba(236,229,216,.38);--ink3:rgba(236,229,216,.16);
+  --amb:#ffc23d;--paper:#0d0f0e;
+  position:relative;height:420vh;border-top:1px solid rgba(255,255,255,.05);
+  padding:0 !important;
+}
+.stick{
+  position:sticky;top:0;height:100vh;display:grid;
+  grid-template-columns:minmax(300px,.8fr) 1.6fr;gap:clamp(20px,3vw,56px);
+  align-items:center;padding:84px 48px 24px;overflow:hidden;
+}
+.copy{display:flex;flex-direction:column;gap:22px;max-width:440px;}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2);}
+.head{
+  font-family:var(--font-franie),var(--font-inter),sans-serif;font-weight:60;
+  font-size:clamp(28px,3vw,46px);line-height:1.02;letter-spacing:-.02em;color:#f2ede4;margin:0;
+}
+.list{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;}
+.item{
+  display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;
+  border-top:1px solid rgba(255,255,255,.06);cursor:default;
+  transition:opacity .35s ease;opacity:.42;
+}
+.item:last-child{border-bottom:1px solid rgba(255,255,255,.06);}
+.itemOn{opacity:1;}
+.n{font-family:var(--font-mono,ui-monospace),monospace;font-size:11px;color:var(--ink2);padding-top:5px;}
+.itemOn .n{color:var(--amb);}
+.txt{display:flex;flex-direction:column;}
+.name{font-family:var(--font-franie),var(--font-inter),sans-serif;font-weight:60;font-size:20px;color:#f2ede4;}
+.piece{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-top:2px;}
+.desc{
+  font-size:14px;line-height:1.55;color:#c9c2b6;max-height:0;overflow:hidden;opacity:0;
+  transition:max-height .5s cubic-bezier(.16,1,.3,1),opacity .4s ease,margin .4s ease;
+}
+.itemOn .desc{max-height:120px;opacity:1;margin-top:8px;}
+
+.draw{position:relative;height:100%;display:flex;align-items:center;}
+.svg{width:100%;height:auto;max-height:86vh;overflow:visible;}
+.grid path{stroke:rgba(255,255,255,.028);stroke-width:1;fill:none;}
+.axis{stroke:var(--ink3);stroke-width:1;stroke-dasharray:10 6 2 6;fill:none;}
+
+.part{cursor:default;}
+.part path,.part circle,.part ellipse{transition:stroke .35s ease,fill .35s ease;}
+.part .fill{fill:var(--paper);stroke:none;}
+.part .face{fill:var(--paper);stroke:var(--ink);stroke-width:1.4;}
+.part .face2{fill:#121715;stroke:var(--ink);stroke-width:1.4;}
+.part .ln{fill:none;stroke:var(--ink);stroke-width:1.4;}
+.part .hid{fill:none;stroke:var(--ink3);stroke-width:1;stroke-dasharray:4 4;}
+.part .thin{fill:none;stroke:var(--ink2);stroke-width:1;}
+.part .glass{fill:rgba(255,255,255,.03);stroke:var(--ink2);stroke-width:1;}
+.part .glint{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2;stroke-linecap:round;}
+.part .sensor{fill:rgba(255,255,255,.04);stroke:var(--ink2);stroke-width:1;}
+.part .chip{fill:#1a1f1c;stroke:var(--ink);stroke-width:1.2;}
+.part .rec{fill:#ff2a1a;stroke:none;}
+.part .mark{fill:var(--ink2);font:600 13px/1 var(--font-inter),sans-serif;letter-spacing:.18em;}
+.dim{--ink:rgba(236,229,216,.3);--ink2:rgba(236,229,216,.13);--ink3:rgba(236,229,216,.07);}
+.dim .glint{stroke:rgba(255,255,255,.16);}
+.dim .rec{opacity:.4;}
+.on .face,.on .face2,.on .ln,.on .chip{stroke:var(--amb);}
+.on .thin,.on .glass,.on .sensor{stroke:rgba(255,194,61,.6);}
+.on .face{fill:#14130e;}
+
+.tag circle{fill:var(--paper);stroke:var(--ink2);stroke-width:1;transition:stroke .3s,fill .3s;}
+.tag text{fill:var(--ink2);font:500 12px/1 var(--font-mono,ui-monospace),monospace;text-anchor:middle;}
+.tagOn circle{stroke:var(--amb);fill:var(--amb);}
+.tagOn text{fill:#0d0f0e;}
+
+.stamp path{fill:none;stroke:var(--ink3);stroke-width:1;}
+.stamp text{fill:var(--ink2);font:500 10px/1 var(--font-inter),sans-serif;letter-spacing:.14em;}
+
+@media (max-width:900px){
+  .wrap{height:380vh;}
+  .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start;padding:76px 20px 20px;gap:8px;}
+  .copy{max-width:none;gap:10px;order:2;}
+  .draw{order:1;height:auto;}
+  .head{font-size:24px;}
+  .item{display:none;}
+  .itemOn{display:grid;border-bottom:1px solid rgba(255,255,255,.06);}
+}
