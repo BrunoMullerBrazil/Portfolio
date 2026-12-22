@@ -147,3 +147,34 @@ html.pal-b .hero-greeting{--hot:#ffc23d;--glow:rgba(255,170,30,.38);}
 }
 .hero-sound:hover,
 [class*="WorkStack_watch"]:hover{--rr:240px;}
+
+/* Arquivo de trabalhos: preview mudo do vídeo no hover (WorksArchive
+   hoverPreview). Entra por cima da capa só quando o vídeo já está tocando. */
+.arc-thumb .arc-peek{
+  position:absolute;border:0;pointer-events:none;opacity:0;transition:opacity .45s var(--ease);
+  top:50%;left:50%;width:100%;height:100%;transform:translate(-50%,-50%);object-fit:cover;
+}
+.arc-thumb iframe.arc-peek{width:max(100%,calc(100cqh * 16 / 9));height:max(100%,calc(100cqw * 9 / 16));}
+.arc-thumb[data-orient="vertical"] iframe.arc-peek{width:max(100%,calc(100cqh * 9 / 16));height:max(100%,calc(100cqw * 16 / 9));}
+.arc-thumb{container-type:size;}
+.arc-thumb .arc-peek.on{opacity:1;}
+
+/* ── Fonte dos títulos (components/FontToggle.tsx) ────────────────────
+   Vale para o título e o cliente dos cases e, na paleta B, para o
+   "Oi, eu sou Bruno.". --dfont / --dw / --dset mudam por opção. */
+.font-toggle{top:118px;}
+.font-ico{font-family:var(--font-anton),sans-serif;font-size:13px;letter-spacing:0;}
+@media (max-width:768px){ .font-toggle{top:auto;bottom:96px;} }
+html{--dfont:var(--font-anton);--dw:400;--dset:normal;--dls:-.005em;}
+html[data-dfont="archivo"]{--dfont:var(--f-archivo);--dw:800;--dset:"wdth" 62;--dls:-.01em;}
+html[data-dfont="bigshoulders"]{--dfont:var(--f-bigshoulders);--dw:800;--dset:normal;--dls:0em;}
+html[data-dfont="antonio"]{--dfont:var(--f-antonio);--dw:700;--dset:normal;--dls:-.01em;}
+html[data-dfont="league"]{--dfont:var(--f-league);--dw:400;--dset:normal;--dls:.005em;}
+html [class*="WorkStack_title"],
+html [class*="WorkStack_kicker"],
+html.pal-b .hero-greeting,
+html.pal-b .hero-greeting .hg-line:not(.hg-line-subtitle){
+  font-family:var(--dfont),sans-serif;font-weight:var(--dw);font-variation-settings:var(--dset);
+}
+html [class*="WorkStack_title"]{letter-spacing:var(--dls);}
+html.pal-b .hero-greeting em{font-variation-settings:var(--dset);}
