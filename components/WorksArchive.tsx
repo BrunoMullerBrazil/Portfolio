@@ -94,6 +94,110 @@ function LoopThumb({ src, poster }: { src: string; poster?: string }) {
   return <video ref={ref} className="arc-loop" src={src} poster={poster} muted loop playsInline preload="metadata" aria-hidden="true" />;
 }
 
+/*
+ * Prévia das coleções (baralhos) com o mouse em cima:
+ *   - imagens: a esteira passa com as peças em fila;
+ *   - vídeos: montagem em corte seco no player e a tira de miniaturas
+ *     quadradas embaixo. Mouse numa miniatura trava naquele episódio;
+ *     fora da tira, a montagem segue. Um vídeo toca por vez.
+ * No celular a prévia roda quando a coleção está no meio da tela.
+ */
+const CUT = 1600;
+const shortName = (s: string) => (s.includes("—") ? s.split("—").pop()!.trim() : s);
+function DeckPreview({ members, name, cover, video, lang }: {
+  members: Project[]; name: string; cover: (p: Project) => string | null; video: boolean; lang: "pt" | "en";
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const stage = useRef<HTMLSpanElement>(null);
+  const [act, setAct] = useState(false);
+  const [i, setI] = useState(0);
+  const [held, setHeld] = useState(false);
+  const n = members.length;
+  const strip = members.slice(0, 12);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tile = ref.current?.closest(".arc-tile");
+    if (!tile) return;
+    if (window.matchMedia("(hover: hover)").matches) {
+      const on = () => setAct(true);
+      const off = () => { setAct(false); setHeld(false); };
+      tile.addEventListener("mouseenter", on);
+      tile.addEventListener("mouseleave", off);
+      return () => { tile.removeEventListener("mouseenter", on); tile.removeEventListener("mouseleave", off); };
+    }
+    const io = new IntersectionObserver(([e]) => setAct(e.isIntersecting), { rootMargin: "-30% 0px -30% 0px" });
+    io.observe(tile);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => { if (!act) setI(0); }, [act]);
+  useEffect(() => {
+    if (!video || !act || held) return;
+    const iv = setInterval(() => setI((k) => (k + 1) % n), CUT);
+    return () => clearInterval(iv);
+  }, [video, act, held, n]);
+  useEffect(() => {
+    const st = stage.current;
+    if (!st) return;
+    st.querySelectorAll("video").forEach((v, k) => {
+      if (k === i && act) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+    });
+  }, [i, act]);
+  const first = members[0];
+  const firstCover = cover(first);
+  return (
+    <span ref={ref} className={"arc-thumb arc-deck-stack dk " + (video ? "dk-v" : "dk-i") + (act ? " act" : "") + (held ? " held" : "")}
+      style={{ "--n": strip.length, "--dur": (n * 1.8).toFixed(1) + "s", "--cut": CUT / 1000 + "s" } as React.CSSProperties}>
+      <i className="dk-edge e2" aria-hidden="true" />
+      <i className="dk-edge e1" aria-hidden="true" />
+      <span className="dk-clip">
+        <span className="dk-cover">
+          {first.loop && !act ? <LoopThumb src={withBasePath(first.loop)} poster={firstCover || undefined} />
+            : firstCover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={firstCover} alt="" loading="lazy" />}
+        </span>
+        {act && !video && (
+          <span className="dk-track" aria-hidden="true">
+            {[...members, ...members].map((m, k) => {
+              const c = cover(m);
+              return <span key={k} className="dk-c">{c && /* eslint-disable-next-line @next/next/no-img-element */ <img src={c} alt="" />}</span>;
+            })}
+          </span>
+        )}
+        {act && video && (
+          <>
+            <span ref={stage} className="dk-stage" aria-hidden="true">
+              {members.map((m, k) => {
+                const c = cover(m);
+                return (
+                  <span key={m.id} className={"dk-s" + (k === i ? " on" : "")}>
+                    {m.loop ? <video src={withBasePath(m.loop)} poster={c || undefined} muted loop playsInline preload="auto" />
+                      : c && /* eslint-disable-next-line @next/next/no-img-element */ <img src={c} alt="" />}
+                  </span>
+                );
+              })}
+            </span>
+            <span key={"f" + i} className={"dk-flash" + (i ? " go" : "")} aria-hidden="true" />
+            <span className="dk-city" aria-hidden="true">{shortName(t(members[i].name, lang))}</span>
+            <span className="dk-tc" aria-hidden="true">{pad(i + 1)} / {pad(n)}{held && <i>{lang === "en" ? "held" : "travado"}</i>}</span>
+            <span className="dk-strip" onMouseLeave={() => setHeld(false)}>
+              {strip.map((m, k) => {
+                const c = cover(m);
+                return (
+                  <span key={m.id} className={"dk-sq" + (k === i ? " sel" : "")} onMouseEnter={() => { setHeld(true); setI(k); }}>
+                    {c && /* eslint-disable-next-line @next/next/no-img-element */ <img src={c} alt="" />}
+                    {k === i && <b key={"b" + i + (held ? "h" : "")} />}
+                  </span>
+                );
+              })}
+            </span>
+          </>
+        )}
+        <span className="arc-deck-title">{name}</span>
+      </span>
+      <span className="arc-deck-count">{pad(n)}</span>
+    </span>
+  );
+}
+
 function insetFrom(r: DOMRect) {
   const vw = window.innerWidth, vh = window.innerHeight;
   return `inset(${r.top.toFixed(1)}px ${(vw - r.right).toFixed(1)}px ${(vh - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${(r.height / 2).toFixed(1)}px)`;
@@ -446,27 +550,13 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                         aria-expanded={false}
                         onClick={() => setOpenGroups((s) => ({ ...s, [c.g.id]: true }))}
                       >
-                        <span className="arc-thumb arc-deck-stack" style={{ "--n": Math.min(c.members.length, 4) } as React.CSSProperties}>
-                          {c.members
-                            .slice(0, 4)
-                            .map((m, d) => ({ m, d }))
-                            .reverse()
-                            .map(({ m, d }) => {
-                              const src = coverOf(m);
-                              return (
-                                <span key={m.id} className="arc-deck-card" style={{ "--d": d } as React.CSSProperties}>
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  {d === 0 && m.loop ? (
-                                    <LoopThumb src={withBasePath(m.loop)} poster={src || undefined} />
-                                  ) : (
-                                    src && <img src={src} alt="" loading="lazy" />
-                                  )}
-                                  {d === 0 && <span className="arc-deck-title">{t(c.g.name, lang)}</span>}
-                                </span>
-                              );
-                            })}
-                          <span className="arc-deck-count">{pad(c.members.length)}</span>
-                        </span>
+                        <DeckPreview
+                          members={c.members}
+                          name={t(c.g.name, lang)}
+                          cover={coverOf}
+                          lang={lang}
+                          video={c.members.some((m) => m.kind !== "image")}
+                        />
                         <span className="arc-meta">
                           <span className="arc-name arc-deck-sub">{t(c.g.sub, lang)}</span>
                           <span className="arc-client">{[c.members[0].client, c.members[0].year].filter(Boolean).join(" • ")}</span>
