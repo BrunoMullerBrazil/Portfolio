@@ -11,7 +11,7 @@ import s from "./ServicesFX30.module.css";
  * Teste (/teste): Serviços como o desenho técnico da câmera desmontada, peça
  * por peça. As peças saem de um desenho de linhas (public/fx30): cada uma é
  * recortada no navegador e vira máscara, então a cor do traço vem do CSS.
- * Rolando, a câmera montada se abre (vista explodida) e depois passa por
+ * Entrando na tela, a câmera montada se abre (vista explodida) e depois passa por
  * cinco etapas, uma por serviço: a peça daquele serviço sai do eixo e acende,
  * a palavra da etapa aparece grande atrás, as outras peças recuam.
  */
@@ -228,8 +228,10 @@ export default function ServicesFX30() {
         const r = el.getBoundingClientRect();
         const run = r.height - window.innerHeight;
         const p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
-        setE(ease((p - 0.02) / 0.16));
-        setAct(p < 0.22 ? -1 : Math.min(PARTS.length - 1, Math.floor(((p - 0.22) / 0.74) * PARTS.length)));
+        // abre enquanto a seção entra na tela: montada só no primeiro instante
+        const enter = (window.innerHeight - r.top) / window.innerHeight;
+        setE(ease((enter - 0.15) / 0.6));
+        setAct(p < 0.04 ? -1 : Math.min(PARTS.length - 1, Math.floor(((p - 0.04) / 0.92) * PARTS.length)));
       }
       raf = requestAnimationFrame(tick);
     };
