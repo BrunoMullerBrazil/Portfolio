@@ -75,6 +75,25 @@ function parseVimeo(link: string): { vimeoId: string; vimeoHash?: string } | nul
 
 const pad = (n: number) => (n < 10 ? "0" : "") + n;
 
+// capa em loop: um trecho curto e mudo que só toca enquanto está na tela
+function LoopThumb({ src, poster }: { src: string; poster?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setStill(true);
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { rootMargin: "120px" });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  if (still && poster) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={poster} alt="" loading="lazy" />;
+  }
+  return <video ref={ref} className="arc-loop" src={src} poster={poster} muted loop playsInline preload="metadata" aria-hidden="true" />;
+}
+
 function insetFrom(r: DOMRect) {
   const vw = window.innerWidth, vh = window.innerHeight;
   return `inset(${r.top.toFixed(1)}px ${(vw - r.right).toFixed(1)}px ${(vh - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${(r.height / 2).toFixed(1)}px)`;
@@ -437,7 +456,11 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                               return (
                                 <span key={m.id} className="arc-deck-card" style={{ "--d": d } as React.CSSProperties}>
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  {src && <img src={src} alt="" loading="lazy" />}
+                                  {d === 0 && m.loop ? (
+                                    <LoopThumb src={withBasePath(m.loop)} poster={src || undefined} />
+                                  ) : (
+                                    src && <img src={src} alt="" loading="lazy" />
+                                  )}
                                   {d === 0 && <span className="arc-deck-title">{t(c.g.name, lang)}</span>}
                                 </span>
                               );
@@ -486,7 +509,9 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                     onMouseLeave={hoverPreview ? () => setPeek((k) => (k === p.id + "" ? null : k)) : undefined}
                   >
                     <span className="arc-thumb" data-orient={p.orientation}>
-                      {p.src ? (
+                      {p.src && p.loop ? (
+                        <LoopThumb src={withBasePath(p.loop)} poster={p.poster ? withBasePath(p.poster) : undefined} />
+                      ) : p.src ? (
                         p.poster ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={withBasePath(p.poster)} alt="" loading="lazy" />
