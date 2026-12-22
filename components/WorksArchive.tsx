@@ -146,13 +146,21 @@ function packGrid(list: { key: string; shape: Shape; moving?: boolean }[], cols:
     const [r, c] = firstFree()!;
     // vizinhos já postos (esquerda, acima, direita): se algum se mexe, esta casa
     // pede uma peça parada, para as animadas não encostarem umas nas outras
-    const near = [own[r]?.[c - 1], own[r - 1]?.[c], own[r]?.[c + 1]];
-    const calm = near.some((k) => k && movingKey.has(k));
+    const touchesMover = (x: Rect) => {
+      for (let y = x.r - 1; y <= x.r + x.h; y++)
+        for (let z = x.c - 1; z <= x.c + x.w; z++) {
+          const edge = (y === x.r - 1 || y === x.r + x.h) !== (z === x.c - 1 || z === x.c + x.w);
+          const k = edge ? own[y]?.[z] : undefined;
+          if (k && movingKey.has(k)) return true;
+        }
+      return false;
+    };
     let pick = 0, best = -1e9;
-    for (let k = 0; k < Math.min(5, queue.length); k++) {
+    for (let k = 0; k < Math.min(6, queue.length); k++) {
       const q = queue[k];
-      const [w, h] = SPAN[q.shape];
-      const sc = (fits(r, c, w, h) ? 2 : 0) + (calm ? (q.moving ? -3 : 1) : q.moving ? 1 : 0) - k * 0.6;
+      const sh0 = FALL[q.shape].find((x) => fits(r, c, SPAN[x][0], SPAN[x][1])) || "sq";
+      const x = { c, r, w: SPAN[sh0][0], h: SPAN[sh0][1] };
+      const sc = (sh0 === q.shape ? 2 : 0) + (q.moving ? (touchesMover(x) ? -6 : 1) : 0) - k * 0.6;
       if (sc > best) { best = sc; pick = k; }
     }
     const it = queue.splice(pick, 1)[0];
