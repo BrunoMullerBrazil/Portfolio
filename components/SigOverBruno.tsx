@@ -66,8 +66,23 @@ export default function SigOverBruno() {
     if (greet) ro.observe(greet);
     window.addEventListener("resize", place);
     document.fonts?.ready.then(place);
+    // a palavra só para de mexer depois da entrada e da troca de fonte:
+    // reposiciona a cada quadro nos primeiros segundos e quando a própria
+    // palavra muda de tamanho
+    const t0 = performance.now();
+    let raf = 0;
+    const follow = () => {
+      place();
+      if (performance.now() - t0 < 6000) raf = requestAnimationFrame(follow);
+    };
+    raf = requestAnimationFrame(follow);
+    document.fonts?.addEventListener?.("loadingdone", place);
+    const word = document.querySelectorAll(".hero-greeting .hg-line")[2]?.querySelector(".hg-w");
+    if (word) ro.observe(word);
     return () => {
       ro.disconnect();
+      cancelAnimationFrame(raf);
+      document.fonts?.removeEventListener?.("loadingdone", place);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", fade);
       el?.remove();
