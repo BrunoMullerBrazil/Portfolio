@@ -332,6 +332,8 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-cell.s-wide{grid-column:span 2;}
    o bloco tipográfico abre a grade e o bloco de cor vai na casa reservada */
 html:is(.pal-b,:has(.pal-toggle)) .arc-grid.packed::before{grid-column:1 / span 2;grid-row:1;}
 html:is(.pal-b,:has(.pal-toggle)) .arc-grid.packed::after{grid-column:var(--ac,1);grid-row:var(--ar,1);aspect-ratio:auto;}
+/* filtro com poucas peças: sem casa reservada, sem bloco de cor (antes ele caía por cima do "Sem recorte.") */
+html:is(.pal-b,:has(.pal-toggle)) .arc-grid.packed:not(.has-ac)::after{display:none;}
 /* coleção aberta: os episódios já aparecem em cor */
 html:is(.pal-b,:has(.pal-toggle)) .arc-cell.is-ep .arc-thumb img,html:is(.pal-b,:has(.pal-toggle)) .arc-cell.is-ep .arc-thumb video{filter:none;}
 html:is(.pal-b,:has(.pal-toggle)) .arc-fill{border-radius:16px;background:rgb(22,52,46);box-shadow:inset 0 0 0 1px rgba(255,194,61,.14);}
