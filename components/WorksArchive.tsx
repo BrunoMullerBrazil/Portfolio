@@ -30,10 +30,13 @@ const EASE_IN = "cubic-bezier(.7,0,.84,0)";
 
 const FILTERS: { label: Translated; value: "all" | Project["filter"] }[] = [
   { label: dict.filterAll, value: "all" },
-  { label: dict.filterBrandFilm, value: "brand-film" },
   { label: dict.filterInstitucional, value: "institucional" },
-  { label: dict.filterBts, value: "bts" },
+  { label: dict.filterAutoral, value: "autoral" },
+  { label: dict.filterCampanha, value: "campanha" },
   { label: dict.filterMotion, value: "motion" },
+  { label: dict.filterProduto, value: "produto" },
+  { label: dict.filterDesign, value: "design" },
+  { label: dict.filterDepoimento, value: "depoimento" },
 ];
 
 const L = {
@@ -642,7 +645,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
     year: String(new Date().getFullYear()),
     desc: { pt: "", en: "" },
     tags: { pt: "", en: "" },
-    filter: "brand-film",
+    filter: "institucional",
     vimeoId: "",
     orientation: "horizontal",
   });
@@ -1115,10 +1118,13 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
 }
 
 const CATS: { v: ProjectData["filter"]; l: string }[] = [
-  { v: "brand-film", l: "Brand film" },
   { v: "institucional", l: "Institucional" },
-  { v: "bts", l: "Making of / BTS" },
+  { v: "autoral", l: "Autorais" },
+  { v: "campanha", l: "Campanhas e anúncios" },
   { v: "motion", l: "Motion" },
+  { v: "produto", l: "Produto" },
+  { v: "design", l: "Design e ativação" },
+  { v: "depoimento", l: "Depoimentos e educativos" },
 ];
 
 function ProjectForm({
