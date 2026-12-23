@@ -8,6 +8,8 @@ import { withBasePath } from "@/lib/basePath";
 import { FOLDER_DATA, PROJECT_DATA, PROJECTS, vimeoPageUrl, vimeoPlayerUrl, type Project, type ProjectData } from "@/lib/projects";
 import { commitFiles, getToken, setToken } from "@/lib/ghPublish";
 import { SplitText } from "./SplitText";
+import { CaseStage } from "./CaseStage";
+import { CASES } from "@/lib/cases";
 
 /*
  * Arquivo — every project in a grid, opened from a pill under the stage.
@@ -519,6 +521,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   // séries (mais de um episódio/versão) viram um baralho; abrir espalha os vídeos na grade
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [stage, setStage] = useState<{ members: Project[]; name: string; sub: string } | null>(null);
+  const [caseId, setCaseId] = useState<string | null>(null);
   const [cols, setCols] = useState(4);
   useEffect(() => {
     const read = () => setCols(window.innerWidth <= 620 ? 2 : window.innerWidth <= 1000 ? 3 : 4);
@@ -799,13 +802,14 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (stage) setStage(null);
+      if (caseId) setCaseId(null);
+      else if (stage) setStage(null);
       else if (playing) stopPlaying();
       else doClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, playing, stage, stopPlaying, doClose]);
+  }, [open, playing, stage, caseId, stopPlaying, doClose]);
 
   // capas para a grade que rola dentro do botão (duas faixas, sentidos opostos)
   const covers = ALL.map((p) => (p.src ? (p.poster ? withBasePath(p.poster) : null) : thumbs[p.vimeoId] || null)).filter(
@@ -903,7 +907,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                         className="arc-tile arc-deck"
                         data-cursor="click"
                         aria-expanded={false}
-                        onClick={() => setStage({ members: c.members, name: t(c.g.name, lang), sub: t(c.g.sub, lang) })}
+                        onClick={() => (CASES[c.g.id] ? setCaseId(c.g.id) : setStage({ members: c.members, name: t(c.g.name, lang), sub: t(c.g.sub, lang) }))}
                       >
                         <DeckPreview
                           members={c.members}
@@ -1060,6 +1064,8 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                 />
               </div>
             )}
+
+            {caseId && CASES[caseId] && <CaseStage data={CASES[caseId]} lang={lang} onClose={() => setCaseId(null)} />}
 
             {stage && (
               <CollectionStage members={stage.members} name={stage.name} sub={stage.sub} cover={coverOf} lang={lang} onClose={() => setStage(null)} />
