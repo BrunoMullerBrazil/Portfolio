@@ -950,6 +950,31 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
   useEffect(() => {
     sheetRef.current?.classList.toggle("crow-tour", !!crowDlg);
   }, [crowDlg]);
+  // no tour, o vídeo ocupa só o espaço livre acima do corvo: o topete
+  // pode encostar nele, o resto do corpo não
+  useEffect(() => {
+    const fr = frameRef.current;
+    const dlg = sheetRef.current?.querySelector<HTMLElement>(".crow-dlg");
+    if (!crowDlg || !playing || !fr || !dlg) return;
+    const fit = () => {
+      const h = parseFloat(fr.style.height), top = parseFloat(fr.style.top);
+      if (!h) return;
+      const perch = dlg.querySelector<HTMLElement>(".crow-perch")?.offsetHeight || 0;
+      const y0 = 20;
+      const y1 = window.innerHeight - parseFloat(getComputedStyle(dlg).bottom) - dlg.offsetHeight - perch * 0.82;
+      const k = Math.min(1, Math.max(0.2, (y1 - y0) / h));
+      fr.style.setProperty("--tour-s", k.toFixed(4));
+      fr.style.setProperty("--tour-y", ((y0 + y1) / 2 - (top + h / 2)).toFixed(1) + "px");
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(dlg);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [crowDlg, playing, fmt]);
   useEffect(() => {
     if (!open) {
       setCrowDlg(null);
@@ -1237,7 +1262,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
             </div>
 
             {crowDlg && (
-              <CorvoDialog key={crowDlg.title} face={crowDlg.face} title={crowDlg.title} sub={crowDlg.sub} buttons={crowDlg.buttons} lang={lang} onClose={endTour} />
+              <CorvoDialog key={crowDlg.title} face={crowDlg.face} title={crowDlg.title} sub={crowDlg.sub} buttons={crowDlg.buttons} lang={lang} onClose={endTour} perch={!stage && !caseId} />
             )}
 
             {caseId && CASES[caseId] && <CaseStage data={CASES[caseId]} lang={lang} onClose={() => setCaseId(null)} />}

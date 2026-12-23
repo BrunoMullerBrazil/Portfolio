@@ -54,11 +54,37 @@ export function CorvoTile({ force, hop, onClick, lang }: { force: CorvoPose | nu
   );
 }
 
+// durante a fala ele sai do quadro e fica em pé na borda da caixa
+function CorvoPerch() {
+  const [pose, setPose] = useState<CorvoPose>("wave");
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setPose("idle"); return; }
+    let t = 0;
+    const rest = () => { setPose("idle"); t = window.setTimeout(act, 2200 + Math.random() * 2800); };
+    const act = () => {
+      const r = Math.random();
+      const [p, d] = r < 0.5 ? (["blink", 160] as const) : r < 0.8 ? (["look", 1500] as const) : (["sip", 1300] as const);
+      setPose(p);
+      t = window.setTimeout(rest, d);
+    };
+    t = window.setTimeout(rest, 1100);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <span className="crow-perch" aria-hidden="true">
+      {POSES.map((p) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={p} src={src(p)} alt="" className={p === pose ? "on" : ""} draggable={false} />
+      ))}
+    </span>
+  );
+}
+
 export type CorvoFace = "neutro" | "animado" | "sorriso";
 export type CorvoButton = { label: string; primary?: boolean; onClick: () => void };
 
-export function CorvoDialog({ face, title, sub, buttons, onClose, lang }: {
-  face: CorvoFace; title: string; sub?: string; buttons: CorvoButton[]; onClose: () => void; lang: "pt" | "en";
+export function CorvoDialog({ face, title, sub, buttons, onClose, lang, perch = true }: {
+  face: CorvoFace; title: string; sub?: string; buttons: CorvoButton[]; onClose: () => void; lang: "pt" | "en"; perch?: boolean;
 }) {
   const [typed, setTyped] = useState(0);
   const [shown, setShown] = useState(false);
@@ -75,6 +101,7 @@ export function CorvoDialog({ face, title, sub, buttons, onClose, lang }: {
   const skip = useCallback(() => setTyped(title.length), [title]);
   return (
     <div className={"crow-dlg" + (shown ? " in" : "")} role="dialog" aria-live="polite" aria-label={lang === "en" ? "The crow" : "O corvo"} onClick={(e) => { e.stopPropagation(); if (!done) skip(); }}>
+      {perch && <CorvoPerch />}
       <div className="crow-face">
         <span className="crow-face-box" />
         {(["neutro", "animado", "sorriso"] as CorvoFace[]).map((f) => (
