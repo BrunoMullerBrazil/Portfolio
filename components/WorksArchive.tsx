@@ -1230,6 +1230,12 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
               </div>
             )}
 
+            {/* vinheta desfocada atrás da fala; com um vídeo ou case aberto ela sai, para não cobrir a obra */}
+            <div className={"crow-vig" + (crowDlg && !playing && !stage && !caseId ? " in" : "")} aria-hidden="true">
+              <i />
+              <i />
+            </div>
+
             {crowDlg && (
               <CorvoDialog key={crowDlg.title} face={crowDlg.face} title={crowDlg.title} sub={crowDlg.sub} buttons={crowDlg.buttons} lang={lang} onClose={endTour} />
             )}
