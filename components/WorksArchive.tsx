@@ -10,6 +10,7 @@ import { commitFiles, getToken, setToken } from "@/lib/ghPublish";
 import { SplitText } from "./SplitText";
 import { CaseStage } from "./CaseStage";
 import { CASES } from "@/lib/cases";
+import { CorvoTile, CorvoDialog, type CorvoPose, type CorvoFace, type CorvoButton } from "./Corvo";
 
 /*
  * Arquivo — every project in a grid, opened from a pill under the stage.
@@ -797,6 +798,165 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
     a.onfinish = () => setPlaying(null);
   }, []);
 
+  // ── o corvo: recepção na primeira visita e o tour dos favoritos ──
+  const [crowForce, setCrowForce] = useState<CorvoPose | null>(null);
+  const [crowHop, setCrowHop] = useState(false);
+  const [crowDlg, setCrowDlg] = useState<{ face: CorvoFace; title: string; sub?: string; buttons: CorvoButton[] } | null>(null);
+  const filtersRef = useRef<HTMLDivElement>(null);
+  const en = lang === "en";
+  const crowSeen = () => {
+    try {
+      localStorage.setItem("aue-corvo", "1");
+    } catch {}
+  };
+  const closeAll = useCallback(() => {
+    setVideoOn(false);
+    setPlaying(null);
+    setStage(null);
+    setCaseId(null);
+  }, []);
+  const centerRect = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    return new DOMRect(w / 2 - 90, h / 2 - 120, 180, 240);
+  };
+  const playFirst = (test: (p: Project) => boolean) => {
+    const p = PROJECTS.find(test);
+    if (!p) return;
+    tileRectRef.current = centerRect();
+    setVideoOn(false);
+    setFmt(0);
+    setPlaying(p);
+  };
+  const openGroup = (id: string) => {
+    const members = PROJECTS.filter((x) => x.group?.id === id);
+    if (!members.length) return;
+    setStage({ members, name: t(members[0].group!.name, lang), sub: t(members[0].group!.sub, lang) });
+  };
+  const STEPS: { title: string; face: CorvoFace; go: () => void }[] = [
+    {
+      face: "animado",
+      title: en ? "Start here: Bruno's path, told in collage." : "Começa por aqui: a trajetória do Bruno, contada em colagem.",
+      go: () => playFirst((p) => /Trajet/.test(p.name.pt)),
+    },
+    {
+      face: "neutro",
+      title: en ? "CIEnP's institutional film: script, edit, graphics and voiceover." : "O institucional do CIEnP: roteiro, montagem, grafismos e narração.",
+      go: () => playFirst((p) => /^CIEnP/.test(p.name.pt)),
+    },
+    {
+      face: "animado",
+      title: en ? "A whole afternoon at the salon, told by the one in the chair." : "Uma tarde inteira no salão, contada por quem sentou na cadeira.",
+      go: () => playFirst((p) => /tarde inteira/.test(p.name.pt)),
+    },
+    {
+      face: "sorriso",
+      title: en ? "Ah para né: his own format, one series per city. Each story is an episode." : "Ah para né: um formato dele, uma série por cidade. Cada story é um episódio.",
+      go: () => openGroup("ah-para-ne"),
+    },
+    {
+      face: "neutro",
+      title: en ? "Now the backstage: a whole strategy, from diagnosis to risks." : "Agora o bastidor: uma estratégia inteira, do diagnóstico aos riscos.",
+      go: () => setCaseId("eu-amo-salao"),
+    },
+  ];
+  const endTour = useCallback(() => {
+    crowSeen();
+    closeAll();
+    setCrowDlg(null);
+    setCrowForce(null);
+  }, [closeAll]);
+  const tourStep = (i: number) => {
+    closeAll();
+    if (i >= STEPS.length) {
+      sheetRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      const fl = filtersRef.current;
+      if (fl) {
+        fl.classList.remove("crow-hint");
+        void fl.offsetWidth;
+        fl.classList.add("crow-hint");
+      }
+      setCrowForce("wave");
+      setCrowDlg({
+        face: "sorriso",
+        title: en ? "From here on it's up to you. Filter by type up top, or just scroll." : "Daqui pra frente é com você. Filtra por tipo ali em cima, ou sai rolando.",
+        buttons: [{ label: en ? "Thanks, crow" : "Valeu, corvo", primary: true, onClick: endTour }],
+      });
+      return;
+    }
+    const st = STEPS[i];
+    window.setTimeout(st.go, 380);
+    setCrowDlg({
+      face: st.face,
+      title: st.title,
+      sub: (en ? "Favorite " : "Favorito ") + (i + 1) + (en ? " of " : " de ") + STEPS.length,
+      buttons: [
+        { label: en ? "Next" : "Próximo", primary: true, onClick: () => tourStep(i + 1) },
+        { label: en ? "Leave the tour" : "Sair do tour", onClick: endTour },
+      ],
+    });
+  };
+  const crowIntro = (again: boolean) => {
+    setCrowForce("wave");
+    setCrowDlg({
+      face: "neutro",
+      title: again
+        ? en ? "Want me to show you the favorites again?" : "Quer que eu te mostre os favoritos de novo?"
+        : en ? "Hey. First time here?" : "Opa. Primeira vez aqui?",
+      sub: again ? undefined : en ? "I picked the 5 brightest works in the house." : "Separei os 5 trabalhos mais brilhantes da casa.",
+      buttons: [
+        {
+          label: again ? (en ? "Let's go" : "Bora") : en ? "Yes" : "É sim",
+          primary: true,
+          onClick: () => {
+            setCrowForce(null);
+            tourStep(0);
+          },
+        },
+        {
+          label: again ? (en ? "Not now" : "Agora não") : en ? "I know it" : "Já conheço",
+          onClick: () => {
+            crowSeen();
+            setCrowForce(null);
+            setCrowDlg(
+              again
+                ? null
+                : {
+                    face: "sorriso",
+                    title: en ? "Then make yourself at home. I'll be in my frame." : "Então fica à vontade. Tô aqui no meu quadro.",
+                    buttons: [{ label: en ? "Thanks" : "Valeu", primary: true, onClick: () => setCrowDlg(null) }],
+                  }
+            );
+          },
+        },
+      ],
+    });
+  };
+  // primeira visita: susto, pulo, pisca, acena e pergunta
+  useEffect(() => {
+    if (!open || editing) return;
+    let seen = false;
+    try {
+      seen = localStorage.getItem("aue-corvo") === "1";
+    } catch {}
+    if (seen) return;
+    const ts: number[] = [];
+    ts.push(window.setTimeout(() => { setCrowForce("startle"); setCrowHop(true); }, 1100));
+    ts.push(window.setTimeout(() => { setCrowHop(false); setCrowForce("blink"); }, 1700));
+    ts.push(window.setTimeout(() => setCrowForce("idle"), 1880));
+    ts.push(window.setTimeout(() => crowIntro(false), 2300));
+    return () => ts.forEach((x) => window.clearTimeout(x));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, editing]);
+  useEffect(() => {
+    sheetRef.current?.classList.toggle("crow-tour", !!crowDlg);
+  }, [crowDlg]);
+  useEffect(() => {
+    if (!open) {
+      setCrowDlg(null);
+      setCrowForce(null);
+    }
+  }, [open]);
+
   // Escape: player first, then the archive
   useEffect(() => {
     if (!open) return;
@@ -870,7 +1030,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                 </button>
               </div>
 
-              <div className="arc-filters">
+              <div className="arc-filters" ref={filtersRef}>
                 {usedFilters.map((f) => (
                   <button
                     key={f.value}
@@ -887,6 +1047,11 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                 className={"arc-grid" + (pack ? " packed" : "")}
                 style={pack?.accent ? ({ "--ac": pack.accent.c + 1, "--ar": pack.accent.r + 1 } as React.CSSProperties) : undefined}
               >
+                {pack && !editing && (
+                  <div className="arc-crow-cell">
+                    <CorvoTile force={crowForce} hop={crowHop} lang={lang} onClick={() => crowIntro(true)} />
+                  </div>
+                )}
                 {editing && (
                   <button type="button" className="arc-tile arc-add" style={{ "--i": 0 } as React.CSSProperties} onClick={() => setForm(newItem())}>
                     <span className="arc-thumb">
@@ -1063,6 +1228,10 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   }}
                 />
               </div>
+            )}
+
+            {crowDlg && (
+              <CorvoDialog key={crowDlg.title} face={crowDlg.face} title={crowDlg.title} sub={crowDlg.sub} buttons={crowDlg.buttons} lang={lang} onClose={endTour} />
             )}
 
             {caseId && CASES[caseId] && <CaseStage data={CASES[caseId]} lang={lang} onClose={() => setCaseId(null)} />}
