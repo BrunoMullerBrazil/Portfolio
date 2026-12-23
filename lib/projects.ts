@@ -16,7 +16,7 @@ export type ProjectData = {
   year: string;
   desc: Translated;
   tags: Translated;
-  filter: "brand-film" | "bts" | "motion" | "institucional";
+  filter: "institucional" | "autoral" | "campanha" | "motion" | "produto" | "design" | "depoimento";
   vimeoId: string;
   vimeoHash?: string; // unlisted videos need the hash from their share link
   orientation: "horizontal" | "vertical";
