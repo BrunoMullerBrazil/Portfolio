@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Logo } from "./Logo";
+import { CorvoHero } from "./Corvo";
 import { withBasePath } from "@/lib/basePath";
+import { introExpand, onIntroExpand } from "@/lib/heroIntro";
 import { useLanguage, t } from "@/lib/LanguageContext";
 import { dict } from "@/lib/translations";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -63,6 +65,7 @@ export default function Hero() {
   const heroScrollCueRef = useRef<HTMLDivElement>(null);
   const heroNavRef = useRef<HTMLDivElement>(null);
   const heroStickyRef = useRef<HTMLDivElement>(null);
+  const crowRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLElement>(null);
   const soundBtnRef = useRef<HTMLButtonElement>(null);
   const reelCloseRef = useRef<HTMLButtonElement>(null);
@@ -274,6 +277,7 @@ export default function Hero() {
       const vw = window.innerWidth;
       const isMobile = vw <= 768;
       let leftVal: string, txVal: string;
+      let cardX = vw / 2; // centro do card
       if (isMobile) {
         // celular: o card fica centrado, abaixo do texto (antes ficava
         // ancorado à direita, por cima do fim das linhas do título)
@@ -283,6 +287,7 @@ export default function Hero() {
         const { W0 } = baseMediaSize(vw, window.innerHeight);
         const expansion = Math.max(0, Math.min((w - W0) / (vw - W0), 1));
         const cx = cardCx + (vw / 2 - cardCx) * expansion;
+        cardX = cx;
         leftVal = (cx - w / 2).toFixed(1) + "px";
         txVal = "none";
       } else {
@@ -300,6 +305,12 @@ export default function Hero() {
       if (css === lastCss) return;
       lastCss = css;
       hm!.style.cssText = css;
+      // o corvo pisa na borda de cima do card
+      const crow = crowRef.current;
+      if (crow) {
+        crow.style.setProperty("--cw", w.toFixed(1) + "px");
+        crow.style.transform = `translate(calc(${cardX.toFixed(1)}px - 50%),calc(${top.toFixed(1)}px - 97%))`;
+      }
 
       const iframe = hm!.querySelector<HTMLIFrameElement>("iframe");
       if (iframe) {
@@ -324,7 +335,7 @@ export default function Hero() {
     // playback each time.
     // The hero video (Vimeo player — the heaviest thing on the page) starts
     // loading only once the page itself has finished loading. The loader is
-    // still on screen then, so it's ready by the time the capsule lands.
+    // still on screen then, so it's ready by the time the letters open onto it.
     let videoAllowed = false;
     function allowVideo() {
       if (videoAllowed) return;
@@ -352,7 +363,8 @@ export default function Hero() {
       const { W0: W, H0: H } = baseMediaSize(vw, vh);
       syncVideoSrc();
       layoutDesktop();
-      setM(W, H, 20, vw <= 768 ? mobileTop(H, 0) : (vh - H) / 2);
+      if (introExpand() > 0) updH();
+      else setM(W, H, 20, vw <= 768 ? mobileTop(H, 0) : (vh - H) / 2);
       // Visibility before the loader hands over is gated in CSS
       // (body:not(.media-ready)). Setting opacity inline here used to hide
       // the video again on every window resize after load.
@@ -370,7 +382,8 @@ export default function Hero() {
       const expandVh = vw <= 768 ? 1.8 : 3;
       const { W0, H0 } = baseMediaSize(vw, vh);
       const t1 = Math.min(sy / (vh * expandVh), 1),
-        e1 = eic(t1);
+        // na abertura do site o loader mostra o vídeo em tela cheia e o recolhe
+        e1 = Math.max(eic(t1), introExpand());
       const cW = W0 + (vw - W0) * e1,
         cH = H0 + (vh - H0) * e1,
         cR = 20 * (1 - e1);
@@ -424,6 +437,7 @@ export default function Hero() {
       });
     }
     window.addEventListener("scroll", onScroll, { passive: true });
+    const offIntro = onIntroExpand(updH);
     updH();
     // re-measure once the display font and the signature have their real size
     function relayout() {
@@ -451,6 +465,7 @@ export default function Hero() {
       cancelAnimationFrame(raf);
       if (scrollRaf !== null) cancelAnimationFrame(scrollRaf);
       window.removeEventListener("scroll", onScroll);
+      offIntro();
       revealObserver?.disconnect();
       window.removeEventListener("site:loop", replayHero);
       document.removeEventListener("mousemove", onMouseMoveKick);
@@ -518,6 +533,9 @@ export default function Hero() {
           <div className="hero-role-line">{t(dict.heroRoleLine, lang)}</div>
         </div>
 
+        <div className="hero-crow" ref={crowRef} aria-hidden="true">
+          <CorvoHero />
+        </div>
         <div id="heroMedia" ref={heroMediaRef}>
           <div className="hero-media-inner">
             <iframe

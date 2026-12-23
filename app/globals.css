@@ -600,28 +600,14 @@ body.dark-mode .hero-nav-logo svg path { fill: #e0dbd1; }
   }
 
 /* ── LOADER STYLES ── */
-#loader { position:fixed;inset:0;z-index:9500;pointer-events:none;background:#0e100c; }
-#ld-grid{ position:absolute;inset:0;
-  background:
-    repeating-linear-gradient(0deg,transparent 0 33px,rgba(202,210,182,.05) 33px 34px),
-    repeating-linear-gradient(90deg,transparent 0 33px,rgba(202,210,182,.05) 33px 34px),
-    repeating-linear-gradient(45deg,rgba(255,255,255,.014) 0 1px,transparent 1px 7px),
-    radial-gradient(120% 92% at 50% 46%,#191c13 0%,#111309 56%,#0c0d09 100%);
-}
-#ld-center{ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);will-change:transform;
-  width:clamp(280px,42vw,560px);display:flex;flex-direction:column;align-items:center;gap:24px; }
-#ld-logo{ width:100%;height:auto;display:block;overflow:visible;
-  filter:drop-shadow(0 0 26px rgba(255,255,255,.06)); }
-#ld-ink{ position:absolute;left:0;top:0;width:100%;pointer-events:none; }
-#ld-logo{ position:relative; }
-#ld-logo-fill{ fill:#ffffff; }
-#ld-pct{ font-family:var(--font-gcgrind),sans-serif;font-size:12px;letter-spacing:.3em;
-  color:rgba(255,255,255,.5);padding-left:.3em; }
-#ld-pct span{ opacity:.55; }
-/* Loader noise: its own grain, over the mark too; stepped, not scrolled */
-#ld-noise{ position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;
-  background-repeat:repeat;opacity:1;animation:grain .75s steps(9) infinite; }
-@media (prefers-reduced-motion: reduce){ #ld-noise{animation:none;} }
+#loader{position:fixed;inset:0;z-index:9500;pointer-events:none;overflow:hidden;}
+#ld-back{position:absolute;inset:0;background:rgb(9,17,15);}
+#ld-mask{position:absolute;inset:0;width:100%;height:100%;}
+#ld-mask path{fill:rgb(9,17,15);}
+#ld-center{position:absolute;inset:0;display:grid;place-items:center;}
+#ld-logo{width:clamp(190px,22vw,340px);height:auto;display:block;overflow:visible;}
+.ld-track{fill:rgb(30,58,51);}
+.ld-fill{fill:#fff;}
 /* ── FIM LOADER CSS ── */
 
 /* Pausar animações do site enquanto o loader está ativo */
@@ -1078,16 +1064,14 @@ footer.credits{display:block;padding:110px 48px 26px;border-top:1px solid rgba(2
   #tc-label.roll,#tc[data-state="play"] .tc-dot{animation:none;}
 }
 
-/* ═══ LOADER — o trema (components/Loader.tsx) ═══ */
-.ld-dot{fill:#ffffff;}
-#ld-morph{position:absolute;inset:0;background:#ffffff;opacity:0;pointer-events:none;clip-path:inset(50% 50% 50% 50%);will-change:clip-path,opacity;}
-
-/* Hero video stays hidden until the loader's capsule lands on its card.
+/* Hero video stays hidden until the loader's letters open onto it.
    Gated on the inner element: #heroMedia's own inline style is rewritten
    by Hero.tsx on every scroll frame. */
 .hero-media-inner{transition:opacity .35s ease;}
 body:not(.media-ready) .hero-media-inner{opacity:0;}
 body:not(.media-ready) #heroMedia{box-shadow:none !important;}
+/* em tela cheia, na abertura, o card é só imagem */
+body:not(.site-ready) :is(.hero-sound,.hero-scroll-cue){visibility:hidden;}
 
 /* ═══ Créditos: the trema drops in over the last stretch ═══ */
 .credits-dots{position:absolute;inset:0;overflow:visible;}
@@ -1136,9 +1120,6 @@ body:not(.media-ready) #heroMedia{box-shadow:none !important;}
 .film-grit{position:absolute;inset:0;pointer-events:none;}
 .film-grit-dust{position:absolute;left:-30%;right:-30%;top:-45%;bottom:-60%;width:160%;height:205%;pointer-events:none;}
 @media (prefers-reduced-motion: reduce){.film-grit-dust{display:none;}}
-
-/* Loader nib: the umlaut dot writing — a soft glow while it holds the pen */
-.ld-dot.nib{filter:url(#ld-glow);}
 
 /* ═══ ARQUIVO — every project (components/WorksArchive.tsx) ═══ */
 .arc-open-wrap{display:flex;justify-content:center;margin-top:34px;}
@@ -1633,6 +1614,18 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-deck .arc-meta{position:absolute;z-index:
 @keyframes crowGo{to{transform:translateX(300%);}}
 @keyframes crowLegs{from{background-position:0 0;}to{background-position:114.2857% 0;}}
 @media (prefers-reduced-motion:reduce){.crow-peek-bird,.crow-peek.on .crow-peek-bird,.crow-peek-alert,.crow-peek-say,.crow-peek-alert.on,.crow-peek-say.on{transition:none;}}
+
+/* o corvo na home: sai de trás do vídeo, anda pela borda de cima e fica ali
+   com o café; quando a rolagem começa a abrir o vídeo, ele se abaixa */
+.hero-crow{position:absolute;left:0;top:0;z-index:4;--w:clamp(62px,7.4vw,112px);width:var(--w);height:var(--w);pointer-events:none;clip-path:inset(-20% -200% 0);}
+.hero-crow i{position:absolute;top:0;left:0;width:100%;height:100%;transform:translateY(104%);transition:transform .22s cubic-bezier(.5,0,.9,.4);}
+.hero-crow.up i{transform:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1);}
+.hero-crow img,.hero-crow b{position:absolute;inset:0;width:100%;height:100%;opacity:0;image-rendering:pixelated;}
+.hero-crow .on{opacity:1;}
+.hero-crow b{background-size:800% 100%;animation:crowLegs .64s steps(8) infinite paused;}
+.hero-crow b.on{animation-play-state:running;}
+@media (max-width:768px) and (max-height:700px){.hero-crow{--w:50px;}}
+@media (prefers-reduced-motion:reduce){.hero-crow i,.hero-crow.up i{transition:none;}}
 
 /* caixa de diálogo do corvo */
 .crow-dlg{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:100;width:min(960px,calc(100vw - 32px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end;padding:22px 56px 22px 24px;border-radius:22px;background:#121210;box-shadow:inset 0 0 0 1.5px #ffc23d,0 24px 60px rgba(0,0,0,.55);transform:translate(-50%,24px);opacity:0;transition:opacity .35s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);}

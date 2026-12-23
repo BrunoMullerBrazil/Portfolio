@@ -54,6 +54,93 @@ export function CorvoTile({ force, hop, onClick, lang }: { force: CorvoPose | nu
   );
 }
 
+// ── Na home: depois da abertura ele surge de trás do vídeo, dá uns passos pela
+// borda de cima e para com o café. A rolagem o manda de volta. ──
+const STEP_MS = 80; // um quadro da caminhada
+const STEP = 1 / 15; // quanto ele anda por quadro, em larguras do corpo
+export function CorvoHero() {
+  const root = useRef<HTMLElement>(null);
+  const [up, setUp] = useState(false);
+  const [walking, setWalking] = useState(false);
+  const [pose, setPose] = useState<CorvoPose>("idle");
+  useEffect(() => {
+    const el = root.current;
+    const host = el?.parentElement;
+    if (!el || !host) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let t = 0, iv = 0, shown = false, walked = false;
+    const later = (ms: number, fn: () => void) => { t = window.setTimeout(fn, ms); };
+    const atTop = () => window.scrollY < window.innerHeight * 0.04;
+    const place = (x: number) => { el.style.left = x.toFixed(1) + "px"; };
+    // o quanto cabe andar para cada lado do centro do card
+    const room = () => Math.max(0, (parseFloat(getComputedStyle(host).getPropertyValue("--cw")) || 0) / 2 - host.offsetWidth / 2 - 6);
+    const idle = () => {
+      setPose("idle");
+      later(2200 + Math.random() * 2800, () => {
+        const r = Math.random();
+        const [p, d] = r < 0.5 ? (["blink", 160] as const) : r < 0.8 ? (["sip", 1300] as const) : (["look", 1500] as const);
+        setPose(p);
+        later(d, idle);
+      });
+    };
+    const walk = () => {
+      const w = host.offsetWidth, to = room();
+      let x = -to;
+      if (to < w * 0.3) { place(0); idle(); return; }
+      setWalking(true);
+      iv = window.setInterval(() => {
+        x = Math.min(to, x + w * STEP);
+        place(x);
+        if (x >= to) { window.clearInterval(iv); walked = true; setWalking(false); idle(); }
+      }, STEP_MS);
+    };
+    const show = () => {
+      if (shown || !atTop()) return;
+      shown = true;
+      window.clearTimeout(t);
+      place(reduce || walked ? room() : -room());
+      setPose("idle");
+      setUp(true);
+      if (!reduce) later(walked ? 600 : 750, walked ? idle : walk);
+    };
+    const hide = () => {
+      if (!shown) return;
+      shown = false;
+      window.clearTimeout(t);
+      window.clearInterval(iv);
+      setWalking(false);
+      setUp(false);
+    };
+    let ready = false;
+    let wait = 0;
+    const onScroll = () => {
+      if (!atTop()) { window.clearTimeout(wait); wait = 0; hide(); }
+      else if (ready && !shown && !wait) wait = window.setTimeout(() => { wait = 0; show(); }, 350);
+    };
+    const start = () => { ready = true; wait = window.setTimeout(() => { wait = 0; show(); }, reduce ? 0 : 1100); };
+    const mo = new MutationObserver(() => { if (document.body.classList.contains("site-ready")) { mo.disconnect(); start(); } });
+    if (document.body.classList.contains("site-ready")) start();
+    else mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      mo.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(t); window.clearTimeout(wait); window.clearInterval(iv);
+    };
+  }, []);
+  // o pai recorta tudo abaixo da borda do card e recebe o "up" da subida
+  useEffect(() => { root.current?.parentElement?.classList.toggle("up", up); }, [up]);
+  return (
+    <i ref={root}>
+      {POSES.filter((p) => p !== "startle" && p !== "doze" && p !== "wave").map((p) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={p} src={src(p)} alt="" className={!walking && p === pose ? "on" : ""} draggable={false} />
+      ))}
+      <b className={walking ? "on" : ""} style={{ backgroundImage: `url("${withBasePath("/corvo/passos.webp")}")` }} />
+    </i>
+  );
+}
+
 // durante a fala ele sai do quadro e fica em pé na borda da caixa
 function CorvoPerch() {
   const [pose, setPose] = useState<CorvoPose>("wave");

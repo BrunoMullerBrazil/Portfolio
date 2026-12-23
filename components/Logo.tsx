@@ -8,12 +8,6 @@ export const LOGO_DOTS = [
   "M 903.67 901.07 L 917.57 865.07 L 1000.43 860.4 L 986.43 898.06 Z",
   "M 1009.6 900.91 L 1023.37 864.87 L 1105.18 860.3 L 1091.3 898.12 Z",
 ] as const;
-// Resting centres of the two dots, in the logo's viewBox units.
-export const LOGO_DOT_CENTERS = [
-  { x: 952, y: 881 },
-  { x: 1057, y: 880 },
-] as const;
-
 export function Logo({
   className,
   style,
