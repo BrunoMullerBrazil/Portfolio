@@ -20,10 +20,13 @@ const GRADS = [
 
 const FILTERS: { label: Translated; value: "all" | Project["filter"] }[] = [
   { label: dict.filterAll, value: "all" },
-  { label: dict.filterBrandFilm, value: "brand-film" },
   { label: dict.filterInstitucional, value: "institucional" },
-  { label: dict.filterBts, value: "bts" },
+  { label: dict.filterAutoral, value: "autoral" },
+  { label: dict.filterCampanha, value: "campanha" },
   { label: dict.filterMotion, value: "motion" },
+  { label: dict.filterProduto, value: "produto" },
+  { label: dict.filterDesign, value: "design" },
+  { label: dict.filterDepoimento, value: "depoimento" },
 ];
 
 // The project title is painted imperatively (this whole stage is driven
