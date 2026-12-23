@@ -130,6 +130,8 @@ function CollectionStage({ members, name, sub, cover, lang, onClose }: {
     const card = tr?.children[i] as HTMLElement | undefined;
     if (!st || !tr || !card) return;
     tr.style.setProperty("--x", st.clientWidth / 2 - (card.offsetLeft + card.offsetWidth / 2) + "px");
+    // o degradê das bordas só usa a sobra: nunca encosta no episódio da vez
+    st.style.setProperty("--fade", Math.max(0, Math.min(st.clientWidth * 0.32, (st.clientWidth - card.offsetWidth) / 2 - 8)).toFixed(0) + "px");
   }, [i]);
   useEffect(() => { center(); }, [center]);
   useEffect(() => { window.addEventListener("resize", center); return () => window.removeEventListener("resize", center); }, [center]);
@@ -162,6 +164,7 @@ function CollectionStage({ members, name, sub, cover, lang, onClose }: {
       <div className="cs-shade" onClick={onClose} />
       <div className="cs-wrap">
         <div className="cs-stage" ref={stageRef}>
+          <div className="cs-win">
           <div className="cs-track" ref={trackRef}>
             {members.map((m, k) => {
               const c = cover(m);
@@ -201,6 +204,7 @@ function CollectionStage({ members, name, sub, cover, lang, onClose }: {
                 </div>
               );
             })}
+          </div>
           </div>
           <button type="button" className="cs-arrow prev" onClick={() => go(i - 1)} aria-label={en ? "Previous" : "Anterior"}>←</button>
           <button type="button" className="cs-arrow next" onClick={() => go(i + 1)} aria-label={en ? "Next" : "Próximo"}>→</button>
