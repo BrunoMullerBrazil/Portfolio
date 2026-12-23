@@ -357,11 +357,7 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{
   display:flex;align-items:flex-end;padding:22px 24px;border-radius:16px;
   font-family:var(--font-anton),sans-serif;font-weight:400;text-transform:uppercase;
   font-size:clamp(48px,6.4vw,100px);line-height:.9;letter-spacing:.01em;color:rgb(14,48,42);
-  /* contraluz: a luz nasce atrás do corvo, do mesmo lado do brilho nas costas dele */
-  background:
-    repeating-linear-gradient(90deg,transparent 0 31px,rgba(120,62,0,.07) 31px 32px),
-    radial-gradient(64% 78% at 47% 46%,#ffe39a 0,#ffcf5c 34%,rgba(255,194,61,0) 100%),
-    linear-gradient(200deg,#ffc23d 0,#f6ae2a 62%,#e2921a 100%);
+  background:#ffc23d;
   box-shadow:none;overflow:hidden;
 }
 html:is(.pal-b,:has(.pal-toggle)) .arc-cell:nth-child(5){order:1;}
