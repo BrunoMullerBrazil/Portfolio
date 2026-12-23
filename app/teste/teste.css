@@ -251,6 +251,11 @@ html.pal-b .loop-bridge{
   mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 62%,transparent 100%);
 }
 .contact-hl{margin:0;}
+.contact-hl-link{display:inline-block;max-width:100%;transition:transform .5s cubic-bezier(.22,1,.36,1);}
+.contact-hl-link:hover{transform:rotate(-2deg) scale(1.03);}
+.contact-hl-link:active{transform:scale(.98);}
+.contact-hl-link:focus-visible{outline:2px solid #ffc23d;outline-offset:10px;border-radius:16px;}
+@media (prefers-reduced-motion: reduce){.contact-hl-link,.contact-hl-link:hover{transform:none;transition:none;}}
 .contact-hl-img{width:min(100%,620px);}
 .contact-lead{
   margin:0 0 clamp(28px,4.4vh,44px);max-width:34ch;text-wrap:balance;
@@ -258,7 +263,7 @@ html.pal-b .loop-bridge{
   font-size:clamp(16px,1.45vw,20px);line-height:1.5;color:#c9c2b6;
 }
 .cmail{display:block;padding:0 0 clamp(20px,3vh,28px);border-bottom:1px solid rgba(236,229,216,.16);transition:border-color .3s;}
-.cmail-top,.cchan-lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9a958d;}
+.cmail-top,.cchan-lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9a958d;}
 .cmail-top{display:flex;justify-content:space-between;gap:16px;margin-bottom:12px;}
 .cmail-val{
   display:block;white-space:nowrap;

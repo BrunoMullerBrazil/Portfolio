@@ -38,13 +38,16 @@ export default function Contact() {
       data-scene-label={t({ pt: "Contato", en: "Contact" }, lang)}
     >
       <h2 className="contact-hl reveal">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          data-depth="0.06"
-          className="contact-hl-img"
-          src={withBasePath("/assets/logos/vamos.webp")}
-          alt="Vamos trabalhar juntos."
-        />
+        {/* o adesivo parece botão, então é um: mesma ação do email */}
+        <a href={"mailto:" + EMAIL} className="contact-hl-link" onClick={handleEmailClick}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            data-depth="0.06"
+            className="contact-hl-img"
+            src={withBasePath("/assets/logos/vamos.webp")}
+            alt={t({ pt: "Vamos trabalhar juntos: escrever um email", en: "Let's work together: send an email" }, lang)}
+          />
+        </a>
       </h2>
       <div className="contact-body" data-belt>
         <p className="contact-lead reveal">{t(LEAD, lang)}</p>
