@@ -95,6 +95,143 @@ function LoopThumb({ src, poster }: { src: string; poster?: string }) {
 }
 
 /*
+ * Coleção aberta: palco + stories + gaveta.
+ * O episódio da vez fica grande no centro, com os vizinhos esmaecidos dos
+ * lados; toca inteiro, mudo de início, com barra de progresso pela duração
+ * real e passa sozinho ao terminar. A gaveta à direita lista a série.
+ * No celular vira stories em tela cheia, e a lista sobe como gaveta.
+ */
+function CollectionStage({ members, name, sub, cover, lang, onClose }: {
+  members: Project[]; name: string; sub: string; cover: (p: Project) => string | null; lang: "pt" | "en"; onClose: () => void;
+}) {
+  const [i, setI] = useState(0);
+  const [prog, setProg] = useState(0);
+  const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const [shown, setShown] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const vidRef = useRef<HTMLVideoElement>(null);
+  const n = members.length;
+  const cur = members[i];
+  const en = lang === "en";
+  const go = useCallback((k: number) => { setI(((k % n) + n) % n); setProg(0); setPaused(false); }, [n]);
+  useEffect(() => { const r = requestAnimationFrame(() => setShown(true)); return () => cancelAnimationFrame(r); }, []);
+  // centraliza o episódio da vez
+  const center = useCallback(() => {
+    const st = stageRef.current, tr = trackRef.current;
+    const card = tr?.children[i] as HTMLElement | undefined;
+    if (!st || !tr || !card) return;
+    tr.style.setProperty("--x", st.clientWidth / 2 - (card.offsetLeft + card.offsetWidth / 2) + "px");
+  }, [i]);
+  useEffect(() => { center(); }, [center]);
+  useEffect(() => { window.addEventListener("resize", center); return () => window.removeEventListener("resize", center); }, [center]);
+  // teclado: setas trocam, espaço pausa (Esc é tratado pelo arquivo)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") go(i + 1);
+      else if (e.key === "ArrowLeft") go(i - 1);
+      else if (e.key === " ") { e.preventDefault(); setPaused((p) => !p); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go, i]);
+  useEffect(() => {
+    const v = vidRef.current;
+    if (!v) return;
+    if (paused) v.pause(); else v.play().catch(() => {});
+  }, [paused, i]);
+  const kindOf = (p: Project) => (p.kind === "image" ? "img" : p.src ? "vid" : "vimeo");
+  const ratio = (p: Project) => p.ratio || (/_16x9\./.test(p.src || "") ? 16 / 9 : /_4x5\./.test(p.src || "") ? 4 / 5 : p.orientation === "vertical" || /_9x16\./.test(p.src || "") ? 9 / 16 : 16 / 9);
+  const bars = (
+    <span className="cs-bars" aria-hidden="true">
+      {members.map((m, k) => (
+        <i key={m.id}><b style={{ width: (k < i ? 1 : k === i ? (kindOf(cur) === "vid" ? prog : 1) : 0) * 100 + "%" }} /></i>
+      ))}
+    </span>
+  );
+  return (
+    <div className={"cs" + (shown ? " in" : "")} role="dialog" aria-modal="true" aria-label={name}>
+      <div className="cs-shade" onClick={onClose} />
+      <div className="cs-wrap">
+        <div className="cs-stage" ref={stageRef}>
+          <div className="cs-track" ref={trackRef}>
+            {members.map((m, k) => {
+              const c = cover(m);
+              const on = k === i;
+              return (
+                <div key={m.id} className={"cs-card" + (on ? " cur" : "")} style={{ aspectRatio: String(ratio(m)) }} onClick={() => !on && go(k)}>
+                  {on && kindOf(m) === "vid" ? (
+                    <video ref={vidRef} key={m.src} src={withBasePath(m.src!)} poster={c || undefined} muted={muted} playsInline autoPlay
+                      onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setProg(v.currentTime / v.duration); }}
+                      onEnded={() => go(i + 1)} />
+                  ) : on && kindOf(m) === "vimeo" ? (
+                    <iframe key={m.vimeoId} src={vimeoPlayerUrl(m, "autoplay=1&muted=1&title=0&byline=0&portrait=0")} allow="autoplay; fullscreen; picture-in-picture" title={t(m.name, lang)} />
+                  ) : on && kindOf(m) === "img" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={withBasePath(m.src || m.poster || "")} alt={t(m.name, lang)} />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    c && <img src={c} alt="" loading="lazy" />
+                  )}
+                  {on && (
+                    <>
+                      {bars}
+                      <span className="cs-tap" aria-hidden="true">
+                        <button type="button" tabIndex={-1} className="l" onClick={(e) => { e.stopPropagation(); go(i - 1); }} />
+                        <button type="button" tabIndex={-1} className="r" onClick={(e) => { e.stopPropagation(); go(i + 1); }} />
+                      </span>
+                      <span className="cs-cap">
+                        <span className="cs-ep">{shortName(t(m.name, lang))}<small>{(en ? "Episode " : "Episódio ") + pad(k + 1) + (en ? " of " : " de ") + pad(n)}</small></span>
+                        {kindOf(m) === "vid" && (
+                          <button type="button" className="cs-snd" onClick={(e) => { e.stopPropagation(); setMuted((x) => !x); }} aria-label={muted ? (en ? "Sound on" : "Ligar som") : (en ? "Mute" : "Tirar som")}>
+                            {muted ? (en ? "Sound" : "Som") : (en ? "Mute" : "Mudo")}
+                          </button>
+                        )}
+                      </span>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <button type="button" className="cs-arrow prev" onClick={() => go(i - 1)} aria-label={en ? "Previous" : "Anterior"}>←</button>
+          <button type="button" className="cs-arrow next" onClick={() => go(i + 1)} aria-label={en ? "Next" : "Próximo"}>→</button>
+          <button type="button" className="cs-sheetbtn" onClick={() => setSheet((x) => !x)}>{en ? "Episodes" : "Episódios"}</button>
+          <button type="button" className="cs-x cs-x-m" onClick={onClose} aria-label={en ? "Close" : "Fechar"}>×</button>
+        </div>
+        <aside className={"cs-drawer" + (sheet ? " up" : "")}>
+          <button type="button" className="cs-x" onClick={onClose} aria-label={en ? "Close" : "Fechar"}>×</button>
+          <h3 className="cs-title">{name}</h3>
+          <span className="cs-meta">{sub} · {pad(n)} {n > 1 ? (en ? "pieces" : "peças") : en ? "piece" : "peça"}</span>
+          <div className="cs-list">
+            {members.map((m, k) => {
+              const c = cover(m);
+              return (
+                <button key={m.id} type="button" className={"cs-row" + (k === i ? " cur" : "")} onClick={() => { go(k); setSheet(false); }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {c ? <img src={c} alt="" loading="lazy" /> : <span />}
+                  <span className="cs-ep">{shortName(t(m.name, lang))}<small>{m.client}{m.year ? " · " + m.year : ""}</small></span>
+                  <i>{pad(k + 1)}</i>
+                  {k === i && kindOf(m) === "vid" && <span className="cs-pr" style={{ width: prog * 100 + "%" }} />}
+                </button>
+              );
+            })}
+          </div>
+          {kindOf(cur) === "vid" && (
+            <div className="cs-ctrl">
+              <button type="button" className="cs-pill" onClick={() => setPaused((p) => !p)}>{paused ? (en ? "Play" : "Continuar") : (en ? "Pause" : "Pausar")}</button>
+              <button type="button" className="cs-pill" onClick={() => setMuted((x) => !x)}>{muted ? (en ? "Sound on" : "Ligar som") : (en ? "Mute" : "Tirar som")}</button>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/*
  * Prévia das coleções (baralhos) com o mouse em cima:
  *   - imagens: a esteira passa com as peças em fila;
  *   - vídeos: montagem em corte seco no player e a tira de miniaturas
@@ -378,6 +515,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
 
   // séries (mais de um episódio/versão) viram um baralho; abrir espalha os vídeos na grade
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [stage, setStage] = useState<{ members: Project[]; name: string; sub: string } | null>(null);
   const [cols, setCols] = useState(4);
   useEffect(() => {
     const read = () => setCols(window.innerWidth <= 620 ? 2 : window.innerWidth <= 1000 ? 3 : 4);
@@ -658,12 +796,13 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (playing) stopPlaying();
+      if (stage) setStage(null);
+      else if (playing) stopPlaying();
       else doClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, playing, stopPlaying, doClose]);
+  }, [open, playing, stage, stopPlaying, doClose]);
 
   // capas para a grade que rola dentro do botão (duas faixas, sentidos opostos)
   const covers = ALL.map((p) => (p.src ? (p.poster ? withBasePath(p.poster) : null) : thumbs[p.vimeoId] || null)).filter(
@@ -761,7 +900,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                         className="arc-tile arc-deck"
                         data-cursor="click"
                         aria-expanded={false}
-                        onClick={() => setOpenGroups((s) => ({ ...s, [c.g.id]: true }))}
+                        onClick={() => setStage({ members: c.members, name: t(c.g.name, lang), sub: t(c.g.sub, lang) })}
                       >
                         <DeckPreview
                           members={c.members}
@@ -917,6 +1056,10 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   }}
                 />
               </div>
+            )}
+
+            {stage && (
+              <CollectionStage members={stage.members} name={stage.name} sub={stage.sub} cover={coverOf} lang={lang} onClose={() => setStage(null)} />
             )}
 
             {playing && (
