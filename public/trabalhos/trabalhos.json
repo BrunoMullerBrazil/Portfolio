@@ -21,7 +21,7 @@
     },
     "client": "Gloss Express",
     "year": "2025",
-    "filter": "motion",
+    "filter": "depoimento",
     "tags": {
       "pt": "Depoimento, edição",
       "en": "Testimonial, editing"
@@ -46,7 +46,7 @@
     },
     "client": "Gloss Express",
     "year": "2025",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Formato autoral, som",
       "en": "Original format, sound"
@@ -60,7 +60,7 @@
     },
     "client": "Hai Toyota",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "tags": {
       "pt": "Campanha, edição",
       "en": "Campaign, editing"
@@ -92,7 +92,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "tags": {
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
@@ -121,7 +121,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "tags": {
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
@@ -150,7 +150,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "tags": {
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
@@ -179,7 +179,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "tags": {
       "pt": "Criativo para tráfego pago",
       "en": "Paid social ad"
@@ -208,7 +208,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
@@ -237,7 +237,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
@@ -266,7 +266,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
@@ -295,7 +295,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
@@ -324,7 +324,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
@@ -353,7 +353,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
@@ -382,7 +382,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Série por cidade, formato autoral",
       "en": "City series, original format"
@@ -434,7 +434,7 @@
     },
     "client": "Autoral",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Roteiro, colagem, motion, direção",
       "en": "Script, collage, motion, direction"
@@ -456,7 +456,7 @@
     },
     "client": "Müller",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Anúncio, motion, locução, SFX",
       "en": "Ad, motion, voiceover, SFX"
@@ -489,7 +489,7 @@
     },
     "client": "Müller",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Reels, motion, direção",
       "en": "Reels, motion, direction"
@@ -522,7 +522,7 @@
     },
     "client": "Müller",
     "year": "2026",
-    "filter": "motion",
+    "filter": "autoral",
     "tags": {
       "pt": "Motion educativo, roteiro",
       "en": "Educational motion, script"
@@ -555,7 +555,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "brand-film",
+    "filter": "autoral",
     "tags": {
       "pt": "UGC, motion de interface",
       "en": "UGC, interface motion"
@@ -589,7 +589,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "brand-film",
+    "filter": "autoral",
     "tags": {
       "pt": "UGC, motion de interface, teste A/B",
       "en": "UGC, interface motion, A/B test"
@@ -622,7 +622,7 @@
     },
     "client": "Clínica Vendramini Amorim",
     "year": "2026",
-    "filter": "motion",
+    "filter": "produto",
     "tags": {
       "pt": "Motion de produto, SaaS",
       "en": "Product motion, SaaS"
@@ -655,7 +655,7 @@
     },
     "client": "Clínica Vendramini Amorim",
     "year": "2026",
-    "filter": "motion",
+    "filter": "produto",
     "tags": {
       "pt": "Motion de produto, SaaS",
       "en": "Product motion, SaaS"
@@ -688,7 +688,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "depoimento",
     "posterAt": 3.81,
     "posterLoop": [
       16.2,
@@ -702,7 +702,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "depoimento",
     "posterAt": 27.69,
     "posterLoop": [
       21.25,
@@ -716,7 +716,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "depoimento",
     "posterAt": 42.31,
     "posterLoop": [
       0,
@@ -730,7 +730,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "depoimento",
     "posterAt": 28.1,
     "posterLoop": [
       66.38,
@@ -744,7 +744,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "depoimento",
     "posterAt": 1.93,
     "group": {
       "id": "depoimento-aline",
@@ -766,7 +766,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "posterAt": 18.83,
     "posterLoop": [
       38.77,
@@ -790,7 +790,7 @@
     },
     "client": "",
     "year": "2026",
-    "filter": "motion",
+    "filter": "depoimento",
     "posterAt": 2.13,
     "posterLoop": [
       0,
@@ -804,7 +804,7 @@
     },
     "client": "",
     "year": "2026",
-    "filter": "motion",
+    "filter": "institucional",
     "posterAt": 3.29,
     "posterLoop": [
       1.68,
@@ -818,7 +818,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "ad-escova",
       "name": {
@@ -838,7 +838,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "ad-escova",
       "name": {
@@ -858,7 +858,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "ad-escova",
       "name": {
@@ -878,7 +878,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "brand-film"
+    "filter": "depoimento"
   },
   "bisnaga-3d-na-mao_9x16.mp4": {
     "name": {
@@ -887,7 +887,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion"
+    "filter": "produto"
   },
   "depoimento-topo_9x16.mp4": {
     "name": {
@@ -896,7 +896,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "institucional"
+    "filter": "depoimento"
   },
   "gloss-week-intro-16-bits_9x16.mp4": {
     "name": {
@@ -905,7 +905,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "gloss-week",
       "name": {
@@ -925,7 +925,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "gloss-week",
       "name": {
@@ -945,7 +945,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "gloss-week",
       "name": {
@@ -965,7 +965,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "gloss-week",
       "name": {
@@ -1021,7 +1021,7 @@
     },
     "client": "Alfaparf · Gloss Express",
     "year": "2026",
-    "filter": "institucional"
+    "filter": "campanha"
   },
   "corte-alfaparf-camila_9x16.mp4": {
     "name": {
@@ -1030,7 +1030,7 @@
     },
     "client": "Alfaparf · Gloss Express",
     "year": "2026",
-    "filter": "institucional",
+    "filter": "depoimento",
     "group": {
       "id": "cortes-podcast",
       "name": {
@@ -1050,7 +1050,7 @@
     },
     "client": "Alfaparf · Gloss Express",
     "year": "2026",
-    "filter": "institucional",
+    "filter": "depoimento",
     "group": {
       "id": "cortes-podcast",
       "name": {
@@ -1070,7 +1070,7 @@
     },
     "client": "Alfaparf · Gloss Express",
     "year": "2026",
-    "filter": "institucional",
+    "filter": "depoimento",
     "group": {
       "id": "cortes-podcast",
       "name": {
@@ -1090,7 +1090,7 @@
     },
     "client": "Alfaparf · Gloss Express",
     "year": "2026",
-    "filter": "institucional",
+    "filter": "depoimento",
     "group": {
       "id": "cortes-podcast",
       "name": {
@@ -1110,7 +1110,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "institucional",
+    "filter": "depoimento",
     "group": {
       "id": "cortes-podcast",
       "name": {
@@ -1210,7 +1210,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "bts",
+    "filter": "motion",
     "group": {
       "id": "experiencia-italia",
       "name": {
@@ -1230,7 +1230,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "bts",
+    "filter": "motion",
     "group": {
       "id": "experiencia-italia",
       "name": {
@@ -1310,7 +1310,7 @@
     },
     "client": "Mapa de Salões · Gloss Express",
     "year": "2026",
-    "filter": "bts",
+    "filter": "autoral",
     "group": {
       "id": "ah-para-ne",
       "name": {
@@ -1330,7 +1330,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "posts-ia",
       "name": {
@@ -1350,7 +1350,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1371,7 +1371,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1393,7 +1393,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1414,7 +1414,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1435,7 +1435,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "ratio": 1.4995,
     "group": {
       "id": "eu-amo-salao",
@@ -1456,7 +1456,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1478,7 +1478,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1500,7 +1500,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1522,7 +1522,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1544,7 +1544,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1566,7 +1566,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1588,7 +1588,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1610,7 +1610,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1632,7 +1632,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1654,7 +1654,7 @@
     },
     "client": "Eu Amo Salão · Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "eu-amo-salao",
       "name": {
@@ -1676,7 +1676,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "gloss-week",
       "name": {
@@ -1697,7 +1697,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "gloss-week",
       "name": {
@@ -1718,7 +1718,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "gloss-week",
       "name": {
@@ -1739,7 +1739,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "gloss-week",
       "name": {
@@ -1760,7 +1760,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
@@ -1781,7 +1781,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
@@ -1803,7 +1803,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
@@ -1824,7 +1824,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
@@ -1846,7 +1846,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
@@ -1867,7 +1867,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
@@ -1889,7 +1889,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
@@ -1911,7 +1911,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
@@ -1932,7 +1932,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "posts-ia",
       "name": {
@@ -1953,7 +1953,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "design",
     "group": {
       "id": "posts-ia",
       "name": {
@@ -1974,7 +1974,7 @@
     },
     "client": "Alfaparf",
     "year": "2026",
-    "filter": "bts",
+    "filter": "produto",
     "group": {
       "id": "alfaparf-stills",
       "name": {
@@ -1995,7 +1995,7 @@
     },
     "client": "Alfaparf",
     "year": "2026",
-    "filter": "bts",
+    "filter": "produto",
     "group": {
       "id": "alfaparf-stills",
       "name": {
@@ -2016,7 +2016,7 @@
     },
     "client": "Alfaparf",
     "year": "2026",
-    "filter": "bts",
+    "filter": "produto",
     "group": {
       "id": "alfaparf-stills",
       "name": {
@@ -2037,7 +2037,7 @@
     },
     "client": "Alfaparf",
     "year": "2026",
-    "filter": "bts",
+    "filter": "produto",
     "group": {
       "id": "alfaparf-stills",
       "name": {
@@ -2058,7 +2058,7 @@
     },
     "client": "Alfaparf",
     "year": "2026",
-    "filter": "bts",
+    "filter": "produto",
     "group": {
       "id": "alfaparf-stills",
       "name": {
@@ -2079,7 +2079,7 @@
     },
     "client": "Alfaparf",
     "year": "2026",
-    "filter": "bts",
+    "filter": "produto",
     "group": {
       "id": "alfaparf-stills",
       "name": {
@@ -2100,7 +2100,7 @@
     },
     "client": "Alfaparf",
     "year": "2026",
-    "filter": "bts",
+    "filter": "produto",
     "group": {
       "id": "alfaparf-stills",
       "name": {
@@ -2121,7 +2121,7 @@
     },
     "client": "Gloss Express",
     "year": "2026",
-    "filter": "motion",
+    "filter": "campanha",
     "group": {
       "id": "namorados",
       "name": {
