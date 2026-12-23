@@ -1606,6 +1606,24 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-deck .arc-meta{position:absolute;z-index:
 @keyframes crowHop{0%{transform:translateY(0)}35%{transform:translateY(-14%)}100%{transform:translateY(0)}}
 @media (max-width:620px){.arc-crow-cell{--hd:14.5vw;--hp:16px;}.arc-crow{width:26%;right:34%;}}
 
+/* o corvo nas casas vazias: sobe pela base do quadro e fala num balão pixelado.
+   A cauda do balão cai em cima da cabeça dele; o desenho é esticado em nove
+   partes, então cantos e cauda não deformam com o tamanho da frase */
+.arc-spot{position:relative;z-index:2;overflow:hidden;border-radius:16px;pointer-events:none;container-type:size;}
+.crow-peek{--b:min(56cqw,46cqh,220px);position:absolute;inset:0;}
+.crow-peek-bird{position:absolute;left:5%;bottom:0;width:var(--b);height:var(--b);transform:translateY(104%);transition:transform .3s cubic-bezier(.5,0,.9,.4);}
+.crow-peek.on .crow-peek-bird{transform:none;transition:transform .55s cubic-bezier(.3,1.5,.5,1);}
+.crow-peek-bird img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;opacity:0;image-rendering:pixelated;}
+.crow-peek-bird img.on{opacity:1;}
+.crow-peek-alert,.crow-peek-say{position:absolute;opacity:0;transform:scale(.4);transition:transform .16s cubic-bezier(.5,0,.9,.4),opacity .12s;}
+.crow-peek-alert{left:calc(5% + var(--b) * .5);bottom:calc(var(--b) * .98);width:calc(var(--b) * .4);height:auto;margin-left:calc(var(--b) * -.2);transform-origin:50% 100%;}
+.crow-peek-say{left:calc(5% + var(--b) * .28);right:4%;bottom:calc(var(--b) * .94);transform-origin:12% 100%;
+  --u:clamp(.085px,.036cqw,.135px);border-style:solid;border-color:transparent;
+  border-width:calc(var(--u) * 152) calc(var(--u) * 140) calc(var(--u) * 249) calc(var(--u) * 249);border-image-slice:152 140 249 249 fill;border-image-repeat:stretch;}
+.crow-peek-alert.on,.crow-peek-say.on{opacity:1;transform:none;transition:transform .34s cubic-bezier(.3,1.6,.5,1),opacity .08s;}
+.crow-peek-txt{display:block;margin:calc(var(--u) * -25) calc(var(--u) * -50) calc(var(--u) * -20) calc(var(--u) * -125);font-size:clamp(12.5px,6.5cqw,20px);font-weight:600;line-height:1.18;letter-spacing:-.01em;color:#0e0e0b;text-wrap:balance;}
+@media (prefers-reduced-motion:reduce){.crow-peek-bird,.crow-peek.on .crow-peek-bird,.crow-peek-alert,.crow-peek-say,.crow-peek-alert.on,.crow-peek-say.on{transition:none;}}
+
 /* caixa de diálogo do corvo */
 .crow-dlg{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:100;width:min(960px,calc(100vw - 32px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end;padding:22px 56px 22px 24px;border-radius:22px;background:#121210;box-shadow:inset 0 0 0 1.5px #ffc23d,0 24px 60px rgba(0,0,0,.55);transform:translate(-50%,24px);opacity:0;transition:opacity .35s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);}
 .crow-dlg.in{opacity:1;transform:translate(-50%,0);}

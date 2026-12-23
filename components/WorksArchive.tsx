@@ -10,7 +10,7 @@ import { commitFiles, getToken, setToken } from "@/lib/ghPublish";
 import { SplitText } from "./SplitText";
 import { CaseStage } from "./CaseStage";
 import { CASES } from "@/lib/cases";
-import { CorvoTile, CorvoDialog, type CorvoPose, type CorvoFace, type CorvoButton } from "./Corvo";
+import { CorvoTile, CorvoSpots, CorvoDialog, type CorvoPose, type CorvoFace, type CorvoButton } from "./Corvo";
 
 /*
  * Arquivo — every project in a grid, opened from a pill under the stage.
@@ -1222,6 +1222,9 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                   <div key={"fill-" + x.r + "-" + x.c} className="arc-fill" aria-hidden="true"
                     style={{ gridColumn: `${x.c + 1} / span 1`, gridRow: `${x.r + 1} / span 1` }} />
                 ))}
+                {pack && !editing && (
+                  <CorvoSpots spots={[...(pack.accent ? [pack.accent] : []), ...pack.fill]} lang={lang} paused={!!crowDlg || !!playing || !!stage || !!caseId} />
+                )}
               </div>
             </div>
 

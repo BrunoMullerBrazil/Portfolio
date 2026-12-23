@@ -80,6 +80,117 @@ function CorvoPerch() {
   );
 }
 
+// ── O corvo nas casas vazias da grade: enquanto a pessoa rola, ele surge no
+// espaço de cor, avisa com "!" e solta uma frase. Só um por vez, e nunca junto
+// com o corvo do quadro "Sem recorte." ──
+type Spot = { c: number; r: number };
+type Line = { pt: string; en: string };
+const HINT: Line = { pt: "Passa o mouse num quadro. Ele acorda.", en: "Hover a frame. It wakes up." };
+const COFFEE: Line = { pt: "Pausa pro café. Pode rolar.", en: "Coffee break. Keep scrolling." };
+const END: Line = { pt: "Chegou no fim. Bora conversar?", en: "That's the end. Shall we talk?" };
+const BACK: Line = { pt: "Voltou? Gostou de algum.", en: "Back again? You liked one." };
+
+export function CorvoSpots({ spots, lang, paused }: { spots: Spot[]; lang: "pt" | "en"; paused: boolean }) {
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const [active, setActive] = useState(-1);
+  const sig = spots.map((s) => s.r + "," + s.c).join("|");
+
+  useEffect(() => {
+    setActive(-1);
+    const els = refs.current.slice(0, spots.length).filter((x): x is HTMLDivElement => !!x);
+    if (!els.length || paused) return;
+    const seen = new Map<Element, number>();
+    const home = els[0].closest(".arc-grid")?.querySelector(".arc-crow") || null;
+    const io = new IntersectionObserver(
+      (es) => {
+        es.forEach((e) => seen.set(e.target, e.intersectionRatio));
+        if (home && (seen.get(home) || 0) > 0.2) { setActive(-1); return; }
+        // quem já está em cena fica até quase sair; senão entra o mais visível
+        setActive((cur) => {
+          if (cur >= 0 && (seen.get(els[cur]) || 0) > 0.3) return cur;
+          let best = -1, top = 0.6;
+          els.forEach((el, i) => { const v = seen.get(el) || 0; if (v >= top) { top = v; best = i; } });
+          return best;
+        });
+      },
+      { threshold: [0, 0.2, 0.3, 0.6, 0.8, 1] }
+    );
+    els.forEach((el) => io.observe(el));
+    if (home) io.observe(home);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig, paused]);
+
+  return (
+    <>
+      {spots.map((s, i) => (
+        <div key={s.r + "-" + s.c} ref={(el) => { refs.current[i] = el; }} className="arc-spot" aria-hidden="true"
+          style={{ gridColumn: `${s.c + 1} / span 1`, gridRow: `${s.r + 1} / span 1` }}>
+          <CorvoPeek on={active === i} index={i} lang={lang} />
+        </div>
+      ))}
+    </>
+  );
+}
+
+function CorvoPeek({ on, index, lang }: { on: boolean; index: number; lang: "pt" | "en" }) {
+  const [pose, setPose] = useState<CorvoPose>("idle");
+  const [say, setSay] = useState<"" | "alert" | "talk">("");
+  const [typed, setTyped] = useState(0);
+  const [line, setLine] = useState("");
+  const visits = useRef(0);
+
+  useEffect(() => {
+    if (!on) { setSay(""); return; }
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    // a primeira casa ensina a usar a grade; as que sobram ficam no fim dela
+    const lines = [index > 0 ? END : canHover ? HINT : COFFEE, BACK, COFFEE];
+    const text = lines[visits.current % lines.length][lang];
+    visits.current += 1;
+    setLine(text);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPose("idle"); setTyped(text.length); setSay("talk");
+      return;
+    }
+    const ts: number[] = [];
+    let type = 0;
+    const at = (ms: number, fn: () => void) => ts.push(window.setTimeout(fn, ms));
+    setTyped(0);
+    setPose("startle");
+    at(260, () => setSay("alert"));
+    at(900, () => {
+      setPose("wave");
+      setSay("talk");
+      let i = 0;
+      type = window.setInterval(() => { i += 1; setTyped(i); if (i >= text.length) window.clearInterval(type); }, 30);
+    });
+    const rest = (ms: number) => at(ms, () => {
+      const r = Math.random();
+      const [p, d] = r < 0.55 ? (["blink", 160] as const) : r < 0.8 ? (["sip", 1300] as const) : (["look", 1500] as const);
+      setPose(p);
+      at(d, () => { setPose("idle"); rest(2200 + Math.random() * 2600); });
+    });
+    at(900 + text.length * 30 + 500, () => { setPose("idle"); rest(1800); });
+    return () => { ts.forEach((x) => window.clearTimeout(x)); window.clearInterval(type); };
+  }, [on, index, lang]);
+
+  return (
+    <span className={"crow-peek" + (on ? " on" : "")}>
+      <span className="crow-peek-bird">
+        {POSES.map((p) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={p} src={src(p)} alt="" className={p === pose ? "on" : ""} loading="lazy" draggable={false} />
+        ))}
+      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={"crow-peek-alert" + (say === "alert" ? " on" : "")} src={withBasePath("/corvo/balao-alerta.webp")} alt="" draggable={false} />
+      <span className={"crow-peek-say" + (say === "talk" ? " on" : "")} style={{ borderImageSource: `url("${withBasePath("/corvo/balao-fala.webp")}")` }}>
+        <span className="crow-peek-txt">{line.slice(0, typed)}<span className="crow-ghost">{line.slice(typed)}</span></span>
+      </span>
+    </span>
+  );
+}
+
 export type CorvoFace = "neutro" | "animado" | "sorriso";
 export type CorvoButton = { label: string; primary?: boolean; onClick: () => void };
 
