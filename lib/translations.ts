@@ -27,10 +27,13 @@ export const dict = {
   workIntroHeading: { pt: "Veja o trabalho.", en: "See the work." },
   workIntroNumSuffix: { pt: " — Projeto", en: " — Project" },
   filterAll: { pt: "Todos", en: "All" },
-  filterBrandFilm: { pt: "Brand Film", en: "Brand Film" },
   filterInstitucional: { pt: "Institucional", en: "Institutional" },
-  filterBts: { pt: "Making Of & BTS", en: "Making Of & BTS" },
+  filterAutoral: { pt: "Autorais", en: "Original work" },
+  filterCampanha: { pt: "Campanhas e anúncios", en: "Campaigns & ads" },
   filterMotion: { pt: "Motion", en: "Motion" },
+  filterProduto: { pt: "Produto", en: "Product" },
+  filterDesign: { pt: "Design e ativação", en: "Design & activation" },
+  filterDepoimento: { pt: "Depoimentos e educativos", en: "Testimonials & education" },
 
   aboutEyebrow: { pt: "Sobre", en: "About" },
   aboutPara1: {
