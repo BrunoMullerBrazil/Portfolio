@@ -287,8 +287,8 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-client{font-size:9px;letter-spacing:.18em
 html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{
   content:"Sem\A recorte.";white-space:pre;order:0;grid-column:span 2;
   display:flex;align-items:flex-end;padding:22px 24px;border-radius:16px;
-  font-family:var(--f-league),var(--font-anton),sans-serif;text-transform:uppercase;
-  font-size:clamp(54px,7.4vw,118px);line-height:.84;letter-spacing:.005em;color:#ffc23d;
+  font-family:var(--font-anton),sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:clamp(48px,6.4vw,100px);line-height:.9;letter-spacing:.01em;color:#ffc23d;
   background:
     linear-gradient(180deg,transparent,transparent),
     repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,194,61,.05) 31px 32px);
@@ -307,7 +307,7 @@ html.pal-b .arc-grid::after{background:rgb(22,52,46);}
 }
 @media (max-width:620px){
   html:is(.pal-b,:has(.pal-toggle)) .arc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-  html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{font-size:17vw;padding:16px;min-height:44vw;}
+  html:is(.pal-b,:has(.pal-toggle)) .arc-grid::before{font-size:14.5vw;padding:16px;min-height:44vw;}
   html:is(.pal-b,:has(.pal-toggle)) .arc-thumb,html:is(.pal-b,:has(.pal-toggle)) .arc-grid::after{aspect-ratio:4 / 5;}
   html:is(.pal-b,:has(.pal-toggle)) .arc-meta{left:10px;right:10px;bottom:9px;}
   html:is(.pal-b,:has(.pal-toggle)) .arc-name{font-size:14px;}
