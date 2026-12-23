@@ -82,104 +82,145 @@ function CorvoPerch() {
 
 // ── O corvo nas casas vazias da grade: enquanto a pessoa rola, ele surge no
 // espaço de cor, avisa com "!" e solta uma frase. Só um por vez, e nunca junto
-// com o corvo do quadro "Sem recorte." ──
+// com o corvo do quadro "Sem recorte.". Se a pessoa fica parada ali, ele sai
+// para dar uma volta: atravessa o quadro andando e reaparece no espaço vizinho
+// da mesma linha, quando existe um à vista, ou no mesmo. ──
 type Spot = { c: number; r: number };
+type Scene = { i: number; walks: number; dir: -1 | 0 | 1 };
+const OFF: Scene = { i: -1, walks: 0, dir: 0 };
 type Line = { pt: string; en: string };
 const HINT: Line = { pt: "Passa o mouse num quadro. Ele acorda.", en: "Hover a frame. It wakes up." };
 const COFFEE: Line = { pt: "Pausa pro café. Pode rolar.", en: "Coffee break. Keep scrolling." };
 const END: Line = { pt: "Chegou no fim. Bora conversar?", en: "That's the end. Shall we talk?" };
+const WALKED: Line = { pt: "Dei uma volta. Café intacto.", en: "Took a walk. Coffee intact." };
+const MAX_WALKS = 3;
 const BACK: Line = { pt: "Voltou? Gostou de algum.", en: "Back again? You liked one." };
 
 export function CorvoSpots({ spots, lang, paused }: { spots: Spot[]; lang: "pt" | "en"; paused: boolean }) {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
-  const [active, setActive] = useState(-1);
+  // quem está em cena, quantas voltas já deu e para que lado anda (0 = parado)
+  const [scene, setScene] = useState<Scene>(OFF);
+  const seen = useRef(new Map<Element, number>());
+  const gap = useRef(0);
   const sig = spots.map((s) => s.r + "," + s.c).join("|");
 
   useEffect(() => {
-    setActive(-1);
+    setScene(OFF);
+    seen.current.clear();
     const els = refs.current.slice(0, spots.length).filter((x): x is HTMLDivElement => !!x);
     if (!els.length || paused) return;
-    const seen = new Map<Element, number>();
+    const vis = (el: Element) => seen.current.get(el) || 0;
     const home = els[0].closest(".arc-grid")?.querySelector(".arc-crow") || null;
     const io = new IntersectionObserver(
       (es) => {
-        es.forEach((e) => seen.set(e.target, e.intersectionRatio));
-        if (home && (seen.get(home) || 0) > 0.2) { setActive(-1); return; }
-        // quem já está em cena fica até quase sair; senão entra o mais visível
-        setActive((cur) => {
-          if (cur >= 0 && (seen.get(els[cur]) || 0) > 0.3) return cur;
+        es.forEach((e) => seen.current.set(e.target, e.intersectionRatio));
+        setScene((cur) => {
+          if (home && vis(home) > 0.2) return OFF;
+          // quem já está em cena fica até quase sair; senão entra o mais visível
+          if (cur.i >= 0 && vis(els[cur.i]) > 0.3) return cur;
           let best = -1, top = 0.6;
-          els.forEach((el, i) => { const v = seen.get(el) || 0; if (v >= top) { top = v; best = i; } });
-          return best;
+          els.forEach((el, i) => { if (vis(el) >= top) { top = vis(el); best = i; } });
+          return best < 0 ? OFF : { i: best, walks: 0, dir: 0 };
         });
       },
       { threshold: [0, 0.2, 0.3, 0.6, 0.8, 1] }
     );
     els.forEach((el) => io.observe(el));
     if (home) io.observe(home);
-    return () => io.disconnect();
+    return () => { io.disconnect(); window.clearTimeout(gap.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, paused]);
 
+  // o espaço vizinho na mesma linha, se estiver à vista
+  const neighbor = (i: number) => {
+    const n = spots.findIndex((s, k) => k !== i && s.r === spots[i].r && (seen.current.get(refs.current[k] as Element) || 0) >= 0.6);
+    return n < 0 ? i : n;
+  };
+  const leave = (i: number) =>
+    setScene((cur) => (cur.i !== i || cur.dir || cur.walks >= MAX_WALKS ? cur : { ...cur, dir: spots[neighbor(i)].c < spots[i].c ? -1 : 1 }));
+  const arrive = (i: number) => {
+    const to = neighbor(i);
+    window.clearTimeout(gap.current);
+    gap.current = window.setTimeout(
+      () => setScene((cur) => (cur.i === i && cur.dir ? { i: to, walks: cur.walks + 1, dir: 0 } : cur)),
+      to === i ? 500 : 900
+    );
+  };
+
   return (
     <>
-      {spots.map((s, i) => (
-        <div key={s.r + "-" + s.c} ref={(el) => { refs.current[i] = el; }} className="arc-spot" aria-hidden="true"
-          style={{ gridColumn: `${s.c + 1} / span 1`, gridRow: `${s.r + 1} / span 1` }}>
-          <CorvoPeek on={active === i} index={i} lang={lang} />
-        </div>
-      ))}
+      {spots.map((s, i) => {
+        const here = scene.i === i;
+        return (
+          <div key={s.r + "-" + s.c} ref={(el) => { refs.current[i] = el; }} className="arc-spot" aria-hidden="true"
+            style={{ gridColumn: `${s.c + 1} / span 1`, gridRow: `${s.r + 1} / span 1` }}>
+            <CorvoPeek on={here && !scene.dir} walks={here ? scene.walks : 0} index={i} lang={lang} onRest={leave} />
+            {here && scene.dir !== 0 && (
+              <span className={"crow-walk" + (scene.dir < 0 ? " back" : "")}>
+                <span className="crow-walk-go" onAnimationEnd={(e) => { if (e.target === e.currentTarget) arrive(i); }}>
+                  <span className="crow-walk-legs" style={{ backgroundImage: `url("${withBasePath("/corvo/passos.webp")}")` }} />
+                </span>
+              </span>
+            )}
+          </div>
+        );
+      })}
     </>
   );
 }
 
-function CorvoPeek({ on, index, lang }: { on: boolean; index: number; lang: "pt" | "en" }) {
-  const [pose, setPose] = useState<CorvoPose>("idle");
+function CorvoPeek({ on, walks, index, lang, onRest }: { on: boolean; walks: number; index: number; lang: "pt" | "en"; onRest: (i: number) => void }) {
+  const [face, setFace] = useState<CorvoFace>("neutro");
   const [say, setSay] = useState<"" | "alert" | "talk">("");
   const [typed, setTyped] = useState(0);
   const [line, setLine] = useState("");
   const visits = useRef(0);
+  const rested = useRef(onRest);
+  rested.current = onRest;
 
   useEffect(() => {
     if (!on) { setSay(""); return; }
     const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     // a primeira casa ensina a usar a grade; as que sobram ficam no fim dela
     const lines = [index > 0 ? END : canHover ? HINT : COFFEE, BACK, COFFEE];
-    const text = lines[visits.current % lines.length][lang];
-    visits.current += 1;
+    const text = (walks ? WALKED : lines[visits.current % lines.length])[lang];
+    if (!walks) visits.current += 1;
     setLine(text);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPose("idle"); setTyped(text.length); setSay("talk");
+      setFace("animado"); setTyped(text.length); setSay("talk");
       return;
     }
     const ts: number[] = [];
     let type = 0;
     const at = (ms: number, fn: () => void) => ts.push(window.setTimeout(fn, ms));
     setTyped(0);
-    setPose("startle");
-    at(260, () => setSay("alert"));
-    at(900, () => {
-      setPose("wave");
+    if (walks < MAX_WALKS) at(walks > 1 ? 4500 : 1050 + text.length * 30 + 5200, () => rested.current(index));
+    if (walks > 1) {
+      // já contou da volta: das próximas vezes só aparece
+      setFace("animado");
+      at(700, () => setFace("sorriso"));
+      at(3000, () => setFace("neutro"));
+      return () => ts.forEach((x) => window.clearTimeout(x));
+    }
+    // sobe com cara de sono, percebe a pessoa, fala e termina sorrindo
+    setFace("neutro");
+    at(380, () => { setFace("animado"); setSay("alert"); });
+    at(1050, () => {
       setSay("talk");
       let i = 0;
       type = window.setInterval(() => { i += 1; setTyped(i); if (i >= text.length) window.clearInterval(type); }, 30);
     });
-    const rest = (ms: number) => at(ms, () => {
-      const r = Math.random();
-      const [p, d] = r < 0.55 ? (["blink", 160] as const) : r < 0.8 ? (["sip", 1300] as const) : (["look", 1500] as const);
-      setPose(p);
-      at(d, () => { setPose("idle"); rest(2200 + Math.random() * 2600); });
-    });
-    at(900 + text.length * 30 + 500, () => { setPose("idle"); rest(1800); });
+    const rest = (ms: number, f: CorvoFace) => at(ms, () => { setFace(f); rest(2400 + Math.random() * 2000, f === "neutro" ? "animado" : "neutro"); });
+    at(1050 + text.length * 30 + 150, () => { setFace("sorriso"); rest(2600, "animado"); });
     return () => { ts.forEach((x) => window.clearTimeout(x)); window.clearInterval(type); };
-  }, [on, index, lang]);
+  }, [on, walks, index, lang]);
 
   return (
     <span className={"crow-peek" + (on ? " on" : "")}>
       <span className="crow-peek-bird">
-        {POSES.map((p) => (
+        {FACES.map((f) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={p} src={src(p)} alt="" className={p === pose ? "on" : ""} loading="lazy" draggable={false} />
+          <img key={f} src={withBasePath(`/corvo/retrato-${f}.webp`)} alt="" className={f === face ? "on" : ""} loading="lazy" draggable={false} />
         ))}
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -192,6 +233,7 @@ function CorvoPeek({ on, index, lang }: { on: boolean; index: number; lang: "pt"
 }
 
 export type CorvoFace = "neutro" | "animado" | "sorriso";
+const FACES: CorvoFace[] = ["neutro", "animado", "sorriso"];
 export type CorvoButton = { label: string; primary?: boolean; onClick: () => void };
 
 export function CorvoDialog({ face, title, sub, buttons, onClose, lang, perch = true }: {
@@ -215,7 +257,7 @@ export function CorvoDialog({ face, title, sub, buttons, onClose, lang, perch = 
       {perch && <CorvoPerch />}
       <div className="crow-face">
         <span className="crow-face-box" />
-        {(["neutro", "animado", "sorriso"] as CorvoFace[]).map((f) => (
+        {FACES.map((f) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img key={f} src={withBasePath(`/corvo/retrato-${f}.webp`)} alt="" className={f === face ? "on" : ""} draggable={false} />
         ))}
