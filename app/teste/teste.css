@@ -216,6 +216,71 @@ html.pal-b .loop-bridge{
   background-attachment:fixed,scroll,scroll !important;
 }
 
+/* ── Abertura → portfólio ─────────────────────────────────────────────
+   Antes: vídeo, chão verde com grade e preto do portfólio em três cortes
+   retos. Agora o vídeo escurece para a cor da página enquanto sobe
+   (--out e --dim, escritos por components/Hero.tsx) e o resto já é essa cor. */
+#hero-sticky.leaving{background:var(--pg) !important;}
+#hero-sticky.leaving::before{opacity:0;}
+#hero-sticky.leaving #heroMedia{box-shadow:none;}
+#work-intro{background:var(--pg) !important;}
+.hero-media-inner::after{
+  content:'';position:absolute;inset:0;z-index:3;pointer-events:none;opacity:var(--out,0);
+  background:
+    linear-gradient(0deg,var(--pg) 0,var(--pg) 4%,color-mix(in srgb,var(--pg) 86%,transparent) 18%,color-mix(in srgb,var(--pg) 56%,transparent) 36%,color-mix(in srgb,var(--pg) 24%,transparent) 54%,transparent 76%),
+    color-mix(in srgb,var(--pg) calc(var(--dim,0) * 88%),transparent);
+}
+.hero-sound{opacity:calc(1 - var(--out,0));}
+#hero-sticky.leaving .hero-sound{pointer-events:none;}
+/* no celular a abertura soltava a tela depois de o vídeo já ter saído:
+   sobrava mais de uma tela vazia antes do título */
+@media (max-width:768px){#hero{height:280vh;}}
+
+/* ── Contato: o convite primeiro, uma ação principal (o email) e os
+   outros canais em segundo plano ─────────────────────────────────── */
+#contact{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(48px,7vw,120px);
+  align-items:center;padding-top:clamp(120px,20vh,200px);padding-bottom:clamp(90px,14vh,150px);
+}
+/* grade e sombra nascem e morrem dentro da seção, sem linha de corte */
+#contact::before{
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 34%);mask-image:linear-gradient(180deg,transparent 0,#000 34%);
+}
+#contact::after{
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 62%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 62%,transparent 100%);
+}
+.contact-hl{margin:0;}
+.contact-hl-img{width:min(100%,620px);}
+.contact-lead{
+  margin:0 0 clamp(28px,4.4vh,44px);max-width:34ch;text-wrap:balance;
+  font-family:var(--font-franie),var(--font-inter),sans-serif;font-weight:34;
+  font-size:clamp(16px,1.45vw,20px);line-height:1.5;color:#c9c2b6;
+}
+.cmail{display:block;padding:0 0 clamp(20px,3vh,28px);border-bottom:1px solid rgba(236,229,216,.16);transition:border-color .3s;}
+.cmail-top,.cchan-lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9a958d;}
+.cmail-top{display:flex;justify-content:space-between;gap:16px;margin-bottom:12px;}
+.cmail-val{
+  display:block;white-space:nowrap;
+  font-family:var(--font-franie),var(--font-inter),sans-serif;font-weight:60;
+  font-size:clamp(23px,2.6vw,44px);line-height:1.15;letter-spacing:-.02em;color:#f2ede4;transition:color .3s;
+}
+.cmail:hover,.cmail:focus-visible{border-color:#ffc23d;}
+.cmail:hover .cmail-val,.cmail:focus-visible .cmail-val,.cmail-hint.ok{color:#ffc23d;}
+.cchans{display:flex;flex-wrap:wrap;gap:20px clamp(28px,3.4vw,56px);margin-top:clamp(20px,3vh,28px);}
+.cchan{display:flex;flex-direction:column;gap:7px;padding:4px 0;}
+.cchan-val{
+  font-family:var(--font-franie),var(--font-inter),sans-serif;font-weight:44;
+  font-size:17px;color:#e0dbd1;transition:color .3s;
+}
+.cchan-val i{font-style:normal;margin-left:6px;color:#8a857c;}
+.cchan:hover .cchan-val,.cchan:focus-visible .cchan-val{color:#ffc23d;}
+@media (max-width:768px){
+  #contact{grid-template-columns:minmax(0,1fr);gap:44px;padding-top:110px;padding-bottom:70px;}
+  .contact-hl-img{width:min(100%,360px);}
+  .cmail-val{font-size:min(6vw,34px);}
+}
+
 /* ── "Ver todos os trabalhos": no hover o botão vira uma janela larga
    com a galeria rolando dentro (duas faixas em sentidos opostos) ──── */
 .arc-open.has-roll{

@@ -6,24 +6,16 @@ import { useLanguage, t } from "@/lib/LanguageContext";
 
 const EMAIL = "contato@aue.productions";
 
-const LINKS = [
-  { href: "mailto:" + EMAIL, label: { pt: "Email", en: "Email" }, value: EMAIL, external: false, isEmail: true },
-  {
-    href: "https://instagram.com/aue.produ",
-    label: { pt: "Instagram", en: "Instagram" },
-    value: "@aue.produ",
-    external: true,
-    isEmail: false,
-  },
-  {
-    href: "https://linkedin.com/in/bpmuller",
-    label: { pt: "LinkedIn", en: "LinkedIn" },
-    value: "bpmuller",
-    external: true,
-    isEmail: false,
-  },
+const CHANNELS = [
+  { href: "https://instagram.com/aue.produ", label: "Instagram", value: "@aue.produ" },
+  { href: "https://linkedin.com/in/bpmuller", label: "LinkedIn", value: "bpmuller" },
 ];
 
+const LEAD = {
+  pt: "Me escreva com uma frase sobre o projeto. A conversa começa daí.",
+  en: "Send me one sentence about the project. We take it from there.",
+};
+const COPY_LABEL = { pt: "Abrir e copiar", en: "Open and copy" };
 const COPIED_LABEL = { pt: "Copiado!", en: "Copied!" };
 
 export default function Contact() {
@@ -45,7 +37,7 @@ export default function Contact() {
       data-scene="05"
       data-scene-label={t({ pt: "Contato", en: "Contact" }, lang)}
     >
-      <div className="reveal">
+      <h2 className="contact-hl reveal">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           data-depth="0.06"
@@ -53,21 +45,26 @@ export default function Contact() {
           src={withBasePath("/assets/logos/vamos.webp")}
           alt="Vamos trabalhar juntos."
         />
-      </div>
-      <div>
-        <div className="contact-links" data-belt>
-          {LINKS.map((l, i) => (
-            <a
-              key={l.href}
-              href={l.href}
-              target={l.external ? "_blank" : undefined}
-              rel={l.external ? "noopener" : undefined}
-              className={"clink reveal reveal-d" + (i + 1)}
-              onClick={l.isEmail ? handleEmailClick : undefined}
-            >
-              <span className="clink-lbl">{t(l.label, lang)}</span>
-              <span className="clink-val">{l.isEmail && copied ? t(COPIED_LABEL, lang) : l.value}</span>
-              <span className="clink-arrow">↗</span>
+      </h2>
+      <div className="contact-body" data-belt>
+        <p className="contact-lead reveal">{t(LEAD, lang)}</p>
+        <a href={"mailto:" + EMAIL} className="cmail reveal reveal-d1" onClick={handleEmailClick}>
+          <span className="cmail-top">
+            <span>Email</span>
+            <span className={"cmail-hint" + (copied ? " ok" : "")} aria-live="polite">
+              {t(copied ? COPIED_LABEL : COPY_LABEL, lang)}
+            </span>
+          </span>
+          <span className="cmail-val">{EMAIL}</span>
+        </a>
+        <div className="cchans reveal reveal-d2">
+          {CHANNELS.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noopener" className="cchan">
+              <span className="cchan-lbl">{l.label}</span>
+              <span className="cchan-val">
+                {l.value}
+                <i aria-hidden="true">↗</i>
+              </span>
             </a>
           ))}
         </div>

@@ -389,7 +389,14 @@ export default function Hero() {
       }
       put(hsc!, "hsc", "opacity", t1 < 0.02 ? "1" : t1 > 0.28 ? "0" : Math.max(0, 1 - (t1 - 0.02) / 0.26).toFixed(3));
       put(hn!, "hn", "opacity", uiS);
-      put(hs!, "hs", "background-color", "rgba(245,243,239," + (1 - e2).toFixed(3) + ")");
+      // saída: com o vídeo cobrindo a tela, o chão da abertura já vira a cor
+      // da página; o vídeo sobe escurecendo de baixo para cima e a borda dele
+      // nunca aparece, seja qual for o quadro (até um branco). O escuro de
+      // baixo chega antes de a tela soltar: depois disso a borda já entra
+      const leaving = t2 > 0;
+      if (leaving !== hs!.classList.contains("leaving")) hs!.classList.toggle("leaving", leaving);
+      put(hs!, "out", "--out", Math.max(0, Math.min((t1 - 0.94) / 0.055, 1)).toFixed(3));
+      put(hs!, "dim", "--dim", Math.min(t2 / 0.55, 1).toFixed(3));
 
       // Class changes on <body> restyle the whole page: only on a real flip
       // (it used to remove + re-add them on every scroll frame).

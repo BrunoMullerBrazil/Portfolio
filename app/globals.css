@@ -778,8 +778,6 @@ body.site-ready .wa-float {
 .stat-accent{ width:22px; height:2px; background:#7a8256; transition:width .4s var(--motion-ease),background .4s var(--motion-ease); }
 .stat:hover .stat-accent{ width:44px; background:#c8cfa8; }
 .stat-lbl{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#8a857c; }
-#contact > div:first-child { order:2; }
-#contact > div:not(:first-child) { order:1; }
 
 /* ── Nav entrance: stagger por item (inspirado no vídeo) ── */
 .hero-nav-logo{
