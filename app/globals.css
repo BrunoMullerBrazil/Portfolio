@@ -1597,13 +1597,13 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-deck .arc-meta{position:absolute;z-index:
 
 /* O corvo: mora no bloco "Sem recorte.", em pé sobre o RECORTE */
 .arc-crow-cell{grid-column:1 / span 2;grid-row:1;position:relative;pointer-events:none;z-index:3;--hd:clamp(48px,6.4vw,100px);--hp:22px;}
-.arc-crow{position:absolute;right:5%;bottom:calc(var(--hp) + var(--hd) * .9);width:min(24%,150px);aspect-ratio:1;padding:0;border:0;background:none;pointer-events:auto;cursor:none;}
+.arc-crow{position:absolute;right:40%;bottom:calc(var(--hp) + var(--hd) * .9);width:min(24%,150px);aspect-ratio:1;padding:0;border:0;background:none;pointer-events:auto;cursor:none;}
 .arc-crow-stage{position:absolute;inset:0;}
 .arc-crow-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;opacity:0;pointer-events:none;}
 .arc-crow-stage img.on{opacity:1;}
 .arc-crow.hop .arc-crow-stage{animation:crowHop .5s cubic-bezier(.3,1.6,.5,1);}
 @keyframes crowHop{0%{transform:translateY(0)}35%{transform:translateY(-14%)}100%{transform:translateY(0)}}
-@media (max-width:620px){.arc-crow-cell{--hd:14.5vw;--hp:16px;}.arc-crow{width:26%;right:6%;}}
+@media (max-width:620px){.arc-crow-cell{--hd:14.5vw;--hp:16px;}.arc-crow{width:26%;right:34%;}}
 
 /* caixa de diálogo do corvo */
 .crow-dlg{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:100;width:min(960px,calc(100vw - 32px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end;padding:22px 56px 22px 24px;border-radius:22px;background:#121210;box-shadow:inset 0 0 0 1.5px #ffc23d,0 24px 60px rgba(0,0,0,.55);transform:translate(-50%,24px);opacity:0;transition:opacity .35s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);}
