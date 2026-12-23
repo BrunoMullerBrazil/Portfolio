@@ -1044,7 +1044,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
               </div>
 
               <div
-                className={"arc-grid" + (pack ? " packed" : "")}
+                className={"arc-grid" + (pack ? " packed" : "") + (pack?.accent ? " has-ac" : "")}
                 style={pack?.accent ? ({ "--ac": pack.accent.c + 1, "--ar": pack.accent.r + 1 } as React.CSSProperties) : undefined}
               >
                 {pack && !editing && (
