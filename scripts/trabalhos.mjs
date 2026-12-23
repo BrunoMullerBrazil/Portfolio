@@ -33,7 +33,7 @@ const DIR = "public/trabalhos";
 const OUT = "lib/trabalhos.json";
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 const IMAGE = [".jpg", ".jpeg", ".png", ".webp"];
-const FILTERS = ["brand-film", "bts", "motion", "institucional"];
+const FILTERS = ["institucional", "autoral", "campanha", "motion", "produto", "design", "depoimento"];
 
 // largura × altura da faixa de vídeo, lidas do cabeçalho MP4 (caixa tkhd)
 function size(file) {
