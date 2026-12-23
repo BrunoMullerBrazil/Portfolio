@@ -15,7 +15,7 @@
       "pt": "Brand film",
       "en": "Brand film"
     },
-    "filter": "brand-film",
+    "filter": "campanha",
     "vimeoId": "1222793243",
     "orientation": "vertical"
   },
@@ -35,7 +35,7 @@
       "pt": "Motion design, composição, edição audiovisual",
       "en": "Motion design, compositing, video editing"
     },
-    "filter": "motion",
+    "filter": "institucional",
     "vimeoId": "1218890209",
     "orientation": "horizontal"
   },
@@ -55,7 +55,7 @@
       "pt": "Motion, storytelling, direção",
       "en": "Motion, storytelling, direction"
     },
-    "filter": "motion",
+    "filter": "institucional",
     "vimeoId": "1218434521",
     "orientation": "horizontal"
   },
@@ -95,7 +95,7 @@
       "pt": "Motion, tráfego pago",
       "en": "Motion, paid traffic"
     },
-    "filter": "motion",
+    "filter": "campanha",
     "vimeoId": "1218435106",
     "orientation": "vertical"
   },
@@ -115,15 +115,15 @@
       "pt": "Institucional, brand film",
       "en": "Institutional, brand film"
     },
-    "filter": "institucional",
+    "filter": "depoimento",
     "vimeoId": "1218435477",
     "orientation": "horizontal"
   },
   {
     "id": 7,
     "name": {
-      "pt": "Aline — ecossistema Gloss",
-      "en": "Aline — Gloss ecosystem"
+      "pt": "Uma tarde inteira no salão",
+      "en": "A whole afternoon at the salon"
     },
     "client": "Gloss Company",
     "year": "2026",
@@ -135,7 +135,7 @@
       "pt": "Depoimento, reel",
       "en": "Testimonial, reel"
     },
-    "filter": "brand-film",
+    "filter": "depoimento",
     "vimeoId": "1222794098",
     "orientation": "vertical"
   },
@@ -155,7 +155,7 @@
       "pt": "Campanha B2B, chamada",
       "en": "B2B campaign, call-to-action"
     },
-    "filter": "brand-film",
+    "filter": "campanha",
     "vimeoId": "1222795141",
     "orientation": "vertical"
   },
@@ -175,7 +175,7 @@
       "pt": "Campanha de disparo, WhatsApp",
       "en": "Broadcast campaign, WhatsApp"
     },
-    "filter": "brand-film",
+    "filter": "campanha",
     "vimeoId": "1222803437",
     "orientation": "vertical"
   }
