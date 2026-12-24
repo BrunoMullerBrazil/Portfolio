@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { LOGO_BODY, LOGO_DOTS } from "./Logo";
-import { setIntroExpand } from "@/lib/heroIntro";
+import { heroIntro } from "@/lib/heroIntro";
 
 /*
  * Loader — o nome é a barra.
@@ -10,7 +10,8 @@ import { setIntroExpand } from "@/lib/heroIntro";
  * "Müller" começa apagado e enche da esquerda para a direita com o que já
  * carregou de verdade (fontes, página, showreel). Cheio, as letras viram
  * janela para o vídeo, a câmera entra por uma haste do M até a imagem tomar a
- * tela, e o quadro recua até o lugar dele na home (lib/heroIntro.ts).
+ * tela. Dali em diante a cena é da home: o corvo puxa o vídeo até o lugar
+ * dele (lib/heroIntro.ts, heroArrival.ts), com a página já liberada.
  *
  * Se o vídeo não responder a tempo, não há mergulho: a barra termina e o
  * loader se dissolve na home. Quem espera é o vídeo, nunca a pessoa.
@@ -30,8 +31,8 @@ const VIDEO_WAIT_QUICK = 1.6;
 // passagem (segundos depois da barra cheia)
 const P_WINDOW = [0.1, 0.5]; // branco → janela
 const P_DIVE = [0.18, 0.92];
-const P_BACK = [1.02, 1.78];
-const P_SITE = 1.3; // textos e menu começam a entrar
+const P_LAND = 0.96; // um respiro em tela cheia e a home assume
+const MASK_PAD = 120; // sobra em volta da tela, para o desfoque não abrir a borda
 const P_FADE = 0.55; // saída sem vídeo
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -63,7 +64,7 @@ export default function Loader() {
     let raf = 0;
     const offs: (() => void)[] = [];
 
-    function done() {
+    function done(landed = false) {
       if (finished) return;
       finished = true;
       // só conta como vista quando chegou ao fim
@@ -73,11 +74,14 @@ export default function Loader() {
       cancelAnimationFrame(raf);
       clearTimeout(failsafe);
       offs.forEach((f) => f());
-      setIntroExpand(0);
-      document.body.classList.add("site-ready", "media-ready");
+      if (landed) heroIntro.land();
+      else {
+        heroIntro.drop();
+        document.body.classList.add("site-ready", "media-ready");
+      }
       loader!.style.display = "none";
     }
-    const failsafe = window.setTimeout(done, 9000);
+    const failsafe = window.setTimeout(() => done(), 9000);
 
     if (window.matchMedia("(prefers-reduced-motion:reduce)").matches) {
       done();
@@ -133,7 +137,12 @@ export default function Loader() {
     function setHole(k: number) {
       const s = s0 * Math.pow(s1 / s0, k ** 1.7);
       const e = inOut(k);
-      hole!.setAttribute("transform", `translate(${lerp(from.x, vw / 2, e)} ${lerp(from.y, vh / 2, e)}) scale(${s}) translate(${-DIVE.x} ${-DIVE.y})`);
+      hole!.setAttribute("transform", `translate(${lerp(from.x, vw / 2, e) + MASK_PAD} ${lerp(from.y, vh / 2, e) + MASK_PAD}) scale(${s}) translate(${-DIVE.x} ${-DIVE.y})`);
+      // foco de lente: a letra desfoca ao chegar perto e some ao passar pela
+      // câmera; o vídeo atrás fica sempre nítido
+      const blur = Math.min(34, Math.max(vw, vh) * 0.024) * clamp01((k - 0.3) / 0.6) ** 1.5;
+      mask!.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "";
+      mask!.style.opacity = (1 - clamp01((k - 0.82) / 0.18)).toFixed(3);
       return s / s0;
     }
 
@@ -162,7 +171,7 @@ export default function Loader() {
           dive = got.video && window.scrollY < 4;
           if (dive) {
             setHole(0);
-            setIntroExpand(1);
+            heroIntro.hold();
             document.body.classList.add("media-ready");
           } else document.body.classList.add("site-ready", "media-ready");
         }
@@ -185,10 +194,8 @@ export default function Loader() {
       center!.style.transform =
         `translate(${lerp(from.x, vw / 2, inOut(k)) - from.x}px,${lerp(from.y, vh / 2, inOut(k)) - from.y}px) scale(${grow})`;
       if (k === 1) mask!.style.display = "none";
-      setIntroExpand(1 - inOut(span(t, P_BACK)));
-      if (t >= P_SITE) document.body.classList.add("site-ready");
-      if (t < P_BACK[1]) raf = requestAnimationFrame(tick);
-      else done();
+      if (t < P_LAND) raf = requestAnimationFrame(tick);
+      else done(true);
     }
 
     // o zoom do nome sai do mesmo ponto que o da janela
@@ -207,7 +214,7 @@ export default function Loader() {
   return (
     <div id="loader" ref={loaderRef} aria-hidden="true">
       <div id="ld-back" ref={backRef} />
-      <svg id="ld-mask" ref={maskRef}>
+      <svg id="ld-mask" ref={maskRef} style={{ inset: -MASK_PAD, width: `calc(100% + ${MASK_PAD * 2}px)`, height: `calc(100% + ${MASK_PAD * 2}px)` }}>
         <path ref={holeRef} fillRule="evenodd" d={`M-9000 -9000H11000V11000H-9000Z ${LOGO_BODY} ${dots}`} />
       </svg>
       <div id="ld-center" ref={centerRef}>

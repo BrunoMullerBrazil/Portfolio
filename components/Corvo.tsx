@@ -55,7 +55,9 @@ export function CorvoTile({ force, hop, onClick, lang }: { force: CorvoPose | nu
 }
 
 // ── Na home: depois da abertura ele surge de trás do vídeo, dá uns passos pela
-// borda de cima e para com o café. A rolagem o manda de volta. ──
+// borda de cima e para com o café. A rolagem o manda de volta. Quando o
+// loader toca inteiro, quem o traz é a chegada do vídeo (heroArrival.ts), e
+// daqui saem só os desenhos: evento "crow:act". ──
 const STEP_MS = 80; // um quadro da caminhada
 const STEP = 1 / 15; // quanto ele anda por quadro, em larguras do corpo
 export function CorvoHero() {
@@ -117,13 +119,29 @@ export function CorvoHero() {
       if (!atTop()) { window.clearTimeout(wait); wait = 0; hide(); }
       else if (ready && !shown && !wait) wait = window.setTimeout(() => { wait = 0; show(); }, 350);
     };
-    const start = () => { ready = true; wait = window.setTimeout(() => { wait = 0; show(); }, reduce ? 0 : 1100); };
+    const start = () => { ready = true; if (shown) return; wait = window.setTimeout(() => { wait = 0; show(); }, reduce ? 0 : 1100); };
     const mo = new MutationObserver(() => { if (document.body.classList.contains("site-ready")) { mo.disconnect(); start(); } });
     if (document.body.classList.contains("site-ready")) start();
     else mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("scroll", onScroll, { passive: true });
+    const onAct = (e: Event) => {
+      const phase = (e as CustomEvent<string>).detail;
+      window.clearTimeout(wait); wait = 0;
+      window.clearTimeout(t);
+      window.clearInterval(iv);
+      if (phase === "off") { host.classList.remove("act"); place(room()); hide(); return; }
+      shown = walked = true;
+      host.classList.toggle("act", phase !== "rest");
+      setUp(true);
+      setPose("idle");
+      setWalking(phase === "walk");
+      place(phase === "rest" ? room() : 0);
+      if (phase === "rest") idle();
+    };
+    host.addEventListener("crow:act", onAct);
     return () => {
       mo.disconnect();
+      host.removeEventListener("crow:act", onAct);
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(t); window.clearTimeout(wait); window.clearInterval(iv);
     };

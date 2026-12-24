@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import { Logo } from "./Logo";
 import { CorvoHero } from "./Corvo";
 import { withBasePath } from "@/lib/basePath";
-import { introExpand, onIntroExpand } from "@/lib/heroIntro";
+import { setHeroStage } from "@/lib/heroIntro";
+import { arrivalFrame, ARRIVAL_END, ARRIVAL_SITE, type Box } from "./heroArrival";
 import { useLanguage, t } from "@/lib/LanguageContext";
 import { dict } from "@/lib/translations";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -34,15 +35,10 @@ function vimeoPlayerSrc(id: string) {
 // mobile gets its own, smaller floor.
 function baseMediaSize(vw: number, vh: number) {
   if (vw <= 768) {
-    // Same fix as the desktop branch below: W0 used to come from an
-    // independent vw * 0.22 formula, which only coincidentally matched the
-    // intended 80x160 (1:2) ratio at the clamp floor/ceiling — across real
-    // phone sizes (which vary a lot more in height than in width) the
-    // container ratio actually drifted from ~0.33 to ~0.46, shifting the
-    // 9:16 video's crop device to device. Deriving W0 from H0 keeps it
-    // constant.
-    const H0 = Math.min(Math.max(160, vh * 0.3), 280);
-    return { W0: H0 * 0.5, H0 };
+    // Deitado em repouso (16:9, quase a largura da tela) e em pé ao rolar: a
+    // largura mal muda, a altura abre e o vídeo 9:16 se revela inteiro.
+    const W0 = Math.min(vw - 48, vh * 0.56, 460);
+    return { W0, H0: W0 * (9 / 16) };
   }
   // W0 used to be computed independently from vw (Math.min(Math.max(200,
   // vw * 0.28), 370)). Since H0 is computed independently from vh, the two
@@ -66,6 +62,7 @@ export default function Hero() {
   const heroNavRef = useRef<HTMLDivElement>(null);
   const heroStickyRef = useRef<HTMLDivElement>(null);
   const crowRef = useRef<HTMLDivElement>(null);
+  const ropeRef = useRef<SVGLineElement>(null);
   const rootRef = useRef<HTMLElement>(null);
   const soundBtnRef = useRef<HTMLButtonElement>(null);
   const reelCloseRef = useRef<HTMLButtonElement>(null);
@@ -195,6 +192,9 @@ export default function Hero() {
 
     // ── Sticky hero media resize + scroll-driven state ──
     let lastCss = "";
+    // abertura: enquanto existe, o card segue esta caixa em vez da rolagem
+    let act: Box | null = null;
+    let actMix = 1; // 1 = só a cena, 0 = só a rolagem (saída suave se a pessoa rolar)
     let lastScale = "";
     // write a style only when its value changes — repeated identical writes
     // still invalidate style on every scroll frame
@@ -278,17 +278,30 @@ export default function Hero() {
       const isMobile = vw <= 768;
       let leftVal: string, txVal: string;
       let cardX = vw / 2; // centro do card
-      if (isMobile) {
+      const mixed = act && actMix < 1;
+      if (mixed) {
+        w = act!.w * actMix + w * (1 - actMix);
+        h = act!.h * actMix + h * (1 - actMix);
+        r = act!.r * actMix + r * (1 - actMix);
+        top = act!.top * actMix + top * (1 - actMix);
+      }
+      if (act && !mixed) {
+        ({ w, h, r, top } = act);
+        cardX = act.cx;
+        leftVal = (cardX - w / 2).toFixed(1) + "px";
+        txVal = "none";
+      } else if (isMobile) {
         // celular: o card fica centrado, abaixo do texto (antes ficava
         // ancorado à direita, por cima do fim das linhas do título)
-        leftVal = Math.max(0, (vw - w) / 2).toFixed(1) + "px";
+        if (mixed) cardX = act!.cx * actMix + cardX * (1 - actMix);
+        leftVal = (cardX - w / 2).toFixed(1) + "px";
         txVal = "none";
       } else if (cardCx !== null) {
         const { W0 } = baseMediaSize(vw, window.innerHeight);
         const expansion = Math.max(0, Math.min((w - W0) / (vw - W0), 1));
         const cx = cardCx + (vw / 2 - cardCx) * expansion;
-        cardX = cx;
-        leftVal = (cx - w / 2).toFixed(1) + "px";
+        cardX = mixed ? act!.cx * actMix + cx * (1 - actMix) : cx;
+        leftVal = (cardX - w / 2).toFixed(1) + "px";
         txVal = "none";
       } else {
         leftVal = "50%";
@@ -314,7 +327,19 @@ export default function Hero() {
 
       const iframe = hm!.querySelector<HTMLIFrameElement>("iframe");
       if (iframe) {
-        const videoRatio = isMobile ? MOBILE_VIDEO_RATIO : DESKTOP_VIDEO_RATIO;
+        if (isMobile) {
+          // o player tem o tamanho real do vídeo que cobre o card, em vez de um
+          // player pequeno ampliado: o Vimeo escolhe a resolução por ele
+          const iw = Math.max(w, h * MOBILE_VIDEO_RATIO), ih = iw / MOBILE_VIDEO_RATIO;
+          lastScale = "";
+          iframe.style.setProperty("width", iw.toFixed(1) + "px", "important");
+          iframe.style.setProperty("height", ih.toFixed(1) + "px", "important");
+          iframe.style.setProperty("left", ((w - iw) / 2).toFixed(1) + "px", "important");
+          iframe.style.setProperty("top", ((h - ih) / 2).toFixed(1) + "px", "important");
+          iframe.style.setProperty("transform", "none", "important");
+          return;
+        }
+        const videoRatio = DESKTOP_VIDEO_RATIO;
         const containerRatio = w / h;
         const scale = containerRatio < videoRatio ? videoRatio / containerRatio : containerRatio / videoRatio;
         const scaleStr = scale.toFixed(4);
@@ -363,8 +388,7 @@ export default function Hero() {
       const { W0: W, H0: H } = baseMediaSize(vw, vh);
       syncVideoSrc();
       layoutDesktop();
-      if (introExpand() > 0) updH();
-      else setM(W, H, 20, vw <= 768 ? mobileTop(H, 0) : (vh - H) / 2);
+      setM(W, H, 20, vw <= 768 ? mobileTop(H, 0) : (vh - H) / 2);
       // Visibility before the loader hands over is gated in CSS
       // (body:not(.media-ready)). Setting opacity inline here used to hide
       // the video again on every window resize after load.
@@ -382,8 +406,7 @@ export default function Hero() {
       const expandVh = vw <= 768 ? 1.8 : 3;
       const { W0, H0 } = baseMediaSize(vw, vh);
       const t1 = Math.min(sy / (vh * expandVh), 1),
-        // na abertura do site o loader mostra o vídeo em tela cheia e o recolhe
-        e1 = Math.max(eic(t1), introExpand());
+        e1 = eic(t1);
       const cW = W0 + (vw - W0) * e1,
         cH = H0 + (vh - H0) * e1,
         cR = 20 * (1 - e1);
@@ -437,7 +460,82 @@ export default function Hero() {
       });
     }
     window.addEventListener("scroll", onScroll, { passive: true });
-    const offIntro = onIntroExpand(updH);
+
+    // ── Chegada do vídeo: o corvo puxa o card até o lugar (heroArrival.ts) ──
+    let actRaf = 0;
+    const rope = ropeRef.current;
+    const tellCrow = (phase: "walk" | "stand" | "rest" | "off") =>
+      crowRef.current?.dispatchEvent(new CustomEvent("crow:act", { detail: phase }));
+    function restBox(): Box {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const { W0, H0 } = baseMediaSize(vw, vh);
+      return { cx: vw > 768 && cardCx !== null ? cardCx : vw / 2, top: vw <= 768 ? mobileTop(H0, 0) : (vh - H0) / 2, w: W0, h: H0, r: 20 };
+    }
+    function endAct() {
+      cancelAnimationFrame(actRaf);
+      actRaf = 0;
+      act = null;
+      actMix = 1;
+      lastCss = ""; // o último quadro da cena é igual ao repouso: força reposicionar o corvo
+      hs!.classList.remove("arriving");
+      rope?.setAttribute("opacity", "0");
+      updH();
+    }
+    // a pessoa rolou no meio da cena: o card vai suave para onde a rolagem pede
+    function leaveAct() {
+      cancelAnimationFrame(actRaf);
+      rope?.setAttribute("opacity", "0");
+      tellCrow("off");
+      document.body.classList.add("site-ready");
+      const t0 = performance.now();
+      const out = (now: number) => {
+        actMix = 1 - eic(Math.min(1, Math.max(0, (now - t0) / 320)));
+        if (actMix <= 0) return endAct();
+        updH();
+        actRaf = requestAnimationFrame(out);
+      };
+      actRaf = requestAnimationFrame(out);
+    }
+    function playArrival() {
+      const crow = crowRef.current;
+      if (!act || !crow) return endAct();
+      let t0 = 0, phase = "";
+      const y0 = window.scrollY;
+      const step = (now: number) => {
+        if (!t0) t0 = now;
+        const t = (now - t0) / 1000;
+        if (Math.abs(window.scrollY - y0) > 6) return leaveAct();
+        if (t >= ARRIVAL_END) {
+          endAct();
+          tellCrow("rest");
+          return;
+        }
+        // medido a cada quadro: a fonte e o tamanho da janela podem mudar no meio
+        const f = arrivalFrame(t, restBox(), window.innerWidth, window.innerHeight, crow.offsetWidth);
+        act = f.card;
+        updH();
+        const next = f.crow.walking ? "walk" : "stand";
+        if (next !== phase) tellCrow((phase = next));
+        crow.style.transform =
+          `translate(calc(${f.crow.x.toFixed(1)}px - 50%),calc(${f.crow.feet.toFixed(1)}px - 97%)) scaleY(${f.crow.squash.toFixed(3)})`;
+        if (rope) {
+          rope.setAttribute("opacity", f.rope ? "1" : "0");
+          if (f.rope) for (const k of ["x0", "y0", "x1", "y1"] as const) rope.setAttribute({ x0: "x1", y0: "y1", x1: "x2", y1: "y2" }[k], f.rope[k].toFixed(1));
+        }
+        if (t >= ARRIVAL_SITE) document.body.classList.add("site-ready");
+        actRaf = requestAnimationFrame(step);
+      };
+      actRaf = requestAnimationFrame(step);
+    }
+    const offIntro = setHeroStage({
+      hold() {
+        hs!.classList.add("arriving");
+        act = { cx: window.innerWidth / 2, top: 0, w: window.innerWidth, h: window.innerHeight, r: 0 };
+        updH();
+      },
+      land: playArrival,
+      drop: () => act && endAct(),
+    });
     updH();
     // re-measure once the display font and the signature have their real size
     function relayout() {
@@ -466,6 +564,7 @@ export default function Hero() {
       if (scrollRaf !== null) cancelAnimationFrame(scrollRaf);
       window.removeEventListener("scroll", onScroll);
       offIntro();
+      cancelAnimationFrame(actRaf);
       revealObserver?.disconnect();
       window.removeEventListener("site:loop", replayHero);
       document.removeEventListener("mousemove", onMouseMoveKick);
@@ -533,6 +632,9 @@ export default function Hero() {
           <div className="hero-role-line">{t(dict.heroRoleLine, lang)}</div>
         </div>
 
+        <svg className="hero-rope" aria-hidden="true">
+          <line ref={ropeRef} opacity="0" />
+        </svg>
         <div className="hero-crow" ref={crowRef} aria-hidden="true">
           <CorvoHero />
         </div>

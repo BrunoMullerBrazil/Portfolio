@@ -1,21 +1,20 @@
 /*
- * Abertura: o Loader pede ao Hero para mostrar o card do vídeo em tela cheia
- * (1) e depois devolvê-lo ao tamanho dele (0). É o mesmo caminho que o card
- * faz na rolagem, só que ao contrário, então os dois movimentos combinam.
+ * Abertura: ponte entre o Loader e o Hero.
+ *   hold()  o Loader pede o vídeo em tela cheia enquanto a câmera entra na letra
+ *   land()  a tela cheia é solta e o Hero traz o card até o lugar dele
+ *   drop()  desiste: o card volta direto para o lugar (falha, vídeo lento)
  */
-type Apply = (k: number) => void;
-let amount = 0;
-let apply: Apply | null = null;
+type Stage = { hold: () => void; land: () => void; drop: () => void };
+let stage: Stage | null = null;
 
-export const introExpand = () => amount;
-export function setIntroExpand(k: number) {
-  if (k === amount) return;
-  amount = k;
-  apply?.(k);
-}
-export function onIntroExpand(fn: Apply) {
-  apply = fn;
+export const heroIntro = {
+  hold: () => stage?.hold(),
+  land: () => stage?.land(),
+  drop: () => stage?.drop(),
+};
+export function setHeroStage(s: Stage) {
+  stage = s;
   return () => {
-    if (apply === fn) apply = null;
+    if (stage === s) stage = null;
   };
 }
