@@ -128,17 +128,40 @@ function silhuetas() {
   return t;
 }
 
-export function criarTubo(us) {
+/** o que vem impresso na faixa: como em bisnaga de salão, o número do tom manda */
+function rotulo(aniso) {
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 560;
+  const g = c.getContext("2d");
+  g.fillStyle = "#000"; g.fillRect(0, 0, 512, 560);
+  g.fillStyle = "#fff"; g.textAlign = "center";
+  g.font = "400 150px Letreiro, Arial Black, sans-serif"; g.letterSpacing = "-7px";
+  g.fillText("7.66", 252, 262);
+  g.letterSpacing = "3px";
+  g.font = "600 41px Gravura, Arial Narrow, sans-serif";
+  g.fillText("VERMELHO INTENSO", 256, 330);
+  g.fillRect(146, 362, 220, 4);
+  g.font = "600 33px Gravura, Arial Narrow, sans-serif";
+  g.fillText("60 g", 256, 416);
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.NoColorSpace; t.anisotropy = aniso || 4;
+  return t;
+}
+
+export function criarTubo(us, aniso) {
   const no = new T.Group();
   const pele = { semAtlas: true, forca: 0.05, tile: 1.2, risco: 1, poeira: 0.05, sombra: 0 };
-  const m1 = vestir(new T.MeshStandardMaterial({ color: "#d9d9d6", roughness: 0.3, metalness: 1, side: T.DoubleSide }), {
-    ...pele, chave: "bisnaga",
+  const m1 = vestir(new T.MeshStandardMaterial({ color: "#a6a7a8", roughness: 0.36, metalness: 1, side: T.DoubleSide }), {
+    ...pele, chave: "bisnaga", u: { tRot: { value: rotulo(aniso) } }, pars: "uniform sampler2D tRot;\n",
     // faixa de tinta impressa no alumínio
     cor: /* glsl */ `float fx = smoothstep(3.55, 3.6, vOP.y) * smoothstep(9.5, 9.45, vOP.y); float fi = smoothstep(9.75, 9.8, vOP.y) * smoothstep(10.0, 9.95, vOP.y);
-      vec3 ti = vec3(.62, .035, .02); diffuseColor.rgb = mix(diffuseColor.rgb, ti, max(fx, fi));`,
+      vec3 ti = vec3(.36, .012, .008);
+      vec2 rq = vec2((vOP.x + 2.6) / 5.2, (vOP.y - 3.7) / 5.69);
+      if (vOP.z > 0.) ti = mix(ti, vec3(.56, .5, .4), texture2D(tRot, rq).r * step(0., rq.x) * step(rq.x, 1.));
+      diffuseColor.rgb = mix(diffuseColor.rgb, ti, max(fx, fi));`,
     met: "metalnessFactor = mix(metalnessFactor, .0, max(fx, fi));", rug: "roughnessFactor = mix(roughnessFactor, .42 + gRug * .5, max(fx, fi));",
   });
-  const m2 = vestir(new T.MeshStandardMaterial({ color: "#efece4", roughness: 0.42, metalness: 0 }), { ...pele, forca: 0.04, risco: 0.4 });
+  const m2 = vestir(new T.MeshStandardMaterial({ color: "#a8a397", roughness: 0.46, metalness: 0 }), { ...pele, forca: 0.04, risco: 0.4 });
   const a = new T.Mesh(corpo(), m1), b = new T.Mesh(tampa(), m2);
   no.add(a, b);
   a.receiveShadow = b.receiveShadow = true;

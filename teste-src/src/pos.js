@@ -70,8 +70,18 @@ export function criarPos(gl, qual) {
   const cq = new T.Scene(), ck = new T.Camera();
   cq.add(q);
   const passe = (m, alvo) => { q.material = m; gl.setRenderTarget(alvo); gl.render(cq, ck); };
+  let leve = false;
   return {
     u, rtA,
+    /** aparelho lento: fica só o passe final, sem desfoque, sem halo e sem amostras extras no serrilhado */
+    leve(v) {
+      v = !!v;
+      if (v === leve) return;
+      leve = v;
+      rtA.dispose();
+      rtA.samples = v ? 0 : qual > 0 ? 4 : 2;
+      u.uHalo.value = v ? 0 : 1;
+    },
     medida(w, h) {
       rtA.setSize(w, h);
       const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1);
@@ -81,7 +91,7 @@ export function criarPos(gl, qual) {
     },
     render(cena, cam, s, t) {
       u.uNF.value.set(cam.near, cam.far);
-      const f = s.foco.f;
+      const f = leve ? 0 : s.foco.f;
       u.uFoco.value.set(s.olho.d - s.foco.d, f); // foco.d: quanto antes do alvo está o plano nítido
       u.uExp.value = s.exp;
       u.uTempo.value = t;
@@ -89,7 +99,7 @@ export function criarPos(gl, qual) {
       gl.setRenderTarget(rtA);
       gl.clear();
       gl.render(cena, cam);
-      passe(mB, rtB);
+      if (!leve) passe(mB, rtB);
       if (f > 0.001) passe(mC, rtC);
       passe(mF, null);
     },

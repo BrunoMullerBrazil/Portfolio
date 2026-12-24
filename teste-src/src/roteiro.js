@@ -94,7 +94,7 @@ export const CAPS = [
   {
     id: "servicos", trilho: 2, h: [270, 270], ancora: 0.02,
     set: { canto: [-70, -14], b: [] },
-    base: { ...ROSA, olho: { x: 1.5, y: 9, z: 0, d: 86, az: 0, el: 5, fov: 28 }, obj: { x: 0, y: 9, z: 1, yaw: -72, apoio: 0 }, sol: { az: 27, el: 22, gs: 0.8, int: 1.5 }, ceu: { int: 0.06 } },
+    base: { ...ROSA, olho: { x: -2.6, y: 10.2, z: 0, d: 73, az: 0, el: 5, fov: 28 }, obj: { x: 0, y: 9, z: 1, yaw: -72, apoio: 0 }, sol: { az: 27, el: 22, gs: 0.8, int: 1.5 }, ceu: { int: 0.06 } },
     ret: { obj: { yaw: -40, pitch: -58, y: 20 }, olho: { x: 0, y: 24, d: 150, fov: 27 } },
     k: [[0, {}], [0.03, {}], [0.13, { obj: { abre: 1 }, ceu: { int: 0.035 } }], [1, { obj: { yaw: -58 } }, { obj: { yaw: -28 } }]],
   },

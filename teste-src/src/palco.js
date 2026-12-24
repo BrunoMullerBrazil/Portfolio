@@ -43,8 +43,10 @@ export function criarPalco({ lingua }) {
   const anims = new Set();
 
   // ── medidas ──────────────────────────────────────────────
+  let aoMedir = null, tam = "";
   function medir() {
     const p = trilhos[0].palco;
+    aoMedir?.();
     vw = html.clientWidth;
     retrato = vw / innerHeight < 1;
     vh = p.clientHeight || innerHeight;
@@ -54,11 +56,21 @@ export function criarPalco({ lingua }) {
       for (const c of t.caps) { c.y = h; c.alt = (c.h[retrato ? 1 : 0] * vh) / 100; h += c.alt; }
       t.el.style.height = Math.round(h + vh) + "px";
     }
+    // frase longa demais para a tela (língua, celular estreito): encolhe até caber
+    for (const c of caps) {
+      const f = $(".pintada", c.el);
+      if (!f || c.id === "nome") continue;
+      f.style.fontSize = "";
+      const g = document.createRange(); g.selectNodeContents(f);
+      const q = [...g.getClientRects()].filter((x) => x.width > 1), l = Math.min(...q.map((x) => x.left)), r = Math.max(...q.map((x) => x.right));
+      if (r > vw * 0.965) f.style.fontSize = (parseFloat(getComputedStyle(f).fontSize) * (vw * 0.965 - l)) / (r - l) + "px";
+    }
     const topo = (x) => x.getBoundingClientRect().top + scrollY;
     for (const t of trilhos) { const y = topo(t.el); for (const c of t.caps) { c.de = y + c.y; c.el.dataset.de = Math.round(c.de); c.el.dataset.alt = Math.round(c.alt); } }
     y1 = topo(arquivo); y2 = topo(trilhos[1].el);
-    preparar();
-    versao++;
+    // só refaz a tinta das frases quando a tela muda; filtrar a grade não conta
+    const t2 = [vw, vh, vl].join();
+    if (t2 !== tam) { tam = t2; preparar(); versao++; }
     sujo = true;
     acordar();
   }
@@ -154,6 +166,10 @@ export function criarPalco({ lingua }) {
   }
 
   // ── o que está escrito agora ─────────────────────────────
+  // a etiqueta pode crescer (segundo passo do formulário): quem se apoia nela acompanha
+  function alturaPlaca() { const pl = atual && $(".placa.on", atual.el); html.style.setProperty("--placa", (pl ? pl.offsetHeight : 0) + "px"); }
+  const cresce = new ResizeObserver(alturaPlaca);
+  for (const x of $$(".palco .placa")) cresce.observe(x);
   let marca = "";
   function textos(c, p, coberto) {
     const on = c.itens.map((i) => p >= i.a && (p < i.b || i.b >= 1));
@@ -163,8 +179,7 @@ export function criarPalco({ lingua }) {
     marca = m;
     for (const k of caps) k.el.classList.toggle("on", k === c && !coberto);
     c.itens.forEach((i, k) => i.el.classList.toggle("on", on[k]));
-    const pl = $(".placa.on", c.el);
-    html.style.setProperty("--placa", (pl && !coberto ? pl.offsetHeight : 0) + "px");
+    alturaPlaca();
     $("#cores").classList.toggle("on", c.id === "nome");
     $("#luz").classList.toggle("on", !!c.luz && !grade && c.id !== "contato" && !(c.id === "ia" && p > 0.315) && !(retrato && (c.id === "nome" || c.id === "lados" || c.id === "paris")));
     const nav = (c.filme || c.id === "paris") && !coberto ? "filmes" : coberto ? "arquivo" : c.id === "servicos" ? "servicos" : c.id === "contato" ? "contato" : "";
@@ -173,7 +188,7 @@ export function criarPalco({ lingua }) {
 
   // ── um quadro ────────────────────────────────────────────
   function quadro(t) {
-    const dt = Math.min(0.05, (t - tAnt) / 1000 || 0.016);
+    const bruto = Math.max(0, (t - tAnt) / 1000) || 0.016, dt = Math.min(0.1, bruto);
     tAnt = t;
     const y = prende(scrollY, 0, 1e9), falta = y - ys;
     if (calmo.matches || Math.abs(falta) > vh * 1.7) ys = y;
@@ -186,7 +201,7 @@ export function criarPalco({ lingua }) {
     if (c !== atual) { atual = c; luz.d = luz.alvo = 0; montar(c); sujo = true; aoTrocar(c); }
     textos(c, p, coberto);
 
-    for (const a of anims) { a.t += dt * 1000; const k = Math.min(1, a.t / a.ms); a.f(k); sujo = true; if (k >= 1) { anims.delete(a); a.fim?.(); } }
+    for (const a of anims) { a.t += Math.min(0.25, bruto) * 1000; const k = Math.min(1, a.t / a.ms); a.f(k); sujo = true; if (k >= 1) { anims.delete(a); a.fim?.(); } }
 
     // a vista responde ao mouse e volta sozinha para o lugar certo
     olhar.x *= Math.exp(-dt / 0.8); olhar.y *= Math.exp(-dt / 0.8);
@@ -204,18 +219,18 @@ export function criarPalco({ lingua }) {
       const novo = f && f.pronto && !f.v.paused && C.novoQuadro(f);
       if (novo) { C.gobo.sujar(); sujo = true; }
       if (sujo) {
-        const m0 = performance.now();
         montar(c);
         estadoEm(c, p, e);
         ajustes(c, p, dt);
         C.render(t / 1000);
         yDes = ys;
         depois(c, p);
-        ritmo(performance.now() - m0, dt);
+        ritmo(bruto);
         sujo = false; parado = 0;
       } else parado++;
     } else parado++;
-    html.dataset.quieto = ys === y && !anims.size && parado > 1 ? "1" : "";
+    const q = ys === y && !anims.size && parado > 1 ? "1" : "";
+    if (html.dataset.quieto !== q) html.dataset.quieto = q;
     const filmando = tocando && FILMES[tocando].pronto && !FILMES[tocando].v.paused && !coberto;
     if (parado > 20 && !filmando && ys === y) { vivo = false; return; }
     requestAnimationFrame(quadro);
@@ -227,7 +242,7 @@ export function criarPalco({ lingua }) {
     e.olho.az += olhar.sx * m + extra.az * x; e.olho.el = Math.max(1, e.olho.el + olhar.sy * m + extra.el * x);
     e.sol.az += luz.d;
     if (c.id === "nome") e.parede.tinta *= extra.tinta;
-    if (c.id === "nome" && cor) { e.parede.a = cor.a; e.parede.b = cor.b; for (let i = 0; i < 3; i++) e.chao[i] = cor.a[i] * 0.88; }
+    if (c.id === "nome" && cor) for (let i = 0; i < 3; i++) { e.parede.a[i] = cor.a[i]; e.parede.b[i] = cor.b[i]; e.chao[i] = cor.a[i] * 0.88; } // copia número a número: o estado é reescrito a cada quadro
     if (c.id === "contato" && extra.noite) { e.sol.int *= 1 - extra.noite; e.ceu.int *= 1 - 0.7 * extra.noite; }
     if (c.id === "lados") C.tela.desenhar(aprovado ? "aprovado" : "aprovar", TELA[lingua()]);
     if (c.id === "servicos") {
@@ -251,8 +266,8 @@ export function criarPalco({ lingua }) {
   const fio = $("#fio"), linha = $("polyline", fio), bola = $("circle", fio), bAprovar = $("#aprovar");
   function depois(c, p) {
     const s = e.sol, rel = (s.az - e.olho.az) * G, k = c.filme ? 0 : 1;
-    html.style.setProperty("--sx", (-Math.sin(rel) * 11 * k).toFixed(1));
-    html.style.setProperty("--sy", (3 + Math.tan(prende(s.el, 5, 55) * G) * 7 * k).toFixed(1));
+    const sx = (-Math.sin(rel) * 11 * k).toFixed(1), sy = (3 + Math.tan(prende(s.el, 5, 55) * G) * 7 * k).toFixed(1);
+    for (const x of [c.el, dLuz]) { x.style.setProperty("--sx", sx); x.style.setProperty("--sy", sy); }
     if (c.luz) dial(s.az - e.olho.az);
     if (c.id === "servicos") {
       const i = peca(p), pl = $(".placa.on", c.el);
@@ -271,7 +286,7 @@ export function criarPalco({ lingua }) {
     }
     if (c.id === "lados") {
       const vis = p > 0.69;
-      bAprovar.style.visibility = vis ? "" : "hidden";
+      bAprovar.style.pointerEvents = vis ? "" : "none";
       if (vis) {
         const cs = C.tela.botao.map((q) => C.naTela(...q, "chassi")), xs = cs.map((q) => q.x), ys2 = cs.map((q) => q.y);
         const x = Math.min(...xs), y = Math.min(...ys2);
@@ -282,12 +297,34 @@ export function criarPalco({ lingua }) {
   }
   const sujoDepois = () => queueMicrotask(() => { sujo = true; acordar(); });
 
-  // ── ritmo: se a máquina não acompanha, desenha com menos pontos ──
-  let dpr = 1, dprMax = 1, lento = 0, folga = 0;
-  function ritmo(ms, dt) {
-    if (!dt || dt >= 0.05) return;
-    if (dt > 0.027) lento++; else lento = Math.max(0, lento - 0.5);
-    if (lento > 14 && dpr > 0.7) { dpr = Math.max(0.7, dpr * 0.84); lento = 0; C.medida(vw, vl, dpr); sujo = true; }
+  // ── ritmo: se a máquina não acompanha, desce um degrau; se descer não ajudou, volta ──
+  const DEGRAUS = [[1, 0], [0.84, 0], [0.7, 0], [0.7, 1], [0.55, 1]]; // [quanto da nitidez, sem desfoque nem halo]
+  const fixo = /[?&]q=/.test(location.search); // qualidade escolhida à mão não se mexe
+  let dpr = 1, dprMax = 1, degrau = 0, piso = 0, folga = 0, subiu = false, tempos = [], soma = 0, antes = 0, limite = 27;
+  function ritmo(bruto) {
+    if (fixo || bruto > 1) return; // acima de um segundo a aba estava dormindo
+    tempos.push(bruto * 1000); soma += bruto * 1000;
+    if (tempos.length < 14 && (soma < 700 || tempos.length < 4)) return;
+    const meio = tempos.sort((a, b) => a - b)[tempos.length >> 1];
+    tempos = []; soma = 0;
+    if (antes && meio > antes * 0.92 && meio < 42) { limite = 42; degrau--; antes = 0; } // quem limita é a tela (economia de bateria), não o desenho
+    else if (meio > limite && degrau < DEGRAUS.length - 1) {
+      antes = meio; degrau++; folga = 0;
+      if (subiu) piso = degrau; // já tentou melhorar e não aguentou: fica aqui
+    } else {
+      // sobrou tempo por um bom trecho: o engasgo era do carregamento, sobe de volta
+      antes = 0;
+      folga = meio < 18 ? folga + 1 : 0;
+      if (folga < 4 || degrau <= piso) { subiu = false; return; }
+      degrau--; folga = 0; subiu = true;
+    }
+    nitido();
+  }
+  function nitido() {
+    dpr = Math.max(0.6, dprMax * DEGRAUS[degrau][0]);
+    C.leve(DEGRAUS[degrau][1]);
+    C.medida(vw, vl, dpr);
+    sujo = true;
   }
 
   // ── planta de luz ────────────────────────────────────────
@@ -410,7 +447,7 @@ export function criarPalco({ lingua }) {
     wAnt = html.clientWidth; hAnt = innerHeight;
     const [c, p] = atual ? onde(ys) : [null, 0], naGrade = scrollY >= y1 - 1 && scrollY + innerHeight <= y2;
     medir();
-    if (C) { dpr = dprMax = nitidez(); C.medida(vw, vl, dpr); }
+    if (C) { dprMax = nitidez(); nitido(); }
     if (c && !naGrade && scrollY > 0) { const y = c.de + c.alt * p; scrollTo({ top: y, behavior: "instant" }); ys = y; }
     montada = null;
   }
@@ -428,8 +465,10 @@ export function criarPalco({ lingua }) {
     get tamanho() { return [vw, vh, vl]; },
     suja() { sujo = true; acordar(); },
     cor(c) { cor = c; sujo = true; acordar(); },
+    set aoMedir(f) { aoMedir = f; },
     lingua() {
       mexeu = false; marca = "";
+      medir();
       if (aprovado) { bAprovar.textContent = TELA[lingua()].aprovado; $("#leg-mesa").textContent = TELA[lingua()].fala; }
       if (inter.getAttribute("aria-pressed") === "true") inter.textContent = INTER[lingua()][1];
       repintar();
@@ -438,8 +477,8 @@ export function criarPalco({ lingua }) {
     receber(cena) {
       C = cena;
       C.ligar(e);
-      dpr = dprMax = nitidez();
-      C.medida(vw, vl, dpr);
+      dprMax = nitidez();
+      nitido();
       montada = null; sujo = true;
       if (atual) montar(atual);
       acordar();

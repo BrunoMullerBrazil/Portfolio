@@ -295,6 +295,7 @@ export async function criarCena(canvas, op = {}) {
   return {
     gl, cena, cam, medida, obj, pos, gobo, set, tela, tubo, naTela, noMundo, pintar, qualidade: qual,
     render(t) { render(t); },
+    leve(v) { pos.leve(v); },
     get estado() { return s; },
     /** usa este objeto como estado (o roteiro escreve direto nele) */
     ligar(e) { s = e; projE = e.olho; },

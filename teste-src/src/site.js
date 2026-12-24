@@ -113,21 +113,24 @@ for (const b of $$("[data-abrir]")) b.addEventListener("click", () => abrir(b.da
 // ── o nome da empresa na parede ────────────────────────────
 const nome = {
   valor: "", so: "",
+  texto() { return this.valor || (L() ? "your company" : "sua empresa"); },
   rotulo() {
-    $("#rotulo-so").textContent = this.valor ? (L() ? `What can only ${this.valor} show?` : `O que só ${this.valor} pode mostrar?`) : "";
-    if (!this.valor) this.caber(L() ? "your company" : "sua empresa");
+    $("#rotulo-so").textContent = this.valor ? (L() ? `${this.valor}: what can you show that no one else can?` : `${this.valor}: o que só vocês podem mostrar?`) : "";
+    if (!this.valor) this.caber(this.texto());
   },
   mensagem() {
     const n = this.valor, s = this.so.trim();
     if (!n) return MSG.geral[L()];
-    if (L()) return `Hi, Bruno. I'm writing from ${n}.${s ? ` What only we can show: ${s}` : ""} I'd like to talk.`.replace(/([^.!?…]) I'd/, "$1. I'd");
-    return `Oi, Bruno. Aqui é da ${n}.${s ? ` O que só a gente pode mostrar: ${s}` : ""} Queria trocar uma ideia.`.replace(/([^.!?…]) Queria/, "$1. Queria");
+    if (L()) return `Hi, Bruno. I'm with ${n}.${s ? ` What only we can show: ${s}` : ""} I'd like to talk.`.replace(/([^.!?…]) I'd/, "$1. I'd");
+    return `Oi, Bruno. Sou da empresa ${n}.${s ? ` O que só a gente pode mostrar: ${s}` : ""} Queria trocar uma ideia.`.replace(/([^.!?…]) Queria/, "$1. Queria");
   },
   /** escolhe a quebra de linha que deixa a letra maior */
   caber(txt) {
-    const p = $("#pintura-nome"), pal = txt.trim().split(/\s+/).slice(0, 6);
+    const p = $("#pintura-nome"), pal = txt.trim().split(/\s+/).slice(0, 7);
     p.replaceChildren(txt); p.style.fontSize = "100px"; p.style.whiteSpace = "nowrap";
-    const ret = innerWidth / innerHeight < 1, W = innerWidth * (ret ? 0.86 : 0.66), H = innerHeight * (ret ? 0.36 : 0.47);
+    const ret = innerWidth / innerHeight < 1, baixa = !ret && innerHeight < 620;
+    // em janela baixa a etiqueta sobe ao lado do nome: a letra para antes dela
+    const W = ret ? innerWidth * 0.8 : baixa ? $("#form-nome").getBoundingClientRect().left - innerWidth * 0.044 - 16 : innerWidth * 0.66, H = innerHeight * (ret ? 0.36 : baixa ? 0.56 : 0.47);
     const c = document.createElement("canvas").getContext("2d");
     c.font = "400 100px Letreiro, Arial Black, sans-serif";
     const esp = ret ? -4.5 : -3.5, larg = (t) => c.measureText(t).width + esp * t.length;
@@ -146,7 +149,7 @@ const nome = {
     this.valor = v;
     this.rotulo(); zaps();
     $("#passo1").hidden = !!v; $("#passo2").hidden = !v;
-    const troca = () => { this.caber(v || (L() ? "your company" : "sua empresa")); palco?.repintar("nome"); };
+    const troca = () => { this.caber(this.texto()); palco?.repintar("nome"); };
     if (!palco?.cena || palco.calmo) { troca(); return; }
     const x = palco.extra;
     palco.irPara("nome", 0.7);
@@ -194,6 +197,7 @@ const plano = () => { html.classList.remove("tresd", "abrindo", "pronto"); html.
 if (html.classList.contains("tresd")) {
   const fontes = document.fonts.load("400 40px Letreiro", "Sua marca").catch(() => {});
   palco = criarPalco({ lingua: () => ling });
+  palco.aoMedir = () => nome.caber(nome.texto());
   if (/[?&]prova/.test(location.search)) window.palco = palco;
   const c = $("#cena");
   c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); plano(); });

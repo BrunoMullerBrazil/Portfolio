@@ -34,12 +34,14 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
   <button class="lingua" type="button" id="lingua" lang="en" aria-label="Read in English">EN</button>
 </header>
 
+<div class="luz" id="luz" role="slider" tabindex="0" aria-label="Posição da luz" data-en-label="Light position" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="60"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="aro" r="37"/><g id="luz-cam"><rect x="-8" y="-6" width="16" height="9" rx="1.4"/><rect x="-5" y="3" width="10" height="11" rx="1"/></g><line id="luz-raio" x1="0" y1="0" x2="0" y2="37"/><circle id="luz-sol" r="8.5" cy="37"/></svg><span data-en="Move the light">Mexa na luz</span></div>
+
 <main id="inicio">
 <div class="trilho" id="trilho1">
 <div class="palco">
 
   <section class="cap" data-cap="abertura" aria-labelledby="t-abertura">
-    <h1 class="pintada" id="t-abertura" data-en="Your brand<br class='r'> is worth<br> more than<br> it looks.">Sua<br class="r"> marca<br> vale mais<br class="r"> do<br class="p"> que<br class="r"> parece.</h1>
+    <h1 class="pintada" id="t-abertura" data-en="Your<br class='r'> brand<br class='p'> is<br class='r'> worth<br class='r'> more<br class='p'> than<br class='r'> it looks.">Sua<br class="r"> marca<br> vale mais<br class="r"> do<br class="p"> que<br class="r"> parece.</h1>
     <div class="placa pe" data-p="0,.2">
       <p class="oficio" data-en="Audiovisual direction, brand film and motion.">Direção audiovisual, brand film e motion.</p>
       <p data-en="If your business is good and your image is generic, that is my line of work.">Se você tem um negócio bom e uma imagem genérica, esse é o meu assunto.</p>
@@ -115,7 +117,7 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
 <div class="palco">
 
   <section class="cap" data-cap="ia" id="ia" aria-labelledby="t-ia">
-    <h2 class="pintada" id="t-ia" data-en="AI executes.<br> Direction<br> decides.">A IA<br class="r"> executa.<br> O molho<br class="r"> é de<br class="p"> quem<br class="r"> dirige.</h2>
+    <h2 class="pintada" id="t-ia" data-en="AI<br class='r'> executes.<br> Direction<br> decides.">A IA<br class="r"> executa.<br> O molho<br class="r"> é de<br class="p"> quem<br class="r"> dirige.</h2>
     <p class="leg" data-p=".03,.165" data-en="What you don't decide, AI decides for you.">O que você não decide, a IA decide por você.</p>
     <p class="leg" data-p=".175,.31" data-en="Same world, same narration, same moment. The direction changes.">Mesmo mundo, mesma narração, mesmo trecho. Muda a direção.</p>
     <div class="par" data-p=".32,.49"><figure><img src="/desk/img/olho_antes.webp" width="360" height="640" loading="lazy" alt="Quadro da primeira versão: olho vetorial chapado"><figcaption data-en="First version">Primeira versão</figcaption></figure><figure><img src="/desk/img/olho_depois.webp" width="360" height="640" loading="lazy" alt="Quadro da versão dirigida: retrato de acervo com o olho em destaque"><figcaption data-en="With direction">Com direção</figcaption></figure><p class="recado" data-en="“use photos, the eye came out ugly”">“usa fotos, o olho ficou feio”</p></div>
@@ -149,7 +151,7 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
       <h2 id="t-nome" data-en="Now yours.">Agora a sua.</h2>
       <div class="passo" id="passo1">
         <label for="empresa" data-en="Your company's name">Nome da sua empresa</label>
-        <div class="linha"><input id="empresa" name="empresa" type="text" maxlength="28" enterkeyhint="done" autocomplete="organization" spellcheck="false"><button class="botao" type="submit" data-en="Paint it">Pintar</button></div>
+        <div class="linha"><input id="empresa" name="empresa" type="text" maxlength="40" enterkeyhint="done" autocomplete="organization" spellcheck="false"><button class="botao" type="submit" data-en="Paint it">Pintar</button></div>
       </div>
       <div class="passo" id="passo2" hidden>
         <label for="so" id="rotulo-so"></label>
@@ -174,7 +176,6 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
 </div>
 </main>
 
-<div class="luz" id="luz" role="slider" tabindex="0" aria-label="Posição da luz" data-en-label="Light position" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="60"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="aro" r="37"/><g id="luz-cam"><rect x="-8" y="-6" width="16" height="9" rx="1.4"/><rect x="-5" y="3" width="10" height="11" rx="1"/></g><line id="luz-raio" x1="0" y1="0" x2="0" y2="37"/><circle id="luz-sol" r="8.5" cy="37"/></svg><span data-en="Move the light">Mexa na luz</span></div>
 
 <dialog class="sala" id="sala" aria-label="Trabalho" data-en-label="Work"><div class="sala-dentro"><div class="sala-tela" id="sala-tela"></div><div class="sala-texto"><h2 id="sala-nome"></h2><p id="sala-ficha" class="ficha"></p><p id="sala-desc"></p></div></div><button type="button" class="botao" id="sala-fechar" data-en="Close">Fechar</button></dialog>
 <p class="so-leitor" id="aviso" role="status" aria-live="polite"></p>
