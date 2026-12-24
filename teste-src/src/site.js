@@ -129,9 +129,9 @@ const nome = {
     const p = $("#pintura-nome"), pal = txt.trim().split(/\s+/).slice(0, 7);
     p.replaceChildren(txt); p.style.fontSize = "100px"; p.style.whiteSpace = "nowrap";
     const lw = html.clientWidth; // a largura da página, não a da janela: conteúdo estourado aumenta innerWidth no celular
-    const ret = lw / innerHeight < 1, baixa = !ret && innerHeight < 620;
+    const lh = Math.min(innerHeight, $(".palco").clientHeight), ret = lw / innerHeight < 1, baixa = !ret && lh < 620;
     // em janela baixa a etiqueta sobe ao lado do nome: a letra para antes dela
-    const W = ret ? lw * 0.8 : baixa ? $("#form-nome").getBoundingClientRect().left - lw * 0.044 - 16 : lw * 0.66, H = innerHeight * (ret ? 0.36 : baixa ? 0.56 : 0.47);
+    const W = ret ? lw * 0.8 : baixa ? $("#form-nome").getBoundingClientRect().left - lw * 0.044 - 16 : lw * 0.66, H = lh * (ret ? 0.36 : baixa ? 0.56 : 0.47);
     const c = document.createElement("canvas").getContext("2d");
     c.font = "400 100px Letreiro, Arial Black, sans-serif";
     const esp = ret ? -4.5 : -3.5, larg = (t) => c.measureText(t).width + esp * t.length;

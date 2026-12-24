@@ -11,10 +11,10 @@ const prende = (x, a, b) => Math.min(b, Math.max(a, x));
 const volta = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 const macio = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-// peças da câmera desmontada: grupo e ponto (em cm) onde a linha encosta
+// peças da câmera desmontada: grupo e ponto (em cm) onde a linha encosta; pr, cr: no celular a câmera está em pé e o que aparece é a outra ponta
 const PECAS = [
   { g: "foco", p: [0, -3.3, 7.2], c: [0, 0, 6.4], r: 0.21 },
-  { g: "tampa", p: [-5.4, 3.7, -2.2], c: [-1.4, 3.4, -2.2], r: 0.2, sobe: 1 },
+  { g: "tampa", p: [-5.4, 3.7, -2.2], c: [-1.4, 3.4, -2.2], pr: [3.6, 3.7, -3], cr: [2, 3.4, -2.2], r: 0.2, sobe: 1 },
   { g: "estrutura", p: [-1, -2.6, -2.6], c: [-1, 0, -2.6], r: 0.16 },
   { g: "placa", p: [-1, -2.5, -3.2], c: [-1, 0, -3.2], r: 0.16 },
   { g: "chassi", p: [-3.4, -2.9, -4.6], c: [-1.4, 0, -4], r: 0.18 },
@@ -78,17 +78,29 @@ export function criarPalco({ lingua }) {
 
   // ── quadros-chave ────────────────────────────────────────
   function preparar() {
-    const asp = vw / vl;
+    const topo = $(".topo").lastElementChild.getBoundingClientRect().bottom + 6;
     for (const c of caps) {
+      // o quadro é composto na parte da tela que aparece com as barras do navegador (vh); o que passa disso (vl) é sobra embaixo.
+      // no telefone a etiqueta come o pé: em tela baixa o quadro encolhe para a cena caber acima dela
+      const pe = vh - 14 - Math.max(0, ...$$(".placa", c.el).map((x) => x.offsetHeight));
+      const hc = retrato && c.ret.pe ? vh * Math.min(1, pe / vh / c.ret.pe) : vh, asp = vw / hc, sobra = vl / hc;
       let s = junta(estadoBase(), c.base);
       if (retrato) s = junta(s, c.ret);
+      else if (vh <= 460 && c.bai) s = junta(s, c.bai);
       c.q = c.k.map(([p, d, r]) => {
         s = junta(s, d);
         if (retrato) s = junta(s, r);
         const o = copia(s);
         // tela mais estreita que a referência: abre a lente e mantém a largura do quadro
-        const ref = retrato ? 0.46 : 1.6;
-        if (asp < ref) o.olho.fov = (2 * Math.atan(Math.tan((o.olho.fov * G) / 2) * (ref / asp))) / G;
+        const ref = retrato ? 0.52 : 1.6;
+        o.olho.fov = (2 * Math.atan(Math.tan((o.olho.fov * G) / 2) * sobra * Math.max(1, ref / asp))) / G;
+        o.olho.dy = (1 - 1 / sobra) / 2;
+        const F = o.filme;
+        if (retrato && F.f) { // o filme fica entre o menu e a etiqueta
+          const h = Math.min((F.w * vw) / F.prop, pe - topo - 4);
+          F.w = (h * F.prop) / vw;
+          F.y = Math.max(F.y * hc, topo + h / 2) / vl;
+        } else F.y /= sobra;
         return { p, e: o };
       });
       c.pose = c.q[c.certo || 0].e.olho;
@@ -200,7 +212,7 @@ export function criarPalco({ lingua }) {
 
     const [c, p] = onde(ys);
     const coberto = ys >= y1 - 1 && ys + innerHeight <= y2 + 1;
-    if (c !== atual) { atual = c; luz.d = luz.alvo = 0; montar(c); sujo = true; aoTrocar(c); }
+    if (c !== atual) { atual = c; dLuz.dataset.cap = c.id; luz.d = luz.alvo = 0; montar(c); sujo = true; aoTrocar(c); }
     textos(c, p, coberto);
 
     for (const a of anims) { a.t += Math.min(0.25, bruto) * 1000; const k = Math.min(1, a.t / a.ms); a.f(k); sujo = true; if (k >= 1) { anims.delete(a); a.fim?.(); } }
@@ -250,7 +262,7 @@ export function criarPalco({ lingua }) {
     if (c.id === "servicos") {
       const i = peca(p), P = PECAS[Math.max(0, i)], f = prende((p - 0.13) / 0.05, 0, 1);
       C.posicionar(e); // a peça já no lugar deste quadro
-      const m = C.noMundo(...P.c, P.g), k = calmo.matches || !mira.ok ? 1 : 1 - Math.exp(-dt * 7);
+      const m = C.noMundo(...((retrato && P.cr) || P.c), P.g), k = calmo.matches || !mira.ok ? 1 : 1 - Math.exp(-dt * 7);
       // mira no meio do caminho entre a peça e a parede atrás dela: o círculo de luz fica em volta das duas
       const o = e.olho, vx = o.x + Math.sin(o.az * G) * Math.cos(o.el * G) * o.d, vy = o.y + Math.sin(o.el * G) * o.d, vz = o.z + Math.cos(o.az * G) * Math.cos(o.el * G) * o.d;
       const w = (c.set.canto[1] - vz) / (m.z - vz);
@@ -275,10 +287,11 @@ export function criarPalco({ lingua }) {
       const i = peca(p), pl = $(".placa.on", c.el);
       fio.style.opacity = i >= 0 && pl ? 1 : 0;
       if (i >= 0 && pl) {
-        const P = PECAS[i], a = C.naTela(...P.p, P.g), r = pl.getBoundingClientRect(), o = c.el.getBoundingClientRect();
+        const P = PECAS[i], a = C.naTela(...((retrato && P.pr) || P.p), P.g), r = pl.getBoundingClientRect(), o = c.el.getBoundingClientRect();
         const L = r.left - o.left, T = r.top - o.top;
         // sai da etiqueta e encosta na peça; se a peça está no alto, sobe por fora
-        const pts = P.sobe && !retrato ? [[L + r.width * 0.82, T], [L + r.width * 0.82, a.y]] : [[prende(a.x, L + 30, L + r.width - 30), T]];
+        const fora = L + r.width * (retrato ? 0.95 : 0.82);
+        const pts = P.sobe ? [[fora, T], [fora, a.y]] : [[prende(a.x, L + 30, L + r.width - 30), T]];
         const u = pts.at(-1), d = Math.hypot(a.x - u[0], a.y - u[1]) || 1;
         pts.push([a.x - ((a.x - u[0]) / d) * 5.5, a.y - ((a.y - u[1]) / d) * 5.5]);
         linha.setAttribute("points", pts.map((q) => q.map((n) => n.toFixed(1)).join()).join(" "));
