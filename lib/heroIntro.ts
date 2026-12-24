@@ -1,8 +1,8 @@
 /*
  * Abertura: ponte entre o Loader e o Hero.
- *   hold()  o Loader pede o vídeo em tela cheia enquanto a câmera entra na letra
- *   land()  a tela cheia é solta e o Hero traz o card até o lugar dele
- *   drop()  desiste: o card volta direto para o lugar (falha, vídeo lento)
+ *   hold()  as letras vão abrir na home: o card e o corvo saem de cena
+ *   land()  o corvo entra puxando o card do vídeo até o lugar dele
+ *   drop()  desiste: o card aparece direto no lugar
  */
 type Stage = { hold: () => void; land: () => void; drop: () => void };
 let stage: Stage | null = null;

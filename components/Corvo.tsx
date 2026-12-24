@@ -131,6 +131,7 @@ export function CorvoHero() {
       window.clearInterval(iv);
       if (phase === "off") { host.classList.remove("act"); place(room()); hide(); return; }
       shown = walked = true;
+      if (phase === "wait") { setUp(false); return; } // fora de cena até o vídeo chegar
       host.classList.toggle("act", phase !== "rest");
       setUp(true);
       setPose("idle");

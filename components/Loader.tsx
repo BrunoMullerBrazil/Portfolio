@@ -8,13 +8,12 @@ import { heroIntro } from "@/lib/heroIntro";
  * Loader — o nome é a barra.
  *
  * "Müller" começa apagado e enche da esquerda para a direita com o que já
- * carregou de verdade (fontes, página, showreel). Cheio, as letras viram
- * janela para o vídeo, a câmera entra por uma haste do M até a imagem tomar a
- * tela. Dali em diante a cena é da home: o corvo puxa o vídeo até o lugar
- * dele (lib/heroIntro.ts, heroArrival.ts), com a página já liberada.
+ * carregou de verdade (fontes e página). Cheio, as letras viram janela para a
+ * home e a câmera entra por uma haste do M até ela tomar a tela.
  *
- * Se o vídeo não responder a tempo, não há mergulho: a barra termina e o
- * loader se dissolve na home. Quem espera é o vídeo, nunca a pessoa.
+ * O vídeo não faz parte disso: quando ele começa a tocar, o corvo entra e o
+ * puxa até o lugar (lib/heroIntro.ts, heroArrival.ts). A pessoa já está lendo
+ * a home e nunca espera por ele.
  */
 
 const VB = { x: 160, y: 720, w: 1700, h: 480 };
@@ -25,15 +24,15 @@ const SLANT = 175; // a frente da barra tem a inclinação das letras
 // barra (segundos)
 const BAR_MIN = 1.0; // com tudo em cache a barra ainda se lê
 const BAR_MIN_QUICK = 0.4; // volta na mesma visita
-const VIDEO_WAIT = 3.4; // depois disso segue sem o mergulho
-const VIDEO_WAIT_QUICK = 1.6;
+const PAGE_WAIT = 3.4; // depois disso abre com o que tiver
+const REEL_WAIT = 2500; // ms com a home aberta; depois o corvo traz o card assim mesmo
 
 // passagem (segundos depois da barra cheia)
-const P_WINDOW = [0.1, 0.5]; // branco → janela
+const P_WINDOW = [0.42, 0.72]; // branco → janela, já crescendo
 const P_DIVE = [0.18, 0.92];
-const P_LAND = 0.96; // um respiro em tela cheia e a home assume
+const P_SITE = 0.5; // o texto da home entra ainda visto pela letra
 const MASK_PAD = 120; // sobra em volta da tela, para o desfoque não abrir a borda
-const P_FADE = 0.55; // saída sem vídeo
+const P_FADE = 0.55; // saída sem mergulho (página já rolada)
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -63,6 +62,7 @@ export default function Loader() {
     let finished = false;
     let raf = 0;
     const offs: (() => void)[] = [];
+    let reelWait = 0;
 
     function done(landed = false) {
       if (finished) return;
@@ -73,14 +73,26 @@ export default function Loader() {
       } catch {}
       cancelAnimationFrame(raf);
       clearTimeout(failsafe);
-      offs.forEach((f) => f());
-      if (landed) heroIntro.land();
-      else {
+      if (landed) {
+        if (got.video) callCrow();
+        else reelWait = window.setTimeout(callCrow, REEL_WAIT);
+      } else {
+        offs.forEach((f) => f());
         heroIntro.drop();
         document.body.classList.add("site-ready", "media-ready");
       }
       loader!.style.display = "none";
     }
+    let called = false;
+    function callCrow() {
+      if (called) return;
+      called = true;
+      clearTimeout(reelWait);
+      offs.forEach((f) => f());
+      heroIntro.land();
+    }
+    // o que já carregou
+    const got = { fonts: false, page: false, video: false };
     const failsafe = window.setTimeout(() => done(), 9000);
 
     if (window.matchMedia("(prefers-reduced-motion:reduce)").matches) {
@@ -93,8 +105,6 @@ export default function Loader() {
       quick = sessionStorage.getItem("muller-intro") === "1";
     } catch {}
 
-    // ── o que já carregou ──
-    const got = { fonts: false, page: false, video: false };
     document.fonts?.ready.then(() => (got.fonts = true));
     if (document.readyState === "complete") got.page = true;
     else {
@@ -115,12 +125,15 @@ export default function Loader() {
       if (m.event === "ready") {
         for (const value of ["playing", "timeupdate", "playProgress"])
           reel.contentWindow?.postMessage(JSON.stringify({ method: "addEventListener", value }), e.origin);
-      } else if (m.event === "playing" || m.event === "timeupdate" || m.event === "playProgress") got.video = true;
+      } else if (m.event === "playing" || m.event === "timeupdate" || m.event === "playProgress") {
+        got.video = true;
+        if (finished) callCrow();
+      }
     };
     window.addEventListener("message", onMessage);
     offs.push(() => window.removeEventListener("message", onMessage));
 
-    const target = () => 0.2 + (got.fonts ? 0.2 : 0) + (got.page ? 0.3 : 0) + (got.video ? 0.3 : 0);
+    const target = () => 0.2 + (got.fonts ? 0.3 : 0) + (got.page ? 0.5 : 0);
 
     // ── geometria ──
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -157,18 +170,17 @@ export default function Loader() {
 
       if (!full) {
         const min = quick ? BAR_MIN_QUICK : BAR_MIN;
-        const late = el > (quick ? VIDEO_WAIT_QUICK : VIDEO_WAIT);
+        const late = el > PAGE_WAIT;
         // esperando algo que demora, a barra segue andando devagar até quase o fim
         const real = target();
-        const goal = late ? 1 : real === 1 ? 1 : Math.max(real, Math.min(0.94, real + Math.max(0, el - 0.8) * 0.09));
+        const goal = late ? 1 : real > 0.99 ? 1 : Math.max(real, Math.min(0.94, real + Math.max(0, el - 0.8) * 0.09));
         // persegue o carregamento real sem saltar nem parar de vez
         p = Math.min(goal, p + Math.max((goal - p) * 7, 0.05) * dt, el / min);
         if (goal === 1 && p > 0.985) p = 1;
         setBar(p);
         if (p === 1) {
           full = now;
-          // só mergulha com o vídeo andando e a página no topo
-          dive = got.video && window.scrollY < 4;
+          dive = window.scrollY < 4; // só mergulha com a página no topo
           if (dive) {
             setHole(0);
             heroIntro.hold();
@@ -188,13 +200,14 @@ export default function Loader() {
       }
 
       const k = span(t, P_DIVE);
-      if (t >= P_WINDOW[0]) back!.style.display = "none";
+      if (t >= P_DIVE[0]) back!.style.display = "none";
       const grow = setHole(k);
       center!.style.opacity = (1 - span(t, P_WINDOW)).toFixed(3);
       center!.style.transform =
         `translate(${lerp(from.x, vw / 2, inOut(k)) - from.x}px,${lerp(from.y, vh / 2, inOut(k)) - from.y}px) scale(${grow})`;
-      if (k === 1) mask!.style.display = "none";
-      if (t < P_LAND) raf = requestAnimationFrame(tick);
+      center!.style.filter = mask!.style.filter ? `blur(${(parseFloat(mask!.style.filter.slice(5)) / grow).toFixed(2)}px)` : "";
+      if (t >= P_SITE) document.body.classList.add("site-ready");
+      if (k < 1) raf = requestAnimationFrame(tick);
       else done(true);
     }
 
@@ -206,6 +219,7 @@ export default function Loader() {
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(failsafe);
+      clearTimeout(reelWait);
       offs.forEach((f) => f());
     };
   }, []);

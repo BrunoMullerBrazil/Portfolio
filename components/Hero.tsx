@@ -6,7 +6,7 @@ import { Logo } from "./Logo";
 import { CorvoHero } from "./Corvo";
 import { withBasePath } from "@/lib/basePath";
 import { setHeroStage } from "@/lib/heroIntro";
-import { arrivalFrame, ARRIVAL_END, ARRIVAL_SITE, type Box } from "./heroArrival";
+import { arrivalFrame, type Box } from "./heroArrival";
 import { useLanguage, t } from "@/lib/LanguageContext";
 import { dict } from "@/lib/translations";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -456,6 +456,7 @@ export default function Hero() {
       if (scrollRaf !== null) return;
       scrollRaf = requestAnimationFrame(() => {
         scrollRaf = null;
+        if (act && !actRaf && window.scrollY > 6) leaveAct(); // rolou antes de o corvo entrar
         updH();
       });
     }
@@ -464,7 +465,7 @@ export default function Hero() {
     // ── Chegada do vídeo: o corvo puxa o card até o lugar (heroArrival.ts) ──
     let actRaf = 0;
     const rope = ropeRef.current;
-    const tellCrow = (phase: "walk" | "stand" | "rest" | "off") =>
+    const tellCrow = (phase: "wait" | "walk" | "stand" | "rest" | "off") =>
       crowRef.current?.dispatchEvent(new CustomEvent("crow:act", { detail: phase }));
     function restBox(): Box {
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -498,20 +499,24 @@ export default function Hero() {
     }
     function playArrival() {
       const crow = crowRef.current;
-      if (!act || !crow) return endAct();
+      // sem cena armada, ou a pessoa já rolou e o card foi para o lugar
+      if (!act || !crow || actRaf) return;
       let t0 = 0, phase = "";
       const y0 = window.scrollY;
       const step = (now: number) => {
         if (!t0) t0 = now;
         const t = (now - t0) / 1000;
         if (Math.abs(window.scrollY - y0) > 6) return leaveAct();
-        if (t >= ARRIVAL_END) {
+        const sub = ht!.querySelector<HTMLElement>(".hero-subtitle");
+        const sb = sub ? relBox(sub) : null;
+        const textBottom = sb ? sb.y + sb.h : 0;
+        // medido a cada quadro: a fonte e o tamanho da janela podem mudar no meio
+        const f = arrivalFrame(t, restBox(), crow.offsetWidth, textBottom, window.innerHeight);
+        if (f.done) {
           endAct();
           tellCrow("rest");
           return;
         }
-        // medido a cada quadro: a fonte e o tamanho da janela podem mudar no meio
-        const f = arrivalFrame(t, restBox(), window.innerWidth, window.innerHeight, crow.offsetWidth);
         act = f.card;
         updH();
         const next = f.crow.walking ? "walk" : "stand";
@@ -522,7 +527,6 @@ export default function Hero() {
           rope.setAttribute("opacity", f.rope ? "1" : "0");
           if (f.rope) for (const k of ["x0", "y0", "x1", "y1"] as const) rope.setAttribute({ x0: "x1", y0: "y1", x1: "x2", y1: "y2" }[k], f.rope[k].toFixed(1));
         }
-        if (t >= ARRIVAL_SITE) document.body.classList.add("site-ready");
         actRaf = requestAnimationFrame(step);
       };
       actRaf = requestAnimationFrame(step);
@@ -530,11 +534,17 @@ export default function Hero() {
     const offIntro = setHeroStage({
       hold() {
         hs!.classList.add("arriving");
-        act = { cx: window.innerWidth / 2, top: 0, w: window.innerWidth, h: window.innerHeight, r: 0 };
+        const rest = restBox();
+        act = { ...rest, cx: -rest.w };
+        tellCrow("wait");
         updH();
       },
       land: playArrival,
-      drop: () => act && endAct(),
+      drop() {
+        if (!act) return;
+        endAct();
+        tellCrow("off");
+      },
     });
     updH();
     // re-measure once the display font and the signature have their real size

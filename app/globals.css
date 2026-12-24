@@ -1626,7 +1626,7 @@ html:is(.pal-b,:has(.pal-toggle)) .arc-deck .arc-meta{position:absolute;z-index:
 .hero-crow b.on{animation-play-state:running;}
 .hero-crow.act{clip-path:none;transform-origin:50% 97%;}
 .hero-crow.act i{transform:none;transition:none;}
-.hero-crow.act b{animation-duration:.36s;}
+.hero-crow.act b{animation-duration:.3s;}
 .hero-sound{transition:opacity .3s ease;}
 #hero-sticky.arriving .hero-sound{opacity:0;pointer-events:none;transition:none;}
 .hero-rope{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;}

@@ -1,8 +1,8 @@
 /*
- * A chegada do vídeo na home. O corvo puxa o card por uma corda, para no
- * ponto certo, o card desliza para baixo dos pés dele e cresce, empurrando-o
- * para cima. Termina exatamente na pose de repouso do Hero: card no lugar e
- * corvo em pé na borda.
+ * A chegada do vídeo na home. O corvo entra pela esquerda puxando o card por
+ * uma corda, para no ponto certo, o card desliza para baixo dos pés dele e
+ * cresce, empurrando-o para cima. Termina exatamente na pose de repouso do
+ * Hero: card no lugar e corvo em pé na borda.
  *
  * Função pura do tempo: quem chama desenha o quadro.
  */
@@ -11,51 +11,44 @@ export type ArrivalFrame = {
   card: Box;
   crow: { x: number; feet: number; squash: number; walking: boolean };
   rope: { x0: number; y0: number; x1: number; y1: number } | null;
+  done: boolean;
 };
 
-const T_SHRINK = 0.62; // tela cheia → card baixo, já amarrado ao corvo
-const T_WALK = 0.2;
-const T_STOP = 1.5; // ele para; o card vem no embalo
-const T_SLIDE = 0.3;
-const T_GROW = T_STOP + 0.36;
+const PACE = 620; // px/s: a caminhada dura conforme a largura da tela
+const T_SLIDE = 0.3; // o card vem no embalo
 const GROW = 0.6;
-const T_TOSS = T_GROW + 0.36; // no fim da subida ele se solta um pouco e cai em pé
-const TOSS = 0.3;
-export const ARRIVAL_END = T_TOSS + TOSS;
-export const ARRIVAL_SITE = 0.3; // textos e menu entram
-
-const STEP = 0.045; // um quadro da caminhada
+const TOSS = 0.3; // no fim da subida ele se solta um pouco e cai em pé
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const span = (t: number, a: number, d: number) => clamp01((t - a) / d);
-const inOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - 4 * (1 - x) ** 3);
 const outCubic = (x: number) => 1 - (1 - x) ** 3;
 const outBack = (x: number) => 1 + 2.1 * (x - 1) ** 3 + 1.1 * (x - 1) ** 2;
 
-export function arrivalFrame(t: number, rest: Box, vw: number, vh: number, crowW: number): ArrivalFrame {
-  const floor = rest.top + rest.h;
+export function arrivalFrame(t: number, rest: Box, crowW: number, textBottom: number, vh: number): ArrivalFrame {
+  const restFloor = rest.top + rest.h;
+  // em tela baixa o título chega até ali: ele passa por baixo do texto, e o
+  // card sobe para o lugar enquanto cresce
+  const path = Math.max(restFloor, Math.min(textBottom + crowW + 10, vh - 16));
   const low = Math.max(44, rest.h * 0.2); // altura do card enquanto é puxado
   const gap = crowW * 0.5; // corda
   const stopX = rest.cx + rest.w / 2 - crowW / 2 - 6;
+  const startX = -crowW * 0.6;
   const behind = (x: number) => x - crowW / 2 - gap - rest.w / 2;
-  // na tela estreita ele anda menos, para o card não nascer fora dela
-  const run = Math.min(crowW * 3.1, Math.max(crowW, behind(stopX) - rest.w / 2 - 12 + rest.w * 0.25));
 
-  // anda em passos, no compasso do desenho, e freia no último trecho
-  const u = span(Math.floor(t / STEP) * STEP, T_WALK, T_STOP - T_WALK);
-  const x = stopX - run * (1 - (u + 0.12 * Math.sin(Math.PI * u) * u));
+  const T_STOP = Math.min(2, Math.max(1.05, (stopX - startX) / PACE));
+  const T_GROW = T_STOP + 0.36;
+  const T_TOSS = T_GROW + 0.36;
+
+  // entra já andando e freia no último trecho
+  const x = lerp(startX, stopX, 1 - (1 - span(t, 0, T_STOP)) ** 1.5);
   const walking = t < T_STOP;
 
-  const slide = outCubic(span(t, T_STOP - STEP, T_SLIDE));
+  const slide = outCubic(span(t, T_STOP - 0.04, T_SLIDE));
+  const floor = lerp(path, restFloor, outCubic(span(t, T_GROW, GROW)));
   const cx = lerp(behind(x), rest.cx, slide);
   const h = t < T_GROW ? low : lerp(low, rest.h, outBack(span(t, T_GROW, GROW)));
-  let card: Box = { cx, top: floor - h, w: rest.w, h, r: lerp(12, rest.r, span(t, T_GROW, GROW)) };
-  if (t < T_SHRINK) {
-    const e = inOut(span(t, 0, T_SHRINK));
-    const top = lerp(0, card.top, e);
-    card = { cx: lerp(vw / 2, card.cx, e), top, w: lerp(vw, card.w, e), h: lerp(vh, floor, e) - top, r: card.r * e };
-  }
+  const card: Box = { cx, top: floor - h, w: rest.w, h, r: lerp(12, rest.r, span(t, T_GROW, GROW)) };
 
   // pulo para cima do card que chega
   const j = span(t, T_STOP, T_SLIDE);
@@ -71,5 +64,5 @@ export function arrivalFrame(t: number, rest: Box, vw: number, vh: number, crowW
     slide > 0.35
       ? null
       : { x0: card.cx + card.w / 2, y0: floor - low * 0.5, x1: x - crowW * 0.36, y1: floor - crowW * 0.36 };
-  return { card, crow: { x, feet, squash, walking }, rope };
+  return { card, crow: { x, feet, squash, walking }, rope, done: t >= T_TOSS + TOSS };
 }
