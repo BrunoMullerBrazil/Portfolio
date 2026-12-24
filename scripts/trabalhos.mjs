@@ -101,6 +101,7 @@ const works = files.map((f, n) => {
     vimeoId: "",
     src: `/trabalhos/${f}`,
     ...(poster ? { poster: `/trabalhos/${poster}` } : {}),
+    ...(m.posterPos ? { posterPos: m.posterPos } : {}),
     ...(loop ? { loop: `/trabalhos/${loopFile}` } : {}),
     orientation,
     featured: false,
@@ -146,6 +147,7 @@ arts.forEach((key) => {
     ...(m.group && m.group.id ? { group: { id: m.group.id, name: tr(m.group.name), sub: tr(m.group.sub) } } : {}),
   });
 });
+// "posterPos": "50% 10%" escolhe o que sobra quando a casa da grade corta a capa
 // "variantOf": "<chave>" junta a peça à outra como formato alternativo
 // (Feed / Reels): uma casa só na galeria, com botão de formato no visualizador
 {

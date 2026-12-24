@@ -1,4 +1,27 @@
 {
+  "especial-de-natal-gloss_9x16.mp4": {
+    "name": {
+      "pt": "Especial de Natal",
+      "en": "Christmas special"
+    },
+    "client": "Gloss Express",
+    "year": "2026",
+    "filter": "campanha",
+    "tags": {
+      "pt": "Filme de Natal, ilustração animada",
+      "en": "Christmas film, animated illustration"
+    },
+    "desc": {
+      "pt": "O Papai Noel abre um caderno e conta a noite em que a Rosa ia fechar o salão e puxou a cadeira para mais uma cliente. Cada página se desenha em cena, e uma fita vermelha costura a história até a cor chegar.",
+      "en": "Santa opens a notebook and tells of the night Rosa was about to close her salon and pulled out the chair for one more client. Each page draws itself on screen, and a red ribbon runs through the story until the colour arrives."
+    },
+    "posterAt": 49.2,
+    "posterPos": "50% 9%",
+    "posterLoop": [
+      44.2,
+      50.2
+    ]
+  },
   "cartoes-gloss_16x9.mp4": {
     "name": {
       "pt": "Cartões Gloss",

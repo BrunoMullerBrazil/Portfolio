@@ -23,6 +23,7 @@ export type ProjectData = {
   featured?: boolean; // false = archive only
   src?: string; // vídeo da pasta public/trabalhos (em vez do Vimeo)
   poster?: string; // imagem de capa opcional ao lado do vídeo na pasta
+  posterPos?: string; // object-position da capa na grade
   kind?: "image"; // arte (imagem) em vez de vídeo; src aponta para a imagem
   ratio?: number; // largura/altura da arte, para o visualizador
   loop?: string; // trecho em loop (mp4 mudo) que roda no lugar da capa

@@ -1162,7 +1162,7 @@ export default function WorksArchive({ hoverPreview = false }: { hoverPreview?: 
                     }
                     onMouseLeave={hoverPreview ? () => setPeek((k) => (k === p.id + "" ? null : k)) : undefined}
                   >
-                    <span className="arc-thumb" data-orient={p.orientation}>
+                    <span className="arc-thumb" data-orient={p.orientation} style={p.posterPos ? ({ "--pos": p.posterPos } as React.CSSProperties) : undefined}>
                       {p.kind === "image" ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={withBasePath(p.poster || p.src || "")} alt="" loading="lazy" />
