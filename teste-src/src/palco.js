@@ -35,7 +35,7 @@ export function criarPalco({ lingua }) {
   const trilhos = [1, 2].map((n) => ({ el: $("#trilho" + n), palco: $("#trilho" + n + " .palco"), caps: caps.filter((c) => c.trilho === n) }));
   const arquivo = $("#arquivo");
   let vw = 1, vh = 1, vl = 1, retrato = false, y1 = 0, y2 = 0;
-  let C = null, yDes = -1; // a cena e a altura do último quadro
+  let C = null, yDes = -1, morto = false; // a cena e a altura do último quadro; morto: a página virou a versão sem 3D
   let atual = null, ys = scrollY, vivo = false, tAnt = 0, parado = 0, sujo = true, montada = null, versao = 0;
   const e = copia(estadoBase());
   const luz = { d: 0, v: 0, alvo: 0 }, olhar = { x: 0, y: 0, sx: 0, sy: 0 }, extra = { az: 0, el: 0, tinta: 1, noite: 0, cor: 0 };
@@ -45,6 +45,7 @@ export function criarPalco({ lingua }) {
   // ── medidas ──────────────────────────────────────────────
   let aoMedir = null, tam = "";
   function medir() {
+    if (morto) return;
     const p = trilhos[0].palco;
     aoMedir?.();
     vw = html.clientWidth;
@@ -188,6 +189,7 @@ export function criarPalco({ lingua }) {
 
   // ── um quadro ────────────────────────────────────────────
   function quadro(t) {
+    if (morto) return;
     const bruto = Math.max(0, (t - tAnt) / 1000) || 0.016, dt = Math.min(0.1, bruto);
     tAnt = t;
     const y = prende(scrollY, 0, 1e9), falta = y - ys;
@@ -235,7 +237,7 @@ export function criarPalco({ lingua }) {
     if (parado > 20 && !filmando && ys === y) { vivo = false; return; }
     requestAnimationFrame(quadro);
   }
-  function acordar() { parado = 0; if (!vivo) { vivo = true; tAnt = performance.now(); requestAnimationFrame(quadro); } }
+  function acordar() { parado = 0; if (!vivo && !morto) { vivo = true; tAnt = performance.now(); requestAnimationFrame(quadro); } }
 
   function ajustes(c, p, dt) {
     const x = c.id === "abertura" ? prende(1 - p * 9, 0, 1) : c.id === "nome" ? 1 : 0, m = c.id === "gravado" ? 0.6 : 1;
@@ -417,17 +419,17 @@ export function criarPalco({ lingua }) {
   }
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest?.('a[href^="#"]');
-    if (!a || a.hash.length < 2) return;
+    if (morto || !a || a.hash.length < 2) return;
     ev.preventDefault();
     const id = a.hash.slice(1);
     history.pushState(null, "", id === "inicio" ? location.pathname + location.search : a.hash);
     irPara(id, null, true);
   });
-  addEventListener("popstate", () => irPara(location.hash.slice(1) || "inicio"));
+  addEventListener("popstate", () => morto || irPara(location.hash.slice(1) || "inicio"));
   // quem navega por teclado é levado até a cena do elemento em foco
   document.addEventListener("focusin", (ev) => {
     const it = ev.target.closest?.("[data-p]"), c = caps.find((x) => x.el.contains(ev.target));
-    if (!c || (it ? it.classList.contains("on") : c.el.classList.contains("on"))) return;
+    if (morto || !c || (it ? it.classList.contains("on") : c.el.classList.contains("on"))) return;
     if (ev.target.matches("h1,h2,h3")) return;
     const i = it && c.itens.find((x) => x.el === it);
     irPara(c.id, i ? i.a + (i.b - i.a) * 0.5 : c.id === "lados" ? 0.78 : 0.6);
@@ -444,6 +446,7 @@ export function criarPalco({ lingua }) {
     }, 120);
   });
   function refazer() {
+    if (morto) return;
     wAnt = html.clientWidth; hAnt = innerHeight;
     const [c, p] = atual ? onde(ys) : [null, 0], naGrade = scrollY >= y1 - 1 && scrollY + innerHeight <= y2;
     medir();
@@ -459,11 +462,20 @@ export function criarPalco({ lingua }) {
 
   return {
     caps, extra, anima, irPara, repintar, medir: refazer, acordar, trocas,
-    get cena() { return C; },
+    get cena() { return morto ? null : C; },
     get retrato() { return retrato; },
     get calmo() { return calmo.matches; },
     get tamanho() { return [vw, vh, vl]; },
     suja() { sujo = true; acordar(); },
+    /** larga o 3D e devolve a página ao fluxo normal, no mesmo capítulo */
+    desligar() {
+      morto = true; vivo = false; anims.clear();
+      for (const n in FILMES) FILMES[n].v?.pause();
+      for (const t of trilhos) t.el.style.height = "";
+      for (const f of $$(".pintada")) f.style.fontSize = "";
+      const c = atual, naGrade = ys >= y1 - 1 && ys < y2;
+      if (ys > 40) requestAnimationFrame(() => (naGrade ? arquivo : c?.el)?.scrollIntoView());
+    },
     cor(c) { cor = c; sujo = true; acordar(); },
     set aoMedir(f) { aoMedir = f; },
     lingua() {

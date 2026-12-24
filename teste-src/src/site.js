@@ -128,9 +128,10 @@ const nome = {
   caber(txt) {
     const p = $("#pintura-nome"), pal = txt.trim().split(/\s+/).slice(0, 7);
     p.replaceChildren(txt); p.style.fontSize = "100px"; p.style.whiteSpace = "nowrap";
-    const ret = innerWidth / innerHeight < 1, baixa = !ret && innerHeight < 620;
+    const lw = html.clientWidth; // a largura da página, não a da janela: conteúdo estourado aumenta innerWidth no celular
+    const ret = lw / innerHeight < 1, baixa = !ret && innerHeight < 620;
     // em janela baixa a etiqueta sobe ao lado do nome: a letra para antes dela
-    const W = ret ? innerWidth * 0.8 : baixa ? $("#form-nome").getBoundingClientRect().left - innerWidth * 0.044 - 16 : innerWidth * 0.66, H = innerHeight * (ret ? 0.36 : baixa ? 0.56 : 0.47);
+    const W = ret ? lw * 0.8 : baixa ? $("#form-nome").getBoundingClientRect().left - lw * 0.044 - 16 : lw * 0.66, H = innerHeight * (ret ? 0.36 : baixa ? 0.56 : 0.47);
     const c = document.createElement("canvas").getContext("2d");
     c.font = "400 100px Letreiro, Arial Black, sans-serif";
     const esp = ret ? -4.5 : -3.5, larg = (t) => c.measureText(t).width + esp * t.length;
@@ -193,7 +194,12 @@ function cores() {
 
 // ── começa ─────────────────────────────────────────────────
 traduzir(true);
-const plano = () => { html.classList.remove("tresd", "abrindo", "pronto"); html.classList.add("plano"); for (const t of $$(".trilho")) t.style.height = ""; };
+// sem o palco para medir, o nome na parede se ajusta aqui: quando a letra chega e quando a tela muda
+const parado = () => html.classList.contains("plano") && nome.caber(nome.texto());
+document.fonts.load("400 40px Letreiro", "Sua marca").then(parado, () => {});
+addEventListener("resize", parado);
+// o 3D não veio ou caiu no meio: a página continua, em quadros parados
+const plano = () => { if (html.classList.contains("plano")) return; html.classList.remove("tresd", "abrindo", "pronto"); html.classList.add("plano"); palco?.desligar(); parado(); };
 if (html.classList.contains("tresd")) {
   const fontes = document.fonts.load("400 40px Letreiro", "Sua marca").catch(() => {});
   palco = criarPalco({ lingua: () => ling });

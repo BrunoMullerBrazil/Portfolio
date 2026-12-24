@@ -1,11 +1,21 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="plano">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bruno Müller: sua marca vale mais do que parece</title>
 <meta name="description" content="Direção audiovisual, brand film e motion para empresa boa com imagem genérica. Florianópolis, Brasil.">
 <meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Bruno Müller">
+<meta property="og:title" content="Sua marca vale mais do que parece.">
+<meta property="og:description" content="Direção audiovisual, brand film e motion para empresa boa com imagem genérica.">
+<meta property="og:image" content="https://aue.productions/teste/s/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Câmera preta num set de parede vermelha, com a frase Sua marca vale mais do que parece pintada na parede">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#b3311a">
 <link rel="icon" href="/icon.png" type="image/png">
 <link rel="preload" href="f/letreiro.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,13 +24,15 @@
 <script>
 (function(){var h=document.documentElement,q=location.search;h.classList.add("js");
 var ok=false;try{ok=!!document.createElement("canvas").getContext("webgl2")}catch(e){}
-if(!ok||/[?&]simples/.test(q))h.classList.add("plano");else h.classList.add("tresd","abrindo");
+var c=navigator.connection;
+if(ok&&!/[?&]simples/.test(q)&&!(c&&c.saveData)){h.classList.remove("plano");h.classList.add("tresd","abrindo")}
 var l=/[?&]en\b/.test(q)?"en":null;try{l=l||localStorage.getItem("lingua")}catch(e){}
 if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
 </script>
 </head>
 <body>
 <a class="pular" href="#arquivo" data-en="Skip to the work">Pular para os trabalhos</a>
+<div class="still" aria-hidden="true"><picture><source media="(max-aspect-ratio:999/1000)" srcset="s/abertura-r.webp"><img src="s/abertura.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture></div>
 <canvas id="cena" aria-hidden="true"></canvas>
 
 <header class="topo">
@@ -40,20 +52,20 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
 <div class="trilho" id="trilho1">
 <div class="palco">
 
-  <section class="cap" data-cap="abertura" aria-labelledby="t-abertura">
+  <section class="cap tela" data-cap="abertura" aria-labelledby="t-abertura">
     <h1 class="pintada" id="t-abertura" data-en="Your<br class='r'> brand<br class='p'> is<br class='r'> worth<br class='r'> more<br class='p'> than<br class='r'> it looks.">Sua<br class="r"> marca<br> vale mais<br class="r"> do<br class="p"> que<br class="r"> parece.</h1>
     <div class="placa pe" data-p="0,.2">
       <p class="oficio" data-en="Audiovisual direction, brand film and motion.">Direção audiovisual, brand film e motion.</p>
       <p data-en="If your business is good and your image is generic, that is my line of work.">Se você tem um negócio bom e uma imagem genérica, esse é o meu assunto.</p>
       <p class="acoes"><a class="botao" data-zap="geral" href="https://wa.me/5548988711132" data-en="Message on WhatsApp">Chamar no WhatsApp</a> <a href="#filmes" data-en="See the films">Ver os filmes</a></p>
     </div>
-    <p class="leg" data-p=".3,.6" data-en="One step to the side and the sentence breaks.">Um passo para o lado e a frase quebra.</p>
+    <p class="leg" data-q="quebrada" data-p=".3,.6" data-en="One step to the side and the sentence breaks.">Um passo para o lado e a frase quebra.</p>
     <p class="leg" data-p=".62,1" data-en="Nobody touched the paint. The point of view moved.">Ninguém mexeu na tinta. Mudou o ponto de vista.</p>
   </section>
 
   <div class="cap" data-cap="gravado">
-    <p class="leg" data-p=".02,.44" data-en="There is a name engraved on this lens. Lit from the front, you can't read it.">Nesta lente tem um nome gravado. Com a luz de frente, não se lê.</p>
-    <p class="leg" data-p=".52,1" data-en="Lit from the side, it shows. It was there all along.">Com a luz de lado, ele aparece. Estava ali o tempo todo.</p>
+    <p class="leg" data-q="frente" data-p=".02,.44" data-en="There is a name engraved on this lens. Lit from the front, you can't read it.">Nesta lente tem um nome gravado. Com a luz de frente, não se lê.</p>
+    <p class="leg" data-q="lado" data-p=".52,1" data-en="Lit from the side, it shows. It was there all along.">Com a luz de lado, ele aparece. Estava ali o tempo todo.</p>
   </div>
 
   <div class="cap" data-cap="volta">
@@ -61,7 +73,7 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
     <p class="leg" data-p=".5,1" data-en="And you could swap the logo on its material without anyone noticing.">E o material público poderia ter o logo trocado sem ninguém notar.</p>
   </div>
 
-  <section class="cap" data-cap="retencao" id="filmes" aria-labelledby="t-retencao">
+  <section class="cap tela filme" data-cap="retencao" id="filmes" aria-labelledby="t-retencao">
     <div class="placa pe" data-p="0,1">
       <h2 id="t-retencao">Retenção Day</h2>
       <p class="ficha" data-en="Hai Toyota, 2025. 2 minutes.">Hai Toyota, 2025. 2 minutos.</p>
@@ -72,7 +84,7 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
     <p class="leg" data-p=".48,.94" data-en="There were people working.">Tinha gente trabalhando.</p>
   </section>
 
-  <section class="cap" data-cap="cienp" aria-labelledby="t-cienp">
+  <section class="cap tela filme" data-cap="cienp" aria-labelledby="t-cienp">
     <div class="placa pe" data-p="0,1">
       <h2 id="t-cienp">CIEnP</h2>
       <p class="ficha" data-en="Centre for Innovation and Preclinical Trials, 2026. 6 minutes.">Centro de Inovação e Ensaios Pré-Clínicos, 2026. 6 minutos.</p>
@@ -81,7 +93,7 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
     </div>
   </section>
 
-  <section class="cap" data-cap="natal" aria-labelledby="t-natal">
+  <section class="cap tela filme" data-cap="natal" aria-labelledby="t-natal">
     <div class="placa pe" data-p="0,1">
       <h2 id="t-natal" data-en="Christmas special">Especial de Natal</h2>
       <p class="ficha" data-en="Gloss Express, 2026. 1 minute 22.">Gloss Express, 2026. 1 minuto e 22.</p>
@@ -90,7 +102,7 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
     </div>
   </section>
 
-  <section class="cap" data-cap="paris" aria-labelledby="t-paris">
+  <section class="cap tela filme" data-cap="paris" aria-labelledby="t-paris">
     <div class="placa pe" data-p="0,1">
       <h2 id="t-paris" data-en="Gloss in Paris">Gloss em Paris</h2>
       <p class="ficha" data-en="Gloss Express, 2025. 11 seconds.">Gloss Express, 2025. 11 segundos.</p>
@@ -110,13 +122,14 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
   </div>
   <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo" data-en-label="Filter by type"></div>
   <ul class="grade" id="grade"></ul>
+  <noscript><p>A lista de trabalhos precisa de JavaScript. Os filmes também estão em <a href="/">aue.productions</a>.</p></noscript>
   <p class="arq-mais"><button class="botao" type="button" id="mais" data-en="Show the rest">Mostrar o resto</button></p>
 </section>
 
 <div class="trilho" id="trilho2">
 <div class="palco">
 
-  <section class="cap" data-cap="ia" id="ia" aria-labelledby="t-ia">
+  <section class="cap tela" data-cap="ia" id="ia" aria-labelledby="t-ia">
     <h2 class="pintada" id="t-ia" data-en="AI<br class='r'> executes.<br> Direction<br> decides.">A IA<br class="r"> executa.<br> O molho<br class="r"> é de<br class="p"> quem<br class="r"> dirige.</h2>
     <p class="leg" data-p=".03,.165" data-en="What you don't decide, AI decides for you.">O que você não decide, a IA decide por você.</p>
     <p class="leg" data-p=".175,.31" data-en="Same world, same narration, same moment. The direction changes.">Mesmo mundo, mesma narração, mesmo trecho. Muda a direção.</p>
@@ -126,16 +139,16 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
     <div class="par" data-p=".83,1"><figure><img src="/desk/img/mundo_antes.webp" width="360" height="640" loading="lazy" alt="Quadro da primeira versão: um círculo virando mundo"><figcaption data-en="First version">Primeira versão</figcaption></figure><figure><img src="/desk/img/mundo_depois.webp" width="360" height="640" loading="lazy" alt="Quadro da versão dirigida: corte seco para a palavra mundo"><figcaption data-en="With direction">Com direção</figcaption></figure><p class="recado" data-en="“eye to ball makes no sense: cut the burst of eyes and hard cut to world”">“do olho pra bola não faz sentido: monta a rajada de olhos e faz um corte seco em mundo”</p></div>
   </section>
 
-  <section class="cap" data-cap="lados" aria-labelledby="t-lados">
+  <section class="cap tela" data-cap="lados" aria-labelledby="t-lados">
     <h2 class="pintada" id="t-lados" data-en="I've been<br> on all<br class='r'> three<br> sides of it.">Já fiquei<br> dos três<br> lados<br class="r"> dela.</h2>
-    <p class="leg" data-p=".2,.4" data-en="In front of it: at ten, I filmed myself playing.">Na frente: aos dez anos, eu gravava a mim mesmo jogando.</p>
-    <p class="leg" data-p=".44,.64" data-en="Behind it: in the army, with one hour, one camera and nobody to hold the light.">Atrás: no quartel, com uma hora, uma câmera e ninguém pra segurar refletor.</p>
-    <p class="leg" data-p=".68,.855" id="leg-mesa" data-en="Across the table: three years at Toyota, receiving the finished video.">Do outro lado da mesa: três anos na Toyota, recebendo o vídeo pronto.</p>
+    <p class="leg" data-q="lados" data-p=".2,.4" data-en="In front of it: at ten, I filmed myself playing.">Na frente: aos dez anos, eu gravava a mim mesmo jogando.</p>
+    <p class="leg" data-q="atras" data-p=".44,.64" data-en="Behind it: in the army, with one hour, one camera and nobody to hold the light.">Atrás: no quartel, com uma hora, uma câmera e ninguém pra segurar refletor.</p>
+    <p class="leg" data-q="mesa" data-p=".68,.855" id="leg-mesa" data-en="Across the table: three years at Toyota, receiving the finished video.">Do outro lado da mesa: três anos na Toyota, recebendo o vídeo pronto.</p>
     <p class="leg" data-p=".86,1" data-en="I was never the outside supplier. I was the one who answers when it goes wrong.">Nunca fui o fornecedor de fora. Sempre fui quem responde quando não dá certo.</p>
     <button class="aprovar" type="button" id="aprovar" data-en="Approve">Aprovar</button>
   </section>
 
-  <section class="cap" data-cap="servicos" id="servicos" aria-labelledby="t-servicos">
+  <section class="cap tela filme" data-cap="servicos" id="servicos" aria-labelledby="t-servicos">
     <h2 class="leg titulo" id="t-servicos" data-p="0,.13" data-en="One operation, five parts.">Uma operação, cinco peças.</h2>
     <svg class="fio" id="fio" aria-hidden="true"><polyline/><circle r="5"/></svg>
     <div class="placa pe" data-p=".15,.32"><p class="ficha" data-en="Lens">Lente</p><h3 data-en="Strategy">Estratégia</h3><p data-en="Sets the frame: what deserves to be made. Reading the numbers, a phased plan, content with a job and a target you can defend.">Define o enquadramento: o que merece ser feito. Leitura do número, plano por fase, pauta com função e meta que dá para defender.</p></div>
@@ -145,7 +158,7 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
     <div class="placa pe" data-p=".83,1"><p class="ficha" data-en="Chassis and card">Chassi e cartão</p><h3 data-en="Audit">Auditoria</h3><p data-en="What gets recorded: what shipped, what worked and what I got wrong. The operation learns from its own history.">O que fica registrado: o que saiu, o que funcionou e o que eu mesmo errei. A operação aprende com o próprio histórico.</p></div>
   </section>
 
-  <section class="cap" data-cap="nome" id="nome" aria-labelledby="t-nome">
+  <section class="cap tela" data-cap="nome" id="nome" aria-labelledby="t-nome">
     <p class="pintada" id="pintura-nome" aria-hidden="true">sua empresa</p>
     <form class="placa pe larga" id="form-nome" data-p="0,1" autocomplete="off">
       <h2 id="t-nome" data-en="Now yours.">Agora a sua.</h2>
@@ -162,7 +175,7 @@ if(!l)l=/^pt/i.test(navigator.language||"pt")?"pt":"en";h.dataset.lingua=l})();
     <div class="cores" id="cores" role="group" aria-label="Cor da parede" data-en-label="Wall colour"></div>
   </section>
 
-  <section class="cap" data-cap="contato" id="contato" aria-labelledby="t-contato">
+  <section class="cap tela" data-cap="contato" id="contato" aria-labelledby="t-contato">
     <h2 class="pintada" id="t-contato" data-en="Tell me in<br> a voice<br> note.">Me conta<br> por áudio.</h2>
     <div class="placa pe" data-p="0,1">
       <p data-en="The way you'd tell a business partner: what your company does well and almost nobody notices.">Do jeito que você contaria para um sócio: o que a sua empresa faz bem e quase ninguém percebe.</p>

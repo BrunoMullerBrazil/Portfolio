@@ -8,7 +8,7 @@ const r = await build({
   entryPoints: ["src/site.js"], outdir: S + "js", bundle: true, format: "esm", splitting: true, minify: true,
   target: ["es2022", "safari16"], chunkNames: "[name]", entryNames: "[name]", legalComments: "none", metafile: true, logLevel: "warning",
 });
-const css = (await build({ entryPoints: ["src/estilo.css"], bundle: true, minify: true, write: false, external: ["f/*"], target: ["safari16"], logLevel: "warning" })).outputFiles[0].text.trim();
+const css = (await build({ entryPoints: ["src/estilo.css"], bundle: true, minify: true, write: false, external: ["f/*", "s/*", "v/*"], target: ["safari16"], logLevel: "warning" })).outputFiles[0].text.trim();
 const h = readFileSync("index.html", "utf8")
   .replace("<!--CSS-->", () => `<link rel="modulepreload" href="js/site.js">\n<link rel="modulepreload" href="js/cena.js">\n<style>${css}</style>`);
 writeFileSync(S + "index.html", h);
