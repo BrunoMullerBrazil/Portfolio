@@ -1,0 +1,19 @@
+{
+  "name": "muller-teste",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A página /teste: câmera em 3D, luz e scroll. Sai pronta em public/teste, sem tocar no site principal.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0"
+  }
+}
