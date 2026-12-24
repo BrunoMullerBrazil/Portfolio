@@ -3,7 +3,7 @@
 // se vê de UM ponto. Fora dele, a frase se desmonta.
 import * as T from "three";
 
-export const MAX = 8;
+export const MAX = 4; // blocos por set: cada ponto da parede testa todos
 
 /** desenha o texto de um elemento, letra por letra, onde o navegador colocou */
 export function pintar(el, escala = 2, limite = 4096) {
@@ -147,7 +147,7 @@ export function criarSet(tReboco, qual) {
   // paredes não fazem sombra: a lâmpada pode ficar atrás do cenário, como num estúdio
   const malha = new T.Group(), fundo = new T.Mesh(new T.BufferGeometry(), mat), solidos = new T.Mesh(new T.BufferGeometry(), mat);
   malha.add(fundo, solidos);
-  for (const m of [fundo, solidos]) { m.receiveShadow = true; m.frustumCulled = false; }
+  for (const m of [fundo, solidos]) { m.receiveShadow = true; m.frustumCulled = false; m.renderOrder = 1; } // depois da câmera: o que ela cobre não é calculado
   solidos.castShadow = true;
 
   /** blocos: [cx, cy, cz, meia-largura, meia-altura, meia-profundidade] */

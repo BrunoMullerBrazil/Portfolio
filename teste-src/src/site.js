@@ -2,6 +2,8 @@
 import OBRAS from "./obras.json";
 import { CORES } from "./roteiro.js";
 import { criarPalco } from "./palco.js";
+import { lacos, rodar, pausar, cobrir } from "./laco.js";
+import { pedir } from "./carga.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -10,11 +12,12 @@ const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 let ling = html.dataset.lingua === "en" ? "en" : "pt";
 const L = () => (ling === "en" ? 1 : 0);
 
-const ZAP = "https://wa.me/5548988711132?text=";
-const MSG = {
-  geral: ["Oi, Bruno. Vim pelo teu portfólio. Tenho um projeto em mente e queria trocar uma ideia.", "Hi, Bruno. I found you through your portfolio. I have a project in mind and would like to talk."],
-  audio: ["Oi, Bruno. Vim pelo teu portfólio. Vou te contar por áudio o que a minha empresa faz bem e quase ninguém percebe.", "Hi, Bruno. I found you through your portfolio. I'll tell you in a voice note what my company does well and almost nobody notices."],
-};
+// em português a conversa começa no WhatsApp; em inglês, no e-mail, com o assunto pronto
+const GERAL = ["Oi, Bruno. Vim pelo teu portfólio. Tenho um projeto em mente e queria trocar uma ideia.", "Hi, Bruno. I found you through your portfolio. I have a project in mind and would like to talk."];
+function levar(a, assunto, texto) {
+  if (L()) { a.href = `mailto:contato@aue.productions?subject=${encodeURIComponent(assunto)}${texto ? "&body=" + encodeURIComponent(texto) : ""}`; a.removeAttribute("target"); }
+  else { a.href = "https://wa.me/5548988711132" + (texto ? "?text=" + encodeURIComponent(texto) : ""); a.target = "_blank"; a.rel = "noopener"; }
+}
 const TIPOS = {
   todos: ["Todos", "All"], institucional: ["Institucional", "Corporate"], campanha: ["Campanha", "Campaign"], produto: ["Produto", "Product"],
   motion: ["Motion", "Motion"], autoral: ["Autoral", "Original"], depoimento: ["Depoimento", "Testimonial"], design: ["Design", "Design"],
@@ -23,39 +26,43 @@ const TIPOS = {
 let palco = null;
 
 // ── língua ─────────────────────────────────────────────────
+// [onde está o inglês, como se lê, como se escreve]. O português é guardado já na carga, antes que a página mexa nos textos
+const FALAS = [
+  ["en", (e) => e.innerHTML, (e, v) => (e.innerHTML = v)],
+  ["en-label", (e) => e.getAttribute("aria-label"), (e, v) => e.setAttribute("aria-label", v)],
+  ["en-alt", (e) => e.alt, (e, v) => (e.alt = v)],
+  ["en-ph", (e) => e.placeholder, (e, v) => (e.placeholder = v)],
+].flatMap(([a, le, escreve]) => $$(`[data-${a}]`).map((e) => ({ e, escreve, pt: le(e), en: e.getAttribute("data-" + a) })));
 function traduzir(primeira) {
   html.lang = ling === "en" ? "en" : "pt-BR";
   html.dataset.lingua = ling;
-  if (!primeira || ling === "en") {
-    for (const el of $$("[data-en]")) { el._pt ??= el.innerHTML; el.innerHTML = ling === "en" ? el.dataset.en : el._pt; }
-    for (const el of $$("[data-en-label]")) { el._ptl ??= el.getAttribute("aria-label"); el.setAttribute("aria-label", ling === "en" ? el.dataset.enLabel : el._ptl); }
-    for (const el of $$("[data-en-ph]")) { el._ptp ??= el.placeholder; el.placeholder = ling === "en" ? el.dataset.enPh : el._ptp; }
-  }
+  if (!primeira || ling === "en") for (const f of FALAS) f.escreve(f.e, f[ling]);
   const b = $("#lingua");
   b.textContent = ling === "en" ? "PT" : "EN"; b.lang = ling === "en" ? "pt" : "en";
   b.setAttribute("aria-label", ling === "en" ? "Ler em português" : "Read in English");
   document.title = ling === "en" ? "Bruno Müller: your brand is worth more than it looks" : "Bruno Müller: sua marca vale mais do que parece";
-  zaps(); filtros(); grade(); cores(); nome.rotulo();
+  zaps(); filtros(); grade(); cores(); pausas(); nome.rotulo();
   palco?.lingua();
 }
 $("#lingua").addEventListener("click", () => { ling = ling === "en" ? "pt" : "en"; guarda("lingua", ling); traduzir(); });
 
 function zaps() {
   for (const a of $$("[data-zap]")) {
-    const m = a.dataset.zap === "nome" ? nome.mensagem() : MSG[a.dataset.zap][L()];
-    a.href = ZAP + encodeURIComponent(m);
-    a.target = "_blank"; a.rel = "noopener";
+    if (a.dataset.zap === "nome") levar(a, nome.valor || "Project", nome.mensagem());
+    else levar(a, "Project", a.dataset.zap === "audio" ? "" : GERAL[L()]); // áudio: conversa vazia, com o microfone à vista
   }
 }
 
 // ── todos os trabalhos ─────────────────────────────────────
 let tipo = "todos", tudo = false;
-const PRIMEIROS = 20;
+const marcaDe = (o) => (Array.isArray(o.c) ? o.c[L()] : o.c);
+const ehTipo = (o, k) => k === "todos" || o.f === k || (k === "motion" && !!o.m); // uma campanha também pode ser motion
+const PRIMEIROS = matchMedia("(max-width:640px)").matches ? 10 : 20; // no celular, um de cada mundo; o resto fica a um toque
 const el = (t, p = {}, ...f) => { const n = Object.assign(document.createElement(t), p); n.append(...f); return n; };
 function filtros() {
-  const c = $("#filtros"), n = (k) => (k === "todos" ? OBRAS.length : OBRAS.filter((o) => o.f === k).length);
+  const c = $("#filtros"), n = (k) => (k === "todos" ? OBRAS.length : OBRAS.filter((o) => ehTipo(o, k)).length);
   c.replaceChildren(...Object.keys(TIPOS).map((k) => {
-    const b = el("button", { type: "button", onclick: () => { tipo = k; tudo = k !== "todos" || tudo; filtros(); grade(); $(`#filtros [data-k=${k}]`).focus(); palco?.medir(); } }, TIPOS[k][L()], el("small", { textContent: n(k) }));
+    const b = el("button", { type: "button", onclick: () => { tipo = k; tudo = k !== "todos" || tudo; filtros(); grade(); $(`#filtros [data-k=${k}]`).focus({ preventScroll: true }); palco?.remedir(); } }, TIPOS[k][L()], " ", el("small", { textContent: n(k) }));
     b.dataset.k = k;
     b.setAttribute("aria-pressed", String(k === tipo));
     return b;
@@ -63,12 +70,12 @@ function filtros() {
 }
 const podeVer = matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)").matches;
 function grade() {
-  const l = OBRAS.filter((o) => tipo === "todos" || o.f === tipo), mostra = tudo || tipo !== "todos" ? l : l.slice(0, PRIMEIROS);
-  $("#arq-conta").textContent = ling === "en" ? "Films, motion and pieces from the last few years, with the client's name on each one." : "Filmes, motion e peças dos últimos anos, com o nome de quem contratou em cada uma.";
+  const l = OBRAS.filter((o) => ehTipo(o, tipo)), mostra = tudo || tipo !== "todos" ? l : l.slice(0, PRIMEIROS);
+  $("#arq-conta").textContent = ling === "en" ? "Work from 2025 and 2026, with the brand under each piece. Most of it is for Gloss Express, where I run content strategy and direction in-house." : "Peças de 2025 e 2026, com a marca embaixo de cada uma. A maior parte é da Gloss Express, onde cuido de estratégia e direção de conteúdo.";
   $("#grade").replaceChildren(...mostra.map((o) => {
     const q = el("span", { className: "q" }, el("img", { src: o.p, alt: "", loading: "lazy", decoding: "async" }));
-    const b = el("button", { type: "button", onclick: () => abrir(o.k) }, q, el("b", { textContent: o.n[L()] }), el("i", { textContent: o.c }));
-    b.setAttribute("aria-label", `${o.n[L()]}, ${o.c}. ${o.i ? (L() ? "Open image" : "Ver imagem") : L() ? "Watch" : "Assistir"}`);
+    const b = el("button", { type: "button", onclick: () => abrir(o.k) }, q, el("b", { textContent: o.n[L()] }), el("i", { textContent: marcaDe(o) }));
+    b.setAttribute("aria-label", `${[o.n[L()], marcaDe(o)].filter(Boolean).join(", ")}. ${o.i ? (L() ? "Open image" : "Ver imagem") : L() ? "Watch" : "Assistir"}`);
     if (o.l && podeVer) {
       let v = null;
       b.onpointerenter = () => { v ??= el("video", { src: o.l, muted: true, loop: true, playsInline: true }); q.append(v); v.play().catch(() => {}); };
@@ -82,7 +89,7 @@ function grade() {
   mais.parentElement.hidden = resto <= 0;
   mais.textContent = ling === "en" ? `Show the other ${resto}` : `Mostrar os outros ${resto}`;
 }
-$("#mais").addEventListener("click", () => { tudo = true; grade(); palco?.medir(); $(`#grade li:nth-child(${PRIMEIROS + 1}) button`)?.focus({ preventScroll: true }); });
+$("#mais").addEventListener("click", () => { tudo = true; grade(); palco?.remedir(); $(`#grade li:nth-child(${PRIMEIROS + 1}) button`)?.focus({ preventScroll: true }); });
 
 // ── sala de exibição ───────────────────────────────────────
 const sala = $("#sala");
@@ -93,19 +100,37 @@ function abrir(k) {
   let m;
   if (o.v) {
     m = el("iframe", { src: `https://player.vimeo.com/video/${o.v}?autoplay=1&dnt=1&title=0&byline=0&portrait=0`, allow: "autoplay; fullscreen; picture-in-picture", allowFullscreen: true, title: o.n[L()] });
-  } else if (o.i) m = el("img", { src: o.s, alt: `${o.n[L()]}, ${o.c}` });
-  else m = el("video", { src: o.s, poster: o.p, controls: true, autoplay: true, playsInline: true });
+  } else if (o.i) m = el("img", { src: o.s, alt: [o.n[L()], marcaDe(o)].filter(Boolean).join(", ") });
+  else m = el("video", { src: o.s, poster: o.p, controls: true, autoplay: true, playsInline: true, ariaLabel: o.n[L()] });
   m.style.setProperty("--r", o.r);
   t.replaceChildren(m);
+  m.play?.()?.catch(() => {}); // dentro do toque: é o que deixa o Safari começar com som
   $("#sala-nome").textContent = o.n[L()];
-  $("#sala-ficha").textContent = [o.c, o.a].filter(Boolean).join(", ");
-  $("#sala-desc").textContent = o.d[L()];
+  $("#sala-ficha").textContent = [marcaDe(o), o.a].filter(Boolean).join(", ");
+  for (const [id, x] of [["fiz", o.t], ["desc", o.d], ["junto", o.g]]) { const p = $("#sala-" + id); p.textContent = x ? x[L()].replace(/([^.!?])$/, "$1.") : ""; p.hidden = !x; }
+  levar($("#sala-falar"), "About " + o.n[1], L() ? `Hi, Bruno. I saw "${o.n[1]}" in your portfolio and would like to talk about a similar project.` : `Oi, Bruno. Vi "${o.n[0]}" no teu portfólio e queria conversar sobre um projeto parecido.`);
   const barra = innerWidth - html.clientWidth;
   sala.showModal();
+  cobrir(true);
+  history.scrollRestoration = "manual"; history.pushState({ sala: 1 }, "");
   html.style.overflow = "hidden"; document.body.style.paddingRight = barra + "px";
   $("#sala-fechar").focus();
 }
-sala.addEventListener("close", () => { $("#sala-tela").replaceChildren(); html.style.overflow = document.body.style.paddingRight = ""; });
+// voltar (o gesto do celular ou o botão do navegador) fecha o filme; quem estava na grade continua na grade
+let voltando = false;
+if (history.state?.sala) history.replaceState(null, "");
+addEventListener("popstate", (e) => {
+  if (!sala.open && !voltando && !history.state?.sala) return;
+  e.stopImmediatePropagation();
+  voltando = false;
+  if (sala.open) sala.close();
+  setTimeout(() => (history.scrollRestoration = "auto"));
+});
+sala.addEventListener("close", () => {
+  $("#sala-tela").replaceChildren(); html.style.overflow = document.body.style.paddingRight = "";
+  if (history.state?.sala) { voltando = true; history.back(); }
+  cobrir(false); palco?.acordar();
+});
 $("#sala-fechar").addEventListener("click", () => sala.close());
 sala.addEventListener("click", (e) => { if (e.target.matches(".sala, .sala-dentro, .sala-tela")) sala.close(); });
 for (const b of $$("[data-abrir]")) b.addEventListener("click", () => abrir(b.dataset.abrir));
@@ -120,13 +145,13 @@ const nome = {
   },
   mensagem() {
     const n = this.valor, s = this.so.trim();
-    if (!n) return MSG.geral[L()];
+    if (!n) return GERAL[L()];
     if (L()) return `Hi, Bruno. I'm with ${n}.${s ? ` What only we can show: ${s}` : ""} I'd like to talk.`.replace(/([^.!?…]) I'd/, "$1. I'd");
     return `Oi, Bruno. Sou da empresa ${n}.${s ? ` O que só a gente pode mostrar: ${s}` : ""} Queria trocar uma ideia.`.replace(/([^.!?…]) Queria/, "$1. Queria");
   },
   /** escolhe a quebra de linha que deixa a letra maior */
   caber(txt) {
-    const p = $("#pintura-nome"), pal = txt.trim().split(/\s+/).slice(0, 7);
+    const p = $("#pintura-nome"), pal = txt.trim().split(/\s+/).slice(0, 10);
     p.replaceChildren(txt); p.style.fontSize = "100px"; p.style.whiteSpace = "nowrap";
     const lw = html.clientWidth; // a largura da página, não a da janela: conteúdo estourado aumenta innerWidth no celular
     const lh = Math.min(innerHeight, $(".palco").clientHeight), ret = lw / innerHeight < 1, baixa = !ret && lh < 620;
@@ -134,7 +159,7 @@ const nome = {
     const W = ret ? lw * 0.8 : baixa ? $("#form-nome").getBoundingClientRect().left - lw * 0.044 - 16 : lw * 0.66, H = lh * (ret ? 0.36 : baixa ? 0.56 : 0.47);
     const c = document.createElement("canvas").getContext("2d");
     c.font = "400 100px Letreiro, Arial Black, sans-serif";
-    const esp = ret ? -4.5 : -3.5, larg = (t) => c.measureText(t).width + esp * t.length;
+    const esp = ret ? -4.5 : -3.5, lidas = new Map(), larg = (t) => { let l = lidas.get(t); if (l === undefined) lidas.set(t, (l = c.measureText(t).width + esp * t.length)); return l; };
     let melhor = null;
     const n = pal.length;
     for (let m = 0; m < 1 << (n - 1); m++) {
@@ -165,9 +190,11 @@ $("#form-nome").addEventListener("submit", (e) => {
   e.preventDefault();
   if ($("#passo1").hidden) { $("#zap-nome").click(); return; }
   const v = $("#empresa").value.trim().replace(/\s+/g, " ");
-  if (!v) { $("#empresa").focus(); return; }
+  $("#erro-nome").hidden = !!v; $("#empresa").toggleAttribute("aria-invalid", !v);
+  if (!v) { $("#aviso").textContent = $("#erro-nome").textContent; $("#empresa").focus(); return; }
   $("#empresa").blur();
   nome.pintar(v);
+  $("#passo2").focus({ preventScroll: true });
   $("#aviso").textContent = L() ? `${v}, painted on the wall.` : `${v}, na parede.`;
 });
 $("#so").addEventListener("input", (e) => { nome.so = e.target.value; zaps(); });
@@ -192,6 +219,15 @@ function cores() {
   }));
 }
 
+// um botão de pausa vale para todos os filmes que rodam sozinhos
+let pausado = false;
+function pausas() { for (const b of $$("[data-pausa]")) b.textContent = (pausado ? ["Tocar", "Play"] : ["Pausar", "Pause"])[L()]; }
+for (const b of $$("[data-pausa]")) b.addEventListener("click", () => { pausado = !pausado; pausar(pausado); pausas(); palco?.acordar(); });
+
+// na versão sem 3D os laços rodam quando entram na tela (com o palco, quem liga é ele)
+const vistos = new IntersectionObserver((l) => { for (const x of l) if (html.classList.contains("plano")) rodar(x.target, x.isIntersecting); }, { threshold: 0.35 });
+for (const v of lacos) vistos.observe(v);
+
 // ── começa ─────────────────────────────────────────────────
 traduzir(true);
 // sem o palco para medir, o nome na parede se ajusta aqui: quando a letra chega e quando a tela muda
@@ -199,10 +235,16 @@ const parado = () => html.classList.contains("plano") && nome.caber(nome.texto()
 document.fonts.load("400 40px Letreiro", "Sua marca").then(parado, () => {});
 addEventListener("resize", parado);
 // o 3D não veio ou caiu no meio: a página continua, em quadros parados
-const plano = () => { if (html.classList.contains("plano")) return; html.classList.remove("tresd", "abrindo", "pronto"); html.classList.add("plano"); palco?.desligar(); parado(); };
+const plano = () => { if (html.classList.contains("plano")) return; html.classList.remove("tresd", "abrindo", "pronto"); html.classList.add("plano"); palco?.desligar(); parado(); fotos(); };
+// nela cada capítulo é uma foto: só baixa a que está chegando
+function fotos() {
+  const o = new IntersectionObserver((l) => { for (const x of l) if (x.isIntersecting) { x.target.classList.add("perto"); o.unobserve(x.target); } }, { rootMargin: "100% 0px" });
+  for (const c of $$(".cap")) o.observe(c);
+}
+if (html.classList.contains("plano")) fotos();
 if (html.classList.contains("tresd")) {
   const fontes = document.fonts.load("400 40px Letreiro", "Sua marca").catch(() => {});
-  palco = criarPalco({ lingua: () => ling });
+  palco = criarPalco({ lingua: () => ling, desistir: plano });
   palco.aoMedir = () => nome.caber(nome.texto());
   if (/[?&]prova/.test(location.search)) window.palco = palco;
   const c = $("#cena");
@@ -211,9 +253,16 @@ if (html.classList.contains("tresd")) {
   const q = /[?&]q=([012])/.exec(location.search)?.[1] ?? (mov ? (!ios && (mem < 4 || nuc < 6) ? 0 : 1) : nuc < 6 ? 1 : 2);
   (async () => {
     try {
-      const { criarCena } = await import("./cena.js");
-      await Promise.all([fontes, document.fonts.load("600 40px Gravura", "MÜLLER"), document.fonts.ready]);
-      const cena = await criarCena(c, { base: "m/", qualidade: +q });
+      const codigo = import("./cena.js"), foto = $(".still img");
+      codigo.catch(() => {});
+      if (!foto.complete) await new Promise((ok) => (foto.onload = foto.onerror = ok));
+      // a foto da abertura já está na tela: agora as peças descem junto com o código
+      const pecas = pedir("m/", +q), gravura = document.fonts.load("600 40px Gravura", "MÜLLER").catch(() => {});
+      const { criarCena } = await codigo;
+      await Promise.all([fontes, gravura, document.fonts.ready]);
+      const cena = await criarCena(c, { pecas, qualidade: +q });
+      await cena.preparar();
+      if (html.classList.contains("plano")) return;
       nome.rotulo();
       palco.medir();
       palco.receber(cena);

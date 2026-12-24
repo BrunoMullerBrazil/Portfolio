@@ -2,6 +2,7 @@
 // O 3D chega depois; até lá a página já funciona com a frase chapada na cor da parede.
 import { CAPS, CORES } from "./roteiro.js";
 import { estadoBase, junta, copia, mistura } from "./estado.js";
+import { lacos, rodar } from "./laco.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -14,7 +15,7 @@ const macio = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 // peças da câmera desmontada: grupo e ponto (em cm) onde a linha encosta; pr, cr: no celular a câmera está em pé e o que aparece é a outra ponta
 const PECAS = [
   { g: "foco", p: [0, -3.3, 7.2], c: [0, 0, 6.4], r: 0.21 },
-  { g: "tampa", p: [-5.4, 3.7, -2.2], c: [-1.4, 3.4, -2.2], pr: [3.6, 3.7, -3], cr: [2, 3.4, -2.2], r: 0.2, sobe: 1 },
+  { g: "tampa", p: [-5.4, 3.7, -2.2], c: [-1.4, 3.4, -2.2], pr: [-5.45, 3.95, -0.4], cr: [-1.4, 3.6, -1], r: 0.2, sobe: 1, vira: [[30, 0, 0, 0], [122, 10, 1, 10]] },
   { g: "estrutura", p: [-1, -2.6, -2.6], c: [-1, 0, -2.6], r: 0.16 },
   { g: "placa", p: [-1, -2.5, -3.2], c: [-1, 0, -3.2], r: 0.16 },
   { g: "chassi", p: [-3.4, -2.9, -4.6], c: [-1.4, 0, -4], r: 0.18 },
@@ -25,16 +26,17 @@ const FILMES = {
   natal: { poster: "v/natal.webp", src: "v/natal.mp4" },
 };
 
-export function criarPalco({ lingua }) {
+export function criarPalco({ lingua, desistir }) {
   const calmo = matchMedia("(prefers-reduced-motion:reduce)");
-  const caps = CAPS.map((c) => ({ ...c, el: $(`[data-cap=${c.id}]`) }));
+  const caps = CAPS.map((c) => ({ ...c, el: $(`.cap[data-cap=${c.id}]`) }));
   for (const c of caps) {
     c.itens = $$("[data-p]", c.el).map((el) => { const [a, b] = el.dataset.p.split(",").map(Number); return { el, a, b }; });
-    c.frase = $(".pintada", c.frase ? $(`[data-cap=${c.frase}]`) : c.el);
+    c.frase = $(".pintada", c.frase ? $(`.cap[data-cap=${c.frase}]`) : c.el);
   }
   const trilhos = [1, 2].map((n) => ({ el: $("#trilho" + n), palco: $("#trilho" + n + " .palco"), caps: caps.filter((c) => c.trilho === n) }));
   const arquivo = $("#arquivo");
-  let vw = 1, vh = 1, vl = 1, retrato = false, y1 = 0, y2 = 0;
+  let vw = 1, vh = 1, vl = 1, menu = 0, retrato = false, y1 = 0, y2 = 0;
+  let trava = null; // rolagem congelada enquanto um campo está com o teclado aberto
   let C = null, yDes = -1, morto = false; // a cena e a altura do último quadro; morto: a página virou a versão sem 3D
   let atual = null, ys = scrollY, vivo = false, tAnt = 0, parado = 0, sujo = true, montada = null, versao = 0;
   const e = copia(estadoBase());
@@ -78,7 +80,8 @@ export function criarPalco({ lingua }) {
 
   // ── quadros-chave ────────────────────────────────────────
   function preparar() {
-    const topo = $(".topo").lastElementChild.getBoundingClientRect().bottom + 6;
+    menu = $(".topo").lastElementChild.getBoundingClientRect().bottom;
+    const topo = menu + 6;
     for (const c of caps) {
       // o quadro é composto na parte da tela que aparece com as barras do navegador (vh); o que passa disso (vl) é sobra embaixo.
       // no telefone a etiqueta come o pé: em tela baixa o quadro encolhe para a cena caber acima dela
@@ -123,6 +126,20 @@ export function criarPalco({ lingua }) {
     return [c, prende((y - c.de) / c.alt, 0, 1)];
   }
 
+  // Onde a pessoa está, anotado com a tela estável. Quando o telefone gira, o navegador encurta a página e corta
+  // a rolagem antes de avisar: perguntar depois onde ela estava dá a resposta errada.
+  let lugar = null, yLugar = -1;
+  const pecasGrade = () => $$("#grade li:not(.fim)");
+  function anotar(y) {
+    if ((lugar && y === yLugar) || html.clientWidth !== wAnt || Math.abs(innerHeight - hAnt) > 130) return;
+    yLugar = y;
+    const [c, p] = onde(y), meio = y + innerHeight / 2;
+    lugar = { c, p, i: -1, t: 0 };
+    if (meio < y1 || meio > y2) return;
+    lugar.i = pecasGrade().findIndex((x) => ((lugar.t = x.getBoundingClientRect()), lugar.t.bottom > innerHeight * 0.3));
+    lugar.t = lugar.t.top / innerHeight;
+  }
+
   // ── troca de set: corte seco ─────────────────────────────
   function montar(c) {
     if (!C) return;
@@ -152,13 +169,13 @@ export function criarPalco({ lingua }) {
   // ── projetor ─────────────────────────────────────────────
   let tocando = null;
   function filme(n) {
-    if (tocando && tocando !== n) FILMES[tocando].v?.pause();
+    if (tocando && tocando !== n) rodar(FILMES[tocando].v, false);
     tocando = n || null;
     if (!n) return;
     const f = carregar(n);
     C.gobo.u.tFilme.value = f.pronto ? f.tv : f.ti;
     C.gobo.sujar();
-    if (f.v && !calmo.matches) f.v.play().catch(() => {});
+    rodar(f.v, true);
   }
   function carregar(n) {
     const f = FILMES[n];
@@ -184,6 +201,8 @@ export function criarPalco({ lingua }) {
   const cresce = new ResizeObserver(alturaPlaca);
   for (const x of $$(".palco .placa")) cresce.observe(x);
   let marca = "";
+  const tema = $("meta[name=theme-color]"), partes = $$("#indice button");
+  partes.forEach((b, i) => b.addEventListener("click", () => irPara("servicos", 0.15 + 0.17 * (i + 0.5))));
   function textos(c, p, coberto) {
     const on = c.itens.map((i) => p >= i.a && (p < i.b || i.b >= 1));
     const grade = ys + innerHeight > y1 + 8 && ys < y2 - 8; // a grade de trabalhos já entrou na tela
@@ -194,7 +213,11 @@ export function criarPalco({ lingua }) {
     c.itens.forEach((i, k) => i.el.classList.toggle("on", on[k]));
     alturaPlaca();
     $("#cores").classList.toggle("on", c.id === "nome");
-    $("#luz").classList.toggle("on", !!c.luz && !grade && c.id !== "contato" && !(c.id === "ia" && p > 0.315) && !(retrato && (c.id === "nome" || c.id === "lados" || c.id === "paris")));
+    for (const v of lacos) rodar(v, !coberto && c.el.contains(v) && v.closest("[data-p]").classList.contains("on"));
+    if (c.id === "servicos") partes.forEach((b, i) => (i === peca(p) ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    html.classList.toggle("escuro", !!c.filme && !coberto);
+    tema.content = coberto ? "#f7f7f5" : getComputedStyle(c.el).getPropertyValue("--fundo") || "#a92c13"; // a barra do navegador acompanha a parede
+    $("#luz").classList.toggle("on", !!c.luz && !grade && c.id !== "contato" && !(c.id === "ia" && p > 0.405) && !(retrato && (c.id === "nome" || c.id === "lados" || c.id === "paris")));
     const nav = (c.filme || c.id === "paris") && !coberto ? "filmes" : coberto ? "arquivo" : c.id === "servicos" ? "servicos" : c.id === "contato" ? "contato" : "";
     for (const a of $$(".topo nav a")) a.hash === "#" + nav ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
   }
@@ -204,13 +227,14 @@ export function criarPalco({ lingua }) {
     if (morto) return;
     const bruto = Math.max(0, (t - tAnt) / 1000) || 0.016, dt = Math.min(0.1, bruto);
     tAnt = t;
-    const y = prende(scrollY, 0, 1e9), falta = y - ys;
+    const y = trava !== null && Math.abs(scrollY - trava) < vh * 1.2 ? trava : prende(scrollY, 0, 1e9), falta = y - ys;
     if (calmo.matches || Math.abs(falta) > vh * 1.7) ys = y;
     else ys += falta * (1 - Math.exp(-dt * 11));
     if (Math.abs(y - ys) < 0.4) ys = y;
     const andou = Math.abs(falta) > 0.4;
 
     const [c, p] = onde(ys);
+    anotar(y);
     const coberto = ys >= y1 - 1 && ys + innerHeight <= y2 + 1;
     if (c !== atual) { atual = c; dLuz.dataset.cap = c.id; luz.d = luz.alvo = 0; montar(c); sujo = true; aoTrocar(c); }
     textos(c, p, coberto);
@@ -221,14 +245,16 @@ export function criarPalco({ lingua }) {
     olhar.x *= Math.exp(-dt / 0.8); olhar.y *= Math.exp(-dt / 0.8);
     const ox = olhar.sx, oy = olhar.sy;
     olhar.sx += (olhar.x - olhar.sx) * (1 - Math.exp(-dt * 7)); olhar.sy += (olhar.y - olhar.sy) * (1 - Math.exp(-dt * 7));
-    if (Math.abs(olhar.sx) + Math.abs(olhar.sy) < 0.004) olhar.sx = olhar.sy = 0;
+    if (Math.abs(olhar.sx) + Math.abs(olhar.sy) < 0.012) olhar.sx = olhar.sy = 0;
     const la = luz.d;
     if (andou && !arrasta) luz.alvo *= Math.exp(-Math.abs(falta) / (vh * 0.9));
     luz.d += (luz.alvo - luz.d) * (1 - Math.exp(-dt * 12));
     if (Math.abs(luz.alvo - luz.d) < 0.03) luz.d = luz.alvo;
     if (ys !== yDes || ox !== olhar.sx || oy !== olhar.sy || la !== luz.d) sujo = true;
 
+    let fez = false;
     if (C && !coberto) {
+      if (custou) ritmo(bruto); // antes de desenhar: mudar a nitidez apaga a tela
       const f = tocando && FILMES[tocando];
       const novo = f && f.pronto && !f.v.paused && C.novoQuadro(f);
       if (novo) { C.gobo.sujar(); sujo = true; }
@@ -239,10 +265,11 @@ export function criarPalco({ lingua }) {
         C.render(t / 1000);
         yDes = ys;
         depois(c, p);
-        ritmo(bruto);
-        sujo = false; parado = 0;
-      } else parado++;
-    } else parado++;
+        sujo = false; fez = true;
+      }
+    }
+    custou = fez;
+    if (fez) parado = 0; else if (++parado > 2) compasso(bruto);
     const q = ys === y && !anims.size && parado > 1 ? "1" : "";
     if (html.dataset.quieto !== q) html.dataset.quieto = q;
     const filmando = tocando && FILMES[tocando].pronto && !FILMES[tocando].v.paused && !coberto;
@@ -261,8 +288,13 @@ export function criarPalco({ lingua }) {
     if (c.id === "lados") C.tela.desenhar(aprovado ? "aprovado" : "aprovar", TELA[lingua()]);
     if (c.id === "servicos") {
       const i = peca(p), P = PECAS[Math.max(0, i)], f = prende((p - 0.13) / 0.05, 0, 1);
+      const k = calmo.matches || !mira.ok ? 1 : 1 - Math.exp(-dt * 7), V = PECAS[1].vira[retrato ? 1 : 0], t = P.vira ? 1 : 0;
+      // na vez dela, a tampa se inclina e mostra o REC; com a câmera em pé, sai para o lado e vira de frente
+      vira += (t - vira) * k;
+      if (Math.abs(t - vira) > 0.002) proximo = true; else vira = t;
+      e.obj.tomba = V[0] * vira; e.obj.tx = V[1] * vira; e.obj.ty = V[2] * vira; e.obj.tz = V[3] * vira;
       C.posicionar(e); // a peça já no lugar deste quadro
-      const m = C.noMundo(...((retrato && P.cr) || P.c), P.g), k = calmo.matches || !mira.ok ? 1 : 1 - Math.exp(-dt * 7);
+      const m = C.noMundo(...((retrato && P.cr) || P.c), P.g);
       // mira no meio do caminho entre a peça e a parede atrás dela: o círculo de luz fica em volta das duas
       const o = e.olho, vx = o.x + Math.sin(o.az * G) * Math.cos(o.el * G) * o.d, vy = o.y + Math.sin(o.el * G) * o.d, vz = o.z + Math.cos(o.az * G) * Math.cos(o.el * G) * o.d;
       const w = (c.set.canto[1] - vz) / (m.z - vz);
@@ -273,7 +305,7 @@ export function criarPalco({ lingua }) {
       Object.assign(e.mira, { x: mira.x, y: mira.y, z: mira.z, r: P.r, f });
     } else mira.ok = false;
   }
-  let proximo = false;
+  let proximo = false, vira = 0;
   const peca = (p) => (p < 0.15 ? -1 : Math.min(4, Math.floor((p - 0.15) / 0.17)));
 
   // ── depois do desenho: o HTML acompanha a cena ───────────
@@ -290,8 +322,9 @@ export function criarPalco({ lingua }) {
         const P = PECAS[i], a = C.naTela(...((retrato && P.pr) || P.p), P.g), r = pl.getBoundingClientRect(), o = c.el.getBoundingClientRect();
         const L = r.left - o.left, T = r.top - o.top;
         // sai da etiqueta e encosta na peça; se a peça está no alto, sobe por fora
-        const fora = L + r.width * (retrato ? 0.95 : 0.82);
-        const pts = P.sobe ? [[fora, T], [fora, a.y]] : [[prende(a.x, L + 30, L + r.width - 30), T]];
+        const fora = L + r.width * 0.82;
+        const alto = Math.max(menu + 8, a.y - vh * 0.045); // com espaço, passa por cima da peça em vez de riscar a frente dela
+        const pts = !P.sobe || retrato ? [[prende(a.x, L + 30, L + r.width - 30), T]] : a.y - alto < 12 ? [[fora, T], [fora, a.y]] : [[fora, T], [fora, alto], [a.x, alto]];
         const u = pts.at(-1), d = Math.hypot(a.x - u[0], a.y - u[1]) || 1;
         pts.push([a.x - ((a.x - u[0]) / d) * 5.5, a.y - ((a.y - u[1]) / d) * 5.5]);
         linha.setAttribute("points", pts.map((q) => q.map((n) => n.toFixed(1)).join()).join(" "));
@@ -302,6 +335,7 @@ export function criarPalco({ lingua }) {
     if (c.id === "lados") {
       const vis = p > 0.69;
       bAprovar.style.pointerEvents = vis ? "" : "none";
+      bAprovar.classList.toggle("chama", vis && !mandou && p > 0.71);
       if (vis) {
         const cs = C.tela.botao.map((q) => C.naTela(...q, "chassi")), xs = cs.map((q) => q.x), ys2 = cs.map((q) => q.y);
         const x = Math.min(...xs), y = Math.min(...ys2);
@@ -312,29 +346,43 @@ export function criarPalco({ lingua }) {
   }
   const sujoDepois = () => queueMicrotask(() => { sujo = true; acordar(); });
 
-  // ── ritmo: se a máquina não acompanha, desce um degrau; se descer não ajudou, volta ──
+  // ── ritmo: se a máquina não acompanha, desce um degrau; se sobra, sobe ──
   const DEGRAUS = [[1, 0], [0.84, 0], [0.7, 0], [0.7, 1], [0.55, 1]]; // [quanto da nitidez, sem desfoque nem halo]
   const fixo = /[?&]q=/.test(location.search); // qualidade escolhida à mão não se mexe
-  let dpr = 1, dprMax = 1, degrau = 0, piso = 0, folga = 0, subiu = false, tempos = [], soma = 0, antes = 0, limite = 27;
+  let dpr = 1, dprMax = 1, degrau = 0, piso = 0, folga = 0, subiu = false, tempos = [], soma = 0;
+  let custou = false, vazios = [], lenta = false, aceito = 0, ruins = 0, medidos = [];
+  /** o intervalo dos quadros em que nada foi desenhado é o compasso da tela: na economia de bateria ela anda a 30 por segundo */
+  function compasso(s) {
+    vazios.push(s * 1000);
+    if (vazios.length < 9) return;
+    lenta = vazios.sort((a, b) => a - b)[2] > 27;
+    vazios = [];
+  }
   function ritmo(bruto) {
-    if (fixo || bruto > 1) return; // acima de um segundo a aba estava dormindo
+    if (fixo) return;
     tempos.push(bruto * 1000); soma += bruto * 1000;
     if (tempos.length < 14 && (soma < 700 || tempos.length < 4)) return;
     const meio = tempos.sort((a, b) => a - b)[tempos.length >> 1];
     tempos = []; soma = 0;
-    if (antes && meio > antes * 0.92 && meio < 42) { limite = 42; degrau--; antes = 0; } // quem limita é a tela (economia de bateria), não o desenho
-    else if (meio > limite && degrau < DEGRAUS.length - 1) {
-      antes = meio; degrau++; folga = 0;
-      if (subiu) piso = degrau; // já tentou melhorar e não aguentou: fica aqui
+    const fim = DEGRAUS.length - 1, era = degrau;
+    // se nem assim a cena anda, a versão parada serve melhor
+    ruins = meio > 450 || (degrau === fim && meio > 160) ? ruins + 1 : 0;
+    if (ruins > 1) { queueMicrotask(desistir); return; }
+    medidos[degrau] = meio;
+    if (meio > Math.max(lenta ? 42 : 27, aceito)) {
+      folga = 0;
+      if (degrau < fim) { degrau++; if (subiu) piso = degrau; } // já tentou melhorar e não aguentou: fica aqui
+      else { degrau = piso = medidos.findIndex((m) => m < meio * 1.15); aceito = meio * 1.4; } // descer não ajudou: volta ao mais nítido que anda igual
     } else {
       // sobrou tempo por um bom trecho: o engasgo era do carregamento, sobe de volta
-      antes = 0;
-      folga = meio < 18 ? folga + 1 : 0;
-      if (folga < 4 || degrau <= piso) { subiu = false; return; }
-      degrau--; folga = 0; subiu = true;
+      folga = meio < (lenta ? 36 : 18) ? folga + 1 : 0;
+      subiu = folga > 3 && degrau > piso;
+      if (subiu) { degrau--; folga = 0; }
     }
-    nitido();
+    if (degrau !== era) nitido();
   }
+  // aba escondida: o tempo que passou não é culpa do desenho
+  document.addEventListener("visibilitychange", () => { custou = false; tempos = []; vazios = []; soma = 0; });
   function nitido() {
     dpr = Math.max(0.6, dprMax * DEGRAUS[degrau][0]);
     C.leve(DEGRAUS[degrau][1]);
@@ -353,32 +401,39 @@ export function criarPalco({ lingua }) {
     gCam.setAttribute("transform", `rotate(${(-(e.obj.yaw - e.olho.az)).toFixed(1)})`);
     const v = Math.round(volta(rel));
     dLuz.setAttribute("aria-valuenow", v);
-    if (mexeu) {
-      const a = Math.abs(v), f = FALAS[lingua()];
-      const txt = a < 24 ? f[0] : a < 112 ? f[1] : f[2];
-      if (fala.textContent !== txt) fala.textContent = txt;
-      dLuz.setAttribute("aria-valuetext", txt);
-    }
+    const a = Math.abs(v), txt = FALAS[lingua()][a < 24 ? 0 : a < 112 ? 1 : 2];
+    if (dLuz.getAttribute("aria-valuetext") !== txt) dLuz.setAttribute("aria-valuetext", txt);
+    if (mexeu && fala.textContent !== txt) fala.textContent = txt;
   }
   const girar = (g) => { luz.alvo = prende(luz.alvo + g, -400, 400); if (!mexeu) mexeu = true; sujo = true; acordar(); };
   dLuz.addEventListener("pointerdown", (ev) => {
     dLuz.setPointerCapture(ev.pointerId);
-    arrasta = { dial: 1, id: ev.pointerId };
-    mover(ev);
+    // no toque, espera o dedo andar de lado: quem só quer rolar a página passa por cima sem mexer na luz
+    arrasta = { dial: 1, id: ev.pointerId, x: ev.clientX, espera: ev.pointerType !== "mouse" };
+    if (!arrasta.espera) mover(ev);
   });
   function mover(ev) {
-    const r = $("svg", dLuz).getBoundingClientRect(), a = Math.atan2(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) / G;
-    girar(volta(a - (e.sol.az - luz.d + luz.alvo - e.olho.az)));
+    const r = $("svg", dLuz).getBoundingClientRect();
+    apontar(Math.atan2(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) / G);
   }
-  dLuz.addEventListener("pointermove", (ev) => arrasta?.dial && mover(ev));
+  const apontar = (a) => girar(volta(a - (e.sol.az - luz.d + luz.alvo - e.olho.az)));
+  dLuz.addEventListener("pointermove", (ev) => {
+    if (!arrasta?.dial || (arrasta.espera && Math.abs(ev.clientX - arrasta.x) < 6)) return;
+    arrasta.espera = false; mover(ev);
+  });
+  dLuz.addEventListener("pointerup", (ev) => arrasta?.dial && arrasta.espera && mover(ev)); // um toque só
   for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => (arrasta = null));
   dLuz.addEventListener("keydown", (ev) => {
     const g = { ArrowLeft: -8, ArrowDown: -8, ArrowRight: 8, ArrowUp: 8, PageUp: 40, PageDown: -40 }[ev.key];
-    if (g) { ev.preventDefault(); girar(g); }
+    if (g) girar(g);
+    else if (ev.key === "Home") apontar(0); // de frente
+    else if (ev.key === "End") apontar(180); // contraluz
+    else return;
+    ev.preventDefault();
   });
   // arrastar a cena de lado também mexe na lâmpada
   for (const t of trilhos) {
-    t.palco.style.touchAction = "pan-y";
+    t.palco.style.touchAction = "pan-y pinch-zoom";
     t.palco.addEventListener("pointerdown", (ev) => {
       if (ev.button || ev.target.closest("a,button,input,form,.placa,.par") || !atual?.luz) return;
       arrasta = { x: ev.clientX, id: ev.pointerId };
@@ -397,9 +452,10 @@ export function criarPalco({ lingua }) {
   addEventListener("dragstart", (ev) => ev.target.closest?.(".palco") && ev.preventDefault());
 
   // ── capítulo do nome, tela da câmera, interruptor ────────
-  let cor = null, aprovado = false;
+  let cor = null, aprovado = false, mandou = false;
   bAprovar.addEventListener("click", () => {
-    aprovado = !aprovado;
+    aprovado = !aprovado; mandou = true;
+    if (onde(ys)[1] > 0.855) irPara("lados", 0.78); // a resposta é dada na legenda deste trecho
     const f = TELA[lingua()];
     bAprovar.textContent = aprovado ? f.aprovado : f.aprovar;
     $("#leg-mesa").textContent = aprovado ? f.fala : f.legenda;
@@ -408,8 +464,8 @@ export function criarPalco({ lingua }) {
   });
   const inter = $("#interruptor");
   inter.addEventListener("click", () => {
-    const liga = inter.getAttribute("aria-pressed") === "true", de = extra.noite, ate = liga ? 0 : 1;
-    inter.setAttribute("aria-pressed", String(!liga));
+    const liga = !!inter.dataset.escuro, de = extra.noite, ate = liga ? 0 : 1;
+    inter.dataset.escuro = liga ? "" : "1";
     inter.textContent = INTER[lingua()][liga ? 0 : 1];
     anima(calmo.matches ? 1 : 160, (k) => (extra.noite = de + (ate - de) * k));
   });
@@ -442,10 +498,20 @@ export function criarPalco({ lingua }) {
   // quem navega por teclado é levado até a cena do elemento em foco
   document.addEventListener("focusin", (ev) => {
     const it = ev.target.closest?.("[data-p]"), c = caps.find((x) => x.el.contains(ev.target));
-    if (morto || !c || (it ? it.classList.contains("on") : c.el.classList.contains("on"))) return;
+    if (morto || !c || (c.el.classList.contains("on") && (!it || it.classList.contains("on")) && ev.target.style.pointerEvents !== "none")) return;
     if (ev.target.matches("h1,h2,h3")) return;
     const i = it && c.itens.find((x) => x.el === it);
     irPara(c.id, i ? i.a + (i.b - i.a) * 0.5 : c.id === "lados" ? 0.78 : 0.6);
+  });
+
+  // teclado do celular: o navegador empurra a página para mostrar o campo. Enquanto se escreve, a cena fica onde está
+  const forma = $("#form-nome"), toque = matchMedia("(pointer:coarse)");
+  forma.addEventListener("focusin", (ev) => { if (toque.matches && ev.target.matches("input")) trava ??= ys; });
+  forma.addEventListener("focusout", (ev) => {
+    if (trava === null || (ev.relatedTarget && forma.contains(ev.relatedTarget) && ev.relatedTarget.matches("input"))) return;
+    const y = trava; trava = null;
+    if (!morto && Math.abs(scrollY - y) > 2 && Math.abs(scrollY - y) < vh * 1.2) scrollTo({ top: y, behavior: "instant" });
+    acordar();
   });
 
   addEventListener("scroll", acordar, { passive: true });
@@ -454,17 +520,23 @@ export function criarPalco({ lingua }) {
     clearTimeout(tm);
     tm = setTimeout(() => {
       // barra do navegador do celular aparecendo não é mudança de tela
-      if (html.clientWidth === wAnt && Math.abs(innerHeight - hAnt) < 130 && matchMedia("(pointer:coarse)").matches) return;
+      if (html.clientWidth === wAnt && toque.matches && (trava !== null || Math.abs(innerHeight - hAnt) < 130)) return;
       refazer();
     }, 120);
   });
   function refazer() {
     if (morto) return;
+    const l = lugar;
     wAnt = html.clientWidth; hAnt = innerHeight;
-    const [c, p] = atual ? onde(ys) : [null, 0], naGrade = scrollY >= y1 - 1 && scrollY + innerHeight <= y2;
     medir();
     if (C) { dprMax = nitidez(); nitido(); }
-    if (c && !naGrade && scrollY > 0) { const y = c.de + c.alt * p; scrollTo({ top: y, behavior: "instant" }); ys = y; }
+    if (l && yLugar > 0) {
+      const li = l.i >= 0 && pecasGrade()[l.i];
+      const y = Math.round(li ? li.getBoundingClientRect().top + scrollY - l.t * innerHeight : l.c.de + l.c.alt * l.p);
+      if (Math.abs(y - scrollY) > 1) scrollTo({ top: y, behavior: "instant" });
+      ys = yLugar = y;
+      if (trava !== null) trava = y;
+    }
     montada = null;
   }
   const nitidez = () => Math.min(devicePixelRatio || 1, Math.max(0.8, Math.sqrt([0.75, 1.35, 2.7][C.qualidade] * 1e6 / (vw * vl))));
@@ -474,7 +546,9 @@ export function criarPalco({ lingua }) {
   if (location.hash.length > 1) irPara(location.hash.slice(1));
 
   return {
-    caps, extra, anima, irPara, repintar, medir: refazer, acordar, trocas,
+    caps, pecas: PECAS, extra, anima, irPara, repintar, medir: refazer, acordar, trocas,
+    /** a grade mudou de tamanho: só mede de novo. Nada acima dela mudou, então a pessoa fica onde está */
+    remedir() { medir(); lugar = null; },
     get cena() { return morto ? null : C; },
     get retrato() { return retrato; },
     get calmo() { return calmo.matches; },
@@ -483,7 +557,7 @@ export function criarPalco({ lingua }) {
     /** larga o 3D e devolve a página ao fluxo normal, no mesmo capítulo */
     desligar() {
       morto = true; vivo = false; anims.clear();
-      for (const n in FILMES) FILMES[n].v?.pause();
+      for (const n in FILMES) rodar(FILMES[n].v, false);
       for (const t of trilhos) t.el.style.height = "";
       for (const f of $$(".pintada")) f.style.fontSize = "";
       const c = atual, naGrade = ys >= y1 - 1 && ys < y2;
@@ -492,10 +566,10 @@ export function criarPalco({ lingua }) {
     cor(c) { cor = c; sujo = true; acordar(); },
     set aoMedir(f) { aoMedir = f; },
     lingua() {
-      mexeu = false; marca = "";
-      medir();
+      mexeu = false; marca = ""; tam = ""; // as etiquetas mudam de altura: o quadro do telefone é refeito
+      refazer();
       if (aprovado) { bAprovar.textContent = TELA[lingua()].aprovado; $("#leg-mesa").textContent = TELA[lingua()].fala; }
-      if (inter.getAttribute("aria-pressed") === "true") inter.textContent = INTER[lingua()][1];
+      if (inter.dataset.escuro) inter.textContent = INTER[lingua()][1];
       repintar();
     },
     /** a cena chegou: a frase chapada vira tinta na parede */
@@ -510,7 +584,7 @@ export function criarPalco({ lingua }) {
     },
     /** adianta o que vai aparecer, uma coisa por vez, quando a máquina estiver livre */
     adiantar() {
-      const fila = [() => carregar("retencao"), () => carregar("cienp"), () => carregar("natal"), ...caps.map((c) => () => C.aquecer(c.q[c.certo || 0].e, c.pintura?.tex))];
+      const fila = [() => C.circuito().then(() => { sujo = true; acordar(); }, () => {}), () => carregar("retencao"), () => carregar("cienp"), () => carregar("natal"), ...caps.map((c) => () => C.aquecer(c.q[c.certo || 0].e, c.pintura?.tex, c.q.some((q) => q.e.foco.f > 0.001)))];
       const livre = window.requestIdleCallback || ((f) => setTimeout(f, 80));
       const passo = () => { const f = fila.shift(); if (!f) return; if (html.dataset.quieto !== "1") fila.unshift(f); else f(); livre(passo); };
       livre(passo);
@@ -526,10 +600,10 @@ const INTER = { pt: ["Apagar a luz", "Acender a luz"], en: ["Turn off the light"
 const TELA = {
   pt: {
     generico: ["Soluções completas", "para o seu negócio"], arquivo: "institucional_v7_FINAL.mp4", nota: "Aguardando a sua aprovação", aprovar: "Aprovar", aprovado: "Aprovado",
-    legenda: "Do outro lado da mesa: três anos na Toyota, recebendo o vídeo pronto.", fala: "Aprovado. Se não der certo, quem responde é você.",
+    legenda: "Do outro lado da mesa: três anos no marketing de uma concessionária Toyota.", fala: "Aprovado. Se não der certo, quem responde é você.",
   },
   en: {
     generico: ["Complete solutions", "for your business"], arquivo: "corporate_v7_FINAL.mp4", nota: "Waiting for your approval", aprovar: "Approve", aprovado: "Approved",
-    legenda: "Across the table: three years at Toyota, receiving the finished video.", fala: "Approved. If it goes wrong, you're the one who answers for it.",
+    legenda: "Across the table: three years in marketing at a Toyota dealership.", fala: "Approved. If it goes wrong, you're the one who answers for it.",
   },
 };

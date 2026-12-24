@@ -10,7 +10,7 @@ const r = await build({
 });
 const css = (await build({ entryPoints: ["src/estilo.css"], bundle: true, minify: true, write: false, external: ["f/*", "s/*", "v/*"], target: ["safari16"], logLevel: "warning" })).outputFiles[0].text.trim();
 const h = readFileSync("index.html", "utf8")
-  .replace("<!--CSS-->", () => `<link rel="modulepreload" href="js/site.js">\n<link rel="modulepreload" href="js/cena.js">\n<style>${css}</style>`);
+  .replace("<!--CSS-->", () => `<link rel="modulepreload" href="js/site.js">\n<link rel="modulepreload" href="js/chunk.js">\n<style>${css}</style>`);
 writeFileSync(S + "index.html", h);
 for (const [n, o] of Object.entries(r.metafile.outputs)) console.log((o.bytes / 1024).toFixed(0).padStart(5) + " KB", n.split("/").pop());
 console.log((h.length / 1024).toFixed(0).padStart(5) + " KB", "index.html");

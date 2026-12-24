@@ -12,46 +12,23 @@ import { criarSet, pintar } from "./set.js";
 import { criarTubo } from "./tubo.js";
 import { criarTela } from "./tela.js";
 import { estadoBase } from "./estado.js";
+import { pedir, imagem } from "./carga.js";
 
 const TAU = Math.PI * 2;
 const G = Math.PI / 180;
 
-/** busca um arquivo; se o navegador souber abrir .gz, baixa um terço do peso */
-async function buscar(url) {
-  if ("DecompressionStream" in window) {
-    try {
-      const r = await fetch(url + ".gz");
-      if (r.ok) {
-        const b = await r.arrayBuffer(), c = new Uint8Array(b, 0, 2);
-        if (c[0] === 0x1f && c[1] === 0x8b)
-          return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-        return b;
-      }
-    } catch {}
-  }
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(url);
-  return r.arrayBuffer();
-}
-
 function textura(img, { repete = false, aniso = 4, flip = false } = {}) {
   const t = new T.Texture(img);
-  t.flipY = flip;
+  // imagem já aberta fora da linha principal: vem virada de fábrica e sai da memória assim que sobe para a placa
+  const solta = "ImageBitmap" in window && img instanceof ImageBitmap;
+  t.flipY = flip && !solta;
+  if (solta) t.onUpdate = () => { img.close(); t.onUpdate = null; };
   t.wrapS = t.wrapT = repete ? T.RepeatWrapping : T.ClampToEdgeWrapping;
   t.colorSpace = T.NoColorSpace;
   t.anisotropy = aniso;
   t.needsUpdate = true;
   return t;
 }
-
-const imagem = (u) =>
-  new Promise((ok, erro) => {
-    const i = new Image();
-    i.decoding = "async";
-    i.onload = () => ok(i);
-    i.onerror = () => erro(new Error(u));
-    i.src = u;
-  });
 
 // quanto cada grupo anda no eixo quando a câmera abre
 const ABRE = {
@@ -95,12 +72,7 @@ export async function criarCena(canvas, op = {}) {
   let s = estadoBase();
 
   const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
-  const [glb, ltc, iAtlas, iPint, iBor, iUso, iPla, iJan, iReb] = await Promise.all([
-    buscar(base + "camera.glb"),
-    fetch(base + "ltc.bin").then((r) => r.arrayBuffer()),
-    imagem(base + (qual > 1 ? "atlas.webp" : "atlas-p.webp")),
-    ...["pintura", "borracha", "uso", "placa", "janela", "reboco"].map((n) => imagem(base + n + ".webp")),
-  ]);
+  const [glb, ltc, iAtlas, iPint, iBor, iUso, iReb, iJan] = await (op.pecas || pedir(base, qual));
   const h = new Uint16Array(ltc), n4 = 64 * 64 * 4;
   const tl = (a) => {
     const t = new T.DataTexture(a, 64, 64, T.RGBAFormat, T.HalfFloatType, T.UVMapping, T.ClampToEdgeWrapping, T.ClampToEdgeWrapping, T.LinearFilter, T.NearestFilter, 1);
@@ -113,7 +85,9 @@ export async function criarCena(canvas, op = {}) {
   comum.tPintura.value = textura(iPint, { repete: true, aniso });
   comum.tBorracha.value = textura(iBor, { repete: true, aniso });
   comum.tUso.value = textura(iUso, { repete: true, aniso });
-  comum.tPlaca.value = textura(iPla, { aniso });
+  // o circuito só aparece com a câmera aberta: entra depois
+  const cinza = (comum.tPlaca.value = new T.DataTexture(new Uint8Array([40, 60, 48, 255]), 1, 1));
+  cinza.needsUpdate = true;
 
   // ── a luz ── uma lâmpada só. De dia é o sol passando pela janela; no escuro vira projetor
   const sol = new T.SpotLight(0xffffff, 1, 0, 22 * G, 0, 0);
@@ -166,7 +140,7 @@ export async function criarCena(canvas, op = {}) {
   }
 
   let chaveSombra = "", modoAnt = null;
-  const dir = new T.Vector3(), v = new T.Vector3(), v2 = new T.Vector3();
+  const dir = new T.Vector3(), v = new T.Vector3(), v2 = new T.Vector3(), qt = new T.Quaternion(), qi = new T.Quaternion(), EIXO = new T.Vector3(0, 3.4, -2.2);
 
   function pecas() {
     const o = s.obj;
@@ -176,6 +150,12 @@ export async function criarCena(canvas, op = {}) {
     obj.no.position.set(o.x, 3.886 + o.y, o.z);
     obj.no.visible = o.some < 0.5;
     for (const g in ABRE) obj.grupos[g].position.set(ABRE[g][0] * o.abre, ABRE[g][1] * o.abre, ABRE[g][2] * o.abre);
+    // na vez dos comandos, a tampa se inclina para quem olha e mostra o REC
+    const tp = obj.grupos.tampa;
+    qt.setFromAxisAngle(v.set(1, 0, 0).applyQuaternion(qi.copy(obj.no.quaternion).invert()), o.tomba * G);
+    tp.quaternion.copy(qt);
+    if (o.tomba) tp.position.add(EIXO).sub(v.copy(EIXO).applyQuaternion(qt));
+    tp.position.add(v.set(o.tx, o.ty, o.tz).applyQuaternion(qi));
     obj.anel(s.anel);
     obj.iris(s.iris);
     obj.rec(s.rec);
@@ -263,7 +243,7 @@ export async function criarCena(canvas, op = {}) {
     vidro.atualizar(s, dir, jan, cam, escuro);
 
     // a sombra só é refeita quando alguma coisa que faz sombra mudou de lugar
-    const chave = [escuro ? projE.az + projE.d + sol.angle * 99 : L.az + L.raio, L.el, o.yaw, o.pitch, o.roll, o.x, o.y, o.z, o.abre, o.apoio, o.some, s.anel, s.iris, s.tubo.f, s.tubo.x, s.tubo.z, s.tubo.yaw, s.tubo.k, set.versao]
+    const chave = [escuro ? projE.az + projE.d + sol.angle * 99 : L.az + L.raio, L.el, o.yaw, o.pitch, o.roll, o.x, o.y, o.z, o.abre, o.tomba, o.tx, o.apoio, o.some, s.anel, s.iris, s.tubo.f, s.tubo.x, s.tubo.z, s.tubo.yaw, s.tubo.k, set.versao]
       .map((x) => x.toFixed(2)).join();
     if (chave !== chaveSombra) { chaveSombra = chave; gl.shadowMap.needsUpdate = true; }
   }
@@ -310,11 +290,32 @@ export async function criarCena(canvas, op = {}) {
       t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter;
       return t;
     },
-    novoQuadro(f) { const n = f.v.currentTime !== f.tAnt; f.tAnt = f.v.currentTime; return n; },
+    /** o filme andou? A textura só muda de versão em quadro novo; onde o navegador não avisa, vale o relógio */
+    novoQuadro(f) { const n = f.v.requestVideoFrameCallback ? f.tv.version : f.v.currentTime, m = n !== f.tAnt; f.tAnt = n; return m; },
+    /** o circuito, que só aparece com a câmera aberta */
+    async circuito() { comum.tPlaca.value = textura(await imagem(base + "placa.webp"), { aniso }); gl.initTexture(comum.tPlaca.value); },
+    /** monta os programas e sobe as texturas antes do primeiro quadro, em pedaços, com a foto ainda à vista */
+    async preparar() {
+      const folga = () => new Promise((ok) => setTimeout(ok));
+      set.montar([]);
+      aplicar();
+      await folga();
+      gl.setRenderTarget(pos.rtA); // com o alvo de verdade: sem ele, os programas seriam refeitos no primeiro quadro
+      const p = gl.compileAsync(cena, cam);
+      gl.setRenderTarget(null);
+      const tx = new Set();
+      cena.traverse((m) => { for (const M of [m.material].flat()) if (M) for (const k in M) if (M[k]?.isTexture) tx.add(M[k]); });
+      for (const c of [comum, set.u, vidro.comum]) for (const k in c) if (c[k]?.value?.isTexture) tx.add(c[k].value);
+      for (const t of tx) if (!t.isRenderTargetTexture && t.image) { gl.initTexture(t); await folga(); }
+      pos.preparar();
+      await p;
+    },
     /** deixa prontas as coisas que travariam o corte: reflexos, tinta, programas */
-    aquecer(e, tex) {
+    aquecer(e, tex, desfoque) {
       ambiente(e.parede.a, e.filme.f > 0.001 || e.sol.int < 0.3 ? 1 : 0);
       if (tex) gl.initTexture(tex);
+      if (e.tubo.f > 0.5) gl.initTexture(tubo.preparar());
+      if (desfoque) pos.preparar(true);
     },
     /** pose de onde o projetor joga o filme */
     projetor(e) { projE = e; },

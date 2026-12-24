@@ -1,7 +1,7 @@
 // Tudo o que o roteiro pode mexer. Ângulos em graus, distâncias em centímetros.
 export const estadoBase = () => ({
   olho: { x: 0, y: 4, z: 0, d: 62, az: 0, el: 6, fov: 26, giro: 0, dx: 0, dy: 0 },
-  obj: { x: 0, y: 0, z: 0, yaw: -36, pitch: 0, roll: 0, apoio: 1, abre: 0, some: 0 },
+  obj: { x: 0, y: 0, z: 0, yaw: -36, pitch: 0, roll: 0, apoio: 1, abre: 0, tomba: 0, tx: 0, ty: 0, tz: 0, some: 0 },
   sol: { az: 60, el: 36, cor: [1, 0.82, 0.62], int: 1.5, abre: 1, tipo: 0, gx: 0, gy: 0.05, gs: 0.55, raio: 150, cone: 1 },
   mira: { x: 0, y: 8, z: 0, r: 0.2, f: 0 },
   ceu: { cor: [0.55, 0.62, 0.8], int: 0.07 },

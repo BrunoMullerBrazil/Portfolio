@@ -49,7 +49,7 @@ export function criarPos(gl, qual) {
     float ruido(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main() {
       vec3 c = texture2D(tA, vUv).rgb;
-      if (uFoco.y > .001) { float k = abs(coc(vUv)); vec3 b = texture2D(tC, vUv).rgb; c = mix(c, b, smoothstep(.02, .14, k)); }
+      if (uFoco.y > .001) { float k = abs(coc(vUv)); vec2 e = .75 / uT; vec3 b = (texture2D(tC, vUv + e).rgb + texture2D(tC, vUv - e).rgb + texture2D(tC, vUv + vec2(e.x, -e.y)).rgb + texture2D(tC, vUv + vec2(-e.x, e.y)).rgb) * .25; c = mix(c, b, smoothstep(.02, .14, k)); }
       if (uHalo > .001) {
         vec3 h1 = max(cub(2.) - .9, 0.), h2 = max(cub(4.) - .7, 0.), h3 = max(cub(6.) - .5, 0.);
         c += (h1 * vec3(.10, .05, .035) + h2 * vec3(.11, .040, .022) + h3 * vec3(.07, .028, .018)) * uHalo;
@@ -82,6 +82,11 @@ export function criarPos(gl, qual) {
       rtA.samples = v ? 0 : qual > 0 ? 4 : 2;
       u.uHalo.value = v ? 0 : 1;
     },
+    /** monta os programas antes da hora; o do desfoque só quando um capítulo vai usar */
+    preparar(desfoque) {
+      for (const [m, alvo] of desfoque ? [[mC, rtC]] : [[mB, rtB], [mF, null]]) { q.material = m; gl.setRenderTarget(alvo); gl.compile(cq, ck); }
+      gl.setRenderTarget(null);
+    },
     medida(w, h) {
       rtA.setSize(w, h);
       const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1);
@@ -96,6 +101,7 @@ export function criarPos(gl, qual) {
       u.uExp.value = s.exp;
       u.uTempo.value = t;
       u.uGrao.value = s.grao;
+      rtA.resolveDepthBuffer = f > 0.001; // a profundidade só é lida para desfocar
       gl.setRenderTarget(rtA);
       gl.clear();
       gl.render(cena, cam);

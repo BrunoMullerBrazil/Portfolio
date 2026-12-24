@@ -35,8 +35,30 @@ function texto(g, t, x, y, corpo, { peso = 600, esp = 0, alinha = "center", font
   g.font = `${peso} ${corpo}px ${fonte}, Arial, sans-serif`;
   g.textAlign = alinha;
   g.textBaseline = "middle";
-  if ("letterSpacing" in g) g.letterSpacing = esp + "px";
+  if (esp && !("letterSpacing" in g)) { // Safari até o 18.3: espaça letra por letra
+    const l = [...t], w = l.map((c) => g.measureText(c).width), tudo = w.reduce((a, b) => a + b, 0) + esp * (l.length - 1);
+    let u = alinha === "center" ? x - tudo / 2 : alinha === "right" ? x - tudo : x;
+    g.textAlign = "left";
+    l.forEach((c, i) => { g.fillText(c, u, y); u += w[i] + esp; });
+    return;
+  }
+  g.letterSpacing = esp + "px";
   g.fillText(t, x + (alinha === "center" ? esp / 2 : 0), y);
+}
+
+/** desfoque na conta: o Safari ignora o filtro do canvas, e sem ele a gravação perde o relevo */
+function borrar(a, w, h, s) {
+  const r = Math.ceil(s * 3), k = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * s * s))), t = k.reduce((x, y) => x + y);
+  const passa = (a, n, m, dn, dm) => {
+    const o = new Float32Array(w * h);
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      let v = 0;
+      for (let q = -r; q <= r; q++) v += a[Math.min(n - 1, Math.max(0, i + q)) * dn + j * dm] * k[q + r];
+      o[i * dn + j * dm] = v / t;
+    }
+    return o;
+  };
+  return passa(passa(a, w, h, 1, w), h, w, w, 1);
 }
 
 /** texto → relevo: devolve normal (RG) e a profundidade (B) de uma gravação rasa */
@@ -45,12 +67,9 @@ export function gravacao(w, h, desenha, raio = 3, forca = 2.6) {
   g.fillStyle = "#000"; g.fillRect(0, 0, w, h);
   g.fillStyle = "#fff";
   desenha(g, w, h);
-  const [d, e] = tela(w, h);
-  e.filter = `blur(${raio}px)`;
-  e.drawImage(c, 0, 0);
-  const px = e.getImageData(0, 0, w, h).data;
+  const cru = g.getImageData(0, 0, w, h).data, px = borrar(Float32Array.from({ length: w * h }, (_, i) => cru[i * 4] / 255), w, h, raio);
   const o = new Uint8Array(w * h * 4);
-  const H = (x, y) => px[(Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4] / 255;
+  const H = (x, y) => px[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       // fundo é o alto; a letra afunda
@@ -155,7 +174,7 @@ export async function pintarLetreiros(obj, { aniso, qual }) {
   const gG = faixa(4.5 + (0.3 * (11.45 - 9)) / 2.94 + 0.006, 4.5 + (0.3 * (11.45 - alt - 9)) / 2.94 + 0.006, 11.45, 11.45 - alt, (obj.nomeEm ?? 52) + larg / 2, (obj.nomeEm ?? 52) - larg / 2, 96);
   const base = new T.MeshStandardMaterial({ color: "#111113", roughness: 0.46, metalness: 0.25, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const mG = vestir(base, {
-    chave: "gravado", semAtlas: true, forca: 0.2, tile: 1.1, desgaste: 0, poeira: 0.5, risco: 0.7,
+    chave: "gravado", semAtlas: true, redondo: true, forca: 0.2, tile: 1.1, desgaste: 0, poeira: 0.5, risco: 0.7, mancha: 0.14,
     // a faixa se funde ao para-sol nas bordas
     cor: "diffuseColor.a = smoothstep(0., .07, vAt.x) * smoothstep(1., .93, vAt.x) * smoothstep(0., .2, vAt.y) * smoothstep(1., .8, vAt.y);",
     u: { tGrava: { value: tG }, uFundo: { value: 1 } },
@@ -163,7 +182,7 @@ export async function pintarLetreiros(obj, { aniso, qual }) {
     nor: /* glsl */ `
       vec3 ge = texture2D(tGrava, vec2(vAt.x, 1. - vAt.y)).xyz; vec2 e2 = (ge.xy * 2. - 1.);
       vec3 rr = normalize(vec3(vOP.xy, 0.)); vec3 tT = vec3(rr.y, -rr.x, 0.), tB = vec3(0., 0., -1.);
-      gN = normalize(gN * sqrt(max(0.02, 1. - dot(e2, e2))) + (tT * e2.x - tB * e2.y) * uFundo);`,
+      gN = normalize(gN * sqrt(max(0.02, 1. - dot(e2, e2))) + (tB * e2.y - tT * e2.x) * uFundo);`,
   });
   const nome = new T.Mesh(gG, mG);
   nome.receiveShadow = true;

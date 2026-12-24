@@ -57,7 +57,8 @@ function distancia(desenha, w, h) {
   const d = g.getImageData(0, 0, w, h).data, N = w * h;
   const edt = (dentro) => {
     const f = new Float32Array(N), INF = 1e9;
-    for (let i = 0; i < N; i++) f[i] = d[i * 4 + 3] > 127 === dentro ? INF : 0;
+    // a borda entra com a cobertura do pixel, não com sim ou não: o contorno sai liso
+    for (let i = 0; i < N; i++) { const a = d[i * 4 + 3] / 255, x = dentro ? a - 0.5 : 0.5 - a; f[i] = a === (dentro ? 1 : 0) ? INF : x > 0 ? x * x : 0; }
     const uma = (n, off, st) => {
       const v = new Int32Array(n), z = new Float32Array(n + 1), q = new Float32Array(n);
       for (let i = 0; i < n; i++) q[i] = f[off + i * st];
@@ -82,10 +83,11 @@ function silhuetas() {
   const w = 256, h = 512, cx = w / 2, Y = (k) => h - 8 - k * (h - 16);
   const tubo = distancia((g) => {
     const p = [[0, 0.44], [0.08, 0.435], [0.33, 0.37], [0.56, 0.3], [0.72, 0.284], [0.735, 0.26], [0.785, 0.13], [0.8, 0.12], [0.8, 0.168], [0.98, 0.156], [1, 0.12]];
-    g.beginPath();
-    p.forEach(([k, l], i) => g[i ? "lineTo" : "moveTo"](cx - l * w, Y(k)));
-    [...p].reverse().forEach(([k, l]) => g.lineTo(cx + l * w, Y(k)));
-    g.fill();
+    // passa pelos pontos em curva: ombro e tampa saem redondos, como no tubo de verdade
+    const v = [...p.map(([k, l]) => [cx - l * w, Y(k)]), ...[...p].reverse().map(([k, l]) => [cx + l * w, Y(k)])], n = v.length;
+    g.beginPath(); g.moveTo(...v[0]);
+    for (let i = 1; i < n; i++) { const [x, y] = v[i], [X2, Y2] = v[(i + 1) % n], r = Math.min(9, Math.hypot(X2 - x, Y2 - y) / 2, Math.hypot(v[i - 1][0] - x, v[i - 1][1] - y) / 2); g.arcTo(x, y, X2, Y2, i === n - 1 ? 1 : r); }
+    g.closePath(); g.fill();
   }, w, h);
   // meia-largura da torre por altura (0 chão, 1 ponta da antena)
   const E = [[0, 0.47], [0.05, 0.415], [0.1, 0.37], [0.15, 0.332], [0.19, 0.305], [0.195, 0.33], [0.215, 0.33], [0.22, 0.265], [0.28, 0.215], [0.34, 0.176], [0.375, 0.158], [0.38, 0.18], [0.4, 0.18], [0.405, 0.135], [0.48, 0.104], [0.58, 0.075], [0.7, 0.05], [0.82, 0.033], [0.885, 0.026], [0.89, 0.042], [0.915, 0.042], [0.92, 0.02], [0.945, 0.016], [0.95, 0.006], [1, 0.004]];
@@ -168,15 +170,16 @@ export function criarTubo(us, aniso) {
   no.visible = false;
   let tex = null;
   const v = new T.Vector3(), m = new T.Matrix4(), base = new T.Vector3(), topo = new T.Vector3();
+  const preparar = () => (us.tVulto.value = tex ??= silhuetas());
   return {
-    no, ALT,
+    no, ALT, preparar,
     aplicar(t) {
       no.visible = t.f > 0.5;
       no.position.set(t.x, 0.02, t.z);
       no.rotation.y = (t.yaw * Math.PI) / 180;
       // a sombra dela é desenhada pela silhueta, não pelo mapa: assim pode virar outra coisa
       a.castShadow = b.castShadow = false;
-      if (no.visible && !tex) us.tVulto.value = tex = silhuetas();
+      if (no.visible) preparar();
       us.uVulto.value.set(no.visible ? 1 : 0, t.k, 0.022 + 0.03 * Math.sin(Math.PI * Math.min(1, t.k)), 0);
     },
     /** onde a bisnaga está no quadro da lâmpada (0..1) */
