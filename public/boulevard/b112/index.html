@@ -69,7 +69,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow:hi
 
 <div id="stage" aria-label="Visualização 3D realista do apartamento"></div>
 <div class="load" id="load">Montando a casa…</div>
-<div class="top"><div><h1>Apto <em>B112</em> · decorado</h1><p>O 112 do Bloco B com a mobília planejada pelos moradores. Arraste para girar, pince ou role para aproximar. Em cada cômodo, veja o render fotorrealista. <a href="../#B112" style="color:inherit;font-weight:600">← Voltar ao prédio</a></p></div><button type="button" class="fotos" id="fotosBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span>Fotos do decorado</span></button></div>
+<div class="top"><div><h1>Apto <em>B112</em> · decorado</h1><p>O 112 do Bloco B com a mobília planejada pelos moradores. Arraste para girar, pince ou role para aproximar. Guia não oficial, sem vínculo com a construtora. <a href="../#B112" style="color:inherit;font-weight:600">← Voltar ao prédio</a></p></div><button type="button" class="fotos" id="fotosBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span>Fotos do decorado</span></button></div>
 <div class="note" id="redeNote" hidden><b>Rede na diagonal da sala</b>Entre os ganchos dá ~3,9 m, o que basta. Mas ela atravessa o sofá e a mesa: só funciona armada e desarmada no dia a dia.</div>
 <div class="dock">
   <div class="row" role="group" aria-label="Vistas">
@@ -90,8 +90,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow:hi
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../vendor/three-r128.js"></script>
 <script>
 (function(){
   var stage=document.getElementById('stage');
@@ -103,6 +102,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow:hi
   try{ renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); }catch(e){ fail('Esta tela não suporta 3D (WebGL).'); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,MOBILE?1.75:2));
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  // sombra só é refeita quando algo muda (parede, luz, decoração): poupa bateria
+  renderer.shadowMap.autoUpdate=false; var shadowT=performance.now()+2500; stage.parentNode.addEventListener('click',function(){ shadowT=performance.now()+1500; });
   renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
   stage.appendChild(renderer.domElement);
   var css=getComputedStyle(document.documentElement);
@@ -446,7 +447,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow:hi
     if(tw){ var k=Math.min((now-tw.s)/tw.d,1), e=ease(k); camera.position.lerpVectors(tw.p0,tw.p1,e); controls.target.lerpVectors(tw.t0,tw.t1,e); if(k>=1) tw=null; }
     var wt=wallT; wallT+=(wallTarget-wallT)*(RM?1:0.12); if(Math.abs(wt-wallT)>1e-4) applyWalls();
     nightT+=((night?1:0)-nightT)*(RM?1:0.06); if(Math.abs(nightT-lastNight)>1e-3){ applyNight(); lastNight=nightT; }
-    controls.update(); renderer.render(scene,camera);
+    controls.update(); if(performance.now()<shadowT) renderer.shadowMap.needsUpdate=true; renderer.render(scene,camera);
   }
   if(document.documentElement.classList.contains('embed')){ setWalls(true); controls.autoRotate=!RM; controls.autoRotateSpeed=1.1; controls.enableZoom=false; controls.enabled=false; }
   applyNight(); requestAnimationFrame(loop);
