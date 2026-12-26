@@ -1,3 +1,4 @@
+/* three.js r128 (postprocessing) - MIT License - Copyright (c) 2010-2021 three.js authors - https://threejs.org/license */
 ( function () {
 
 	/**

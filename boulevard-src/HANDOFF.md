@@ -47,6 +47,18 @@ Guia 3D **não oficial**, feito por morador, do condomínio Scire Boulevard (Ped
 - Modo leve automático no celular (`?leve` / `?completo` para testar).
 - Avisos de "não oficial · feito por morador · sem vínculo com a construtora" na página e na prévia.
 
+## Rodada de dez/2026 (interface e realismo)
+- Tudo local: `vendor/three-r128.js`, `vendor/three-r128-post.js` (só fora do modo leve) e Manrope. Nada depende de CDN na página principal; o `b112/` ainda usa Google Fonts.
+- `?sem3d` abre planta, sol, fotos e textos sem WebGL. É a saída oferecida quando o 3D falha. Se quem falhou foi a rede, a tela só oferece "Tentar de novo".
+- Orientação: **a planta é a referência** (decisão do Bruno). O 3D mostra a sacada do lado oposto em 144 dos 288 apês; a ficha avisa e oferece "Inverter planta". Em aberto: confirmar no B112 para que lado fica a sacada. Não trocar o `mir` das torres: as fotos apoiam a posição atual. Mapa do andar: fundos em cima, frente embaixo.
+- Celular: menu com 5 seções, voltar por camada (`camada()`, `hist()`), obra em tela cheia (`#obraBar`). Ao abrir um apê a câmera mostra o lugar dele na fachada; o interior completo fica em "Ver por dentro".
+- "Este é o meu apê" fica só no aparelho (localStorage). Não vai para servidor nenhum.
+- Sol: hora de relógio, com meio-dia solar às 12h14 (`MEIO`), sem descontar a sombra do morro e do outro bloco.
+- Cenário: `MOM()` dá um momento por período (neblina, parapentes, lua, vaga-lumes), acionado pela luz do dia (`skyDay`), não pelo relógio. Bando de garças em `rotaPassagem()`. Plantas que caem em casa ou rua somem no fim da montagem (`MATAS`).
+- São invenção decorativa: parapentes, quadras do bairro, trecho final da avenida, pedestres, palmeiras. Os tons finais da fachada são leitura das fotos da obra; não há foto do prédio pronto.
+- O buffer do composer precisa de `stencilBuffer:true` (sem ele a profundidade cai para 16 bits e as janelas da obra tremem). No modo leve o apê aberto não usa luz pontual, porque cada luz nova recompila os materiais.
+- Falta testar em celular real: tempo de abertura e fluidez.
+
 ## Como adicionar relatórios ao Diário da obra
 1. `python3 boulevard-src/tools/relatorio.py caminho/*.pdf` (precisa de `pdfplumber`, `Pillow` e `pdfimages` do poppler). Cria ou atualiza os meses no `obra.json` pela "Data base" do relatório e grava as fotos.
 2. Conferir as fotos do mês novo. Relatórios com foto emoldurada (ex.: nov/2025) às vezes saem com moldura e legenda dentro da imagem: nesse caso trocar à mão e marcar `"revisado": true` para o script não sobrescrever.
